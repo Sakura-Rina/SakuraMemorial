@@ -32,6 +32,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.crafting.FluidIngredient;
 
 /**
  * Pure-reflection PneumaticCraft: Repressurized recipe adapter (zero compile-time dependency).
@@ -348,7 +351,7 @@ public final class PneumaticCraftRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== Dreamweaver: Refinery (up to 4 fluid outputs!) ====================
+    // ==================== Dreamweaver: Refinery (up to 4 fluid outputs) ====================
 
     public static Optional<MachineDynamicMatch> matchRefinery(
             Level level, @Nullable DistinctGenericKeyInv keyIn, @Nullable FluidTank fluidIn1, @Nullable FluidTank fluidIn2,
@@ -395,7 +398,7 @@ public final class PneumaticCraftRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== Dreamweaver: Fluid Mixer (2 fluid inputs!) ====================
+    // ==================== Dreamweaver: Fluid Mixer (2 fluid inputs) ====================
 
     public static Optional<MachineDynamicMatch> matchFluidMixer(
             Level level, @Nullable DistinctGenericKeyInv keyIn, @Nullable FluidTank fluidIn1, @Nullable FluidTank fluidIn2,
@@ -570,7 +573,7 @@ public final class PneumaticCraftRecipeCompat {
             }
         }
 
-        // 7. Refinery -> Dreamweaver (multi-fluid outputs!)
+        // 7. Refinery -> Dreamweaver (multi-fluid outputs)
         Ingredient refFn = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.PNC_REFINERY);
         for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, "pneumaticcraft:refinery")) {
             Recipe<?> r = holder.value();
@@ -601,7 +604,7 @@ public final class PneumaticCraftRecipeCompat {
             }
         }
 
-        // 8. Fluid Mixer -> Dreamweaver (multi-fluid inputs!)
+        // 8. Fluid Mixer -> Dreamweaver (multi-fluid inputs)
         Ingredient fmFn = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.PNC_FLUID_MIXER);
         for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, "pneumaticcraft:fluid_mixer")) {
             Recipe<?> r = holder.value();
@@ -749,10 +752,10 @@ public final class PneumaticCraftRecipeCompat {
                 Object twa = either.right().get();
                 Object tagObj = invokeNoArg(twa, "tag");
                 int amt = invokeInt(twa, "amount", 1000);
-                if (tagObj instanceof net.minecraft.tags.TagKey<?> rawTag && amt > 0) {
+                if (tagObj instanceof TagKey<?> rawTag && amt > 0) {
                     return new SizedFluidIngredient(
-                            net.neoforged.neoforge.fluids.crafting.FluidIngredient.tag(
-                                    (net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>) rawTag),
+                            FluidIngredient.tag(
+                                    (TagKey<Fluid>) rawTag),
                             amt);
                 }
             }

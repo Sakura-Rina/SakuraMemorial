@@ -25,6 +25,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 
 import java.util.Set;
 import java.util.stream.Collectors;
+import net.minecraft.world.level.storage.loot.providers.number.UniformGenerator;
 
 public class ModBlockLootProvider extends BlockLootSubProvider {
 
@@ -91,7 +92,7 @@ public class ModBlockLootProvider extends BlockLootSubProvider {
                         block,
                         applyExplosionDecay(block, LootItem.lootTableItem(ModItems.LOOKING_GLASS_CRYSTAL.get())
                                 .apply(SetItemCountFunction.setCount(
-                                        net.minecraft.world.level.storage.loot.providers.number.UniformGenerator.between(1.0F, 2.0F)))
+                                        UniformGenerator.between(1.0F, 2.0F)))
                                 .apply(ApplyBonusCount.addOreBonusCount(enchantments.getOrThrow(Enchantments.FORTUNE))))
                 ));
             } else if (block == ModBlocks.GLACIAL_ORE.get()) {

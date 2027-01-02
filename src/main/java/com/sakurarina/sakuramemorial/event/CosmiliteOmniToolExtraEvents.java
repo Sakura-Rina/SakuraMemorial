@@ -19,6 +19,10 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper;
+import java.util.Map;
+import net.minecraft.server.level.ServerPlayer;
 
 /**
  * Additional runtime abilities for {@link CosmiliteOmniToolItem}:
@@ -33,14 +37,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class CosmiliteOmniToolExtraEvents {
 
     private static final Set<UUID> ACTIVE_PHASE_PLAYERS = ConcurrentHashMap.newKeySet();
-    private static final java.util.Map<UUID, Long> PHASE_SUPPRESSED_UNTIL = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<UUID, Long> PHASE_SUPPRESSED_UNTIL = new ConcurrentHashMap<>();
 
     public static void suppressPhase(Player player, long untilGameTime) {
         PHASE_SUPPRESSED_UNTIL.put(player.getUUID(), untilGameTime);
         player.noPhysics = false;
     }
 
-    public static void disableAllOmniToolPhase(net.minecraft.server.level.ServerPlayer player, long suppressUntilTick) {
+    public static void disableAllOmniToolPhase(ServerPlayer player, long suppressUntilTick) {
         suppressPhase(player, suppressUntilTick);
         ACTIVE_PHASE_PLAYERS.remove(player.getUUID());
         boolean changed = false;
@@ -49,7 +53,7 @@ public final class CosmiliteOmniToolExtraEvents {
             changed |= disablePhaseOnStack(inv.getItem(i));
         }
         changed |= disablePhaseOnStack(player.containerMenu.getCarried());
-        changed |= com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.disableOmniToolPhaseInCurios(player);
+        changed |= CuriosBridge.disableOmniToolPhaseInCurios(player);
         if (changed) {
             player.inventoryMenu.broadcastChanges();
             if (player.containerMenu != player.inventoryMenu) {
@@ -107,7 +111,7 @@ public final class CosmiliteOmniToolExtraEvents {
         }
         BlockState state = event.getState();
         BlockPos pos = event.getPosition().orElse(BlockPos.ZERO);
-        if (com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper.isUnbreakableForOmniTool(player.level(),
+        if (UnbreakableBlockHelper.isUnbreakableForOmniTool(player.level(),
                 pos, state)) {
             event.setNewSpeed(0.0F);
             event.setCanceled(true);

@@ -24,6 +24,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * Reusable 4-direction rotatable multiblock blueprint and runtime validator for the endgame
@@ -278,9 +279,9 @@ public final class SakuraWonderlandBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("sakura_wonderland");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CORE_TY, c[2] - CORE_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CORE_TY, c[2] - CORE_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
@@ -312,7 +313,7 @@ public final class SakuraWonderlandBlueprint {
                             // Corner mushroom garden beds (green terracotta — same mossy tone, immune to bone meal)
                             putBlock.accept(new int[]{cx, 3, cz}, greenTerracotta);
                         } else if (dist <= 8.6) {
-                            // Giant pocket-watch chapter ring floor inlay (100% solid opaque blocks, zero glass!)
+                            // Giant pocket-watch chapter ring floor inlay (solid opaque blocks)
                             if (Math.abs(dist - 8.2) < 0.65 || (ax == 0 && az <= 7) || (az == 0 && ax <= 7)) {
                                 putBlock.accept(new int[]{cx, 3, cz}, (Math.round(dist) % 2 == 0) ? seaLantern : borderBlock);
                             } else {
@@ -322,7 +323,7 @@ public final class SakuraWonderlandBlueprint {
                                 putBlock.accept(new int[]{cx, 3, cz}, light ? smoothQuartz : sakuraBlock);
                             }
                         } else {
-                            // 3×3 crisp Sakura-Pink & Ivory-White chessboard plaza (45 = 15×3, 100% 4-way symmetric, 0 edge cuts!)
+                            // 3×3 Sakura-Pink & Ivory-White chessboard plaza (45 = 15×3, 4-way symmetric)
                             int tx = Math.floorDiv(cx + 1, 3);
                             int tz = Math.floorDiv(cz + 1, 3);
                             boolean light = ((tx + tz) & 1) == 0;
@@ -363,7 +364,7 @@ public final class SakuraWonderlandBlueprint {
                 }
             }
         }
-        // Upside-down Smooth Quartz Stair arch corbels (ty = 15, Half.TOP) framing all 8 gazebo bays (Option 8A)
+        // Inverted Smooth Quartz Stair arch corbels (ty = 15, Half.TOP) framing all 8 gazebo bays
         putState.accept(new int[]{9, 15, -3}, quartzStairs(Direction.NORTH, Half.TOP));
         putState.accept(new int[]{-9, 15, -3}, quartzStairs(Direction.NORTH, Half.TOP));
         putState.accept(new int[]{9, 15, 3}, quartzStairs(Direction.SOUTH, Half.TOP));
@@ -420,7 +421,7 @@ public final class SakuraWonderlandBlueprint {
                 }
             }
         }
-        // Complete 6-connected sakura_riuri Cupola Glass Dome + ty=21 horizontal ring band (Option 8A + #4/#5)
+        // 6-connected sakura_riuri Cupola Glass Dome with ty=21 horizontal ring band
         for (int cx = -9; cx <= 9; cx++) {
             for (int cz = -9; cz <= 9; cz++) {
                 if (Math.hypot(cx, cz) > 9.15) continue;
@@ -446,7 +447,7 @@ public final class SakuraWonderlandBlueprint {
         putBlock.accept(new int[]{0, 26, 0}, borderBlock);
 
         // =====================================================================
-        // 4. FOUR QUADRANT L-SHAPED PATTERN GALLERIES — EXACTLY 288 PATTERN SLOTS!
+        // 4. FOUR QUADRANT L-SHAPED PATTERN GALLERIES (288 PATTERN SLOTS)
         //    Each quadrant: cx=±16, cz=±(6..14) [9×4=36] + cz=±16, cx=±(6..14) [9×4=36] = 72 slots
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
@@ -456,12 +457,12 @@ public final class SakuraWonderlandBlueprint {
                         b.set(sx * 16, ty - CORE_TY, sz * k - CORE_CZ, matcherPattern, ROLE_PATTERN_SLOT);
                         b.set(sx * k, ty - CORE_TY, sz * 16 - CORE_CZ, matcherPattern, ROLE_PATTERN_SLOT);
                     }
-                    // Outer sakura hedge backing (|x|=17 or |z|=17) — 100% persistent cherry leaves (#3)
+                    // Outer sakura hedge backing (|x|=17 or |z|=17) using persistent cherry leaves
                     for (int ty = 4; ty <= 8; ty++) {
                         putState.accept(new int[]{sx * 17, ty, sz * k}, cherryLeaves);
                         putState.accept(new int[]{sx * k, ty, sz * 17}, cherryLeaves);
                     }
-                    // Unified bottom quartz slab cornice cap atop gallery wall (ty = 8, #6)
+                    // Bottom quartz slab cornice cap atop gallery wall (ty = 8)
                     putState.accept(new int[]{sx * 16, 8, sz * k}, quartzSlabBot);
                     putState.accept(new int[]{sx * k, 8, sz * 16}, quartzSlabBot);
                 }
@@ -492,7 +493,7 @@ public final class SakuraWonderlandBlueprint {
         }
 
         // =====================================================================
-        // 5. TWIN CURVING SAKURA TREES (block mode, thick 6-sided bark trunk + branches, inside dome!)
+        // 5. TWIN CURVING SAKURA TREES (6-sided bark trunk and branches inside the dome)
         //    Rooted at (±13, 4, +3) — clear of R=9.2 gazebo and ±16 galleries
         // =====================================================================
         BlockState cherryWood = strippedCherryWood.defaultBlockState();
@@ -510,7 +511,7 @@ public final class SakuraWonderlandBlueprint {
                     putState.accept(new int[]{sx * 13 + dx, 5, 3 + dz}, cherryWood);
                 }
             }
-            // Thick tapering curved main trunk (ty = 5..26, 6-sided stripped_cherry_wood -> no pale rings!)
+            // Tapering curved main trunk (ty = 5..26, 6-sided stripped_cherry_wood)
             int prevX = sx * 13, prevZ = 3;
             for (int ty = 5; ty <= 26; ty++) {
                 double u = (ty - 5.0) / 21.0;
@@ -579,7 +580,7 @@ public final class SakuraWonderlandBlueprint {
                 }
             }
 
-            // Fuller 7-lobe sakura blossom canopy clouds (ty = 21..35, strictly <= domeY - 3!)
+            // 7-lobe sakura blossom canopy clouds (ty = 21..35, bounded by domeY - 3)
             int[][] canopyCenters = {
                     {sx * 15, 23, 6, 3},
                     {sx * 14, 24, -2, 3},
@@ -598,9 +599,9 @@ public final class SakuraWonderlandBlueprint {
                             if (e > 1.0) continue;
                             int lx = ox + dx, ly = oy + dy, lz = oz + dz;
                             if (Math.abs(lx) >= 22 || Math.abs(lz) >= 22) continue;
-                            if (ly > domeSurfaceY(lx, lz) - 3) continue; // strict clearance under barrier dome!
+                            if (ly > domeSurfaceY(lx, lz) - 3) continue; // clearance beneath barrier dome
                             if (!b.has(lx, ly - CORE_TY, lz - CORE_CZ)) {
-                                // 100% cherry leaves with hidden internal sea_lantern core (#3 — no sakura_block)
+                                // Cherry leaves with concealed internal sea_lantern core
                                 BlockState leaf = (e < 0.25 && dy == 0 && dx == 0 && dz == 0)
                                         ? seaLantern.defaultBlockState()
                                         : cherryLeaves;
@@ -613,7 +614,7 @@ public final class SakuraWonderlandBlueprint {
         }
 
         // =====================================================================
-        // 6. CORNER VICTORIAN TEA-GARDEN LANTERNS & SAKURA TOPIARY PARTERRES (Option M2)
+        // 6. CORNER VICTORIAN TEA-GARDEN LANTERNS & SAKURA TOPIARY PARTERRES
         // =====================================================================
         Block sakuraPearlWall = ModBlocks.SAKURA_PEARL_WALL.get();
         for (int sx : new int[]{-1, 1}) {
@@ -687,7 +688,7 @@ public final class SakuraWonderlandBlueprint {
                 }
             }
         }
-        // 7b. Interior barrier dome ceiling bridged across 4 cardinal neighbors (ZERO diagonal pinholes!)
+        // 7b. Interior barrier dome ceiling bridged across 4 cardinal neighbors (watertight)
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
                 int yTop = domeSurfaceY(cx, cz);

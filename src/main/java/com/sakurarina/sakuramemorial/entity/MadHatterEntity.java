@@ -28,6 +28,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * The Mad Hatter, eternal host of the Six-O'Clock Tea Party.
@@ -69,7 +72,7 @@ public class MadHatterEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.75D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -114,7 +117,7 @@ public class MadHatterEntity extends PathfinderMob {
                     default -> new ItemStack(ModItems.DRINK_ME_BOTTLE.get());
                 };
             }
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             setToastTicks(30);
             if (player instanceof ServerPlayer sp) {
@@ -125,7 +128,7 @@ public class MadHatterEntity extends PathfinderMob {
             }
             if (this.level() instanceof ServerLevel sl) {
                 sl.playSound(null, this.blockPosition(),
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MAD_HATTER_TEA_GIFT.get(),
+                        ModSounds.MAD_HATTER_TEA_GIFT.get(),
                         SoundSource.NEUTRAL, 0.95F, 1.0F);
                 sl.sendParticles(ParticleTypes.CHERRY_LEAVES,
                         this.getX(), this.getY() + 1.6, this.getZ(), 16, 0.45, 0.4, 0.45, 0.04);
@@ -166,6 +169,6 @@ public class MadHatterEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.MAD_HATTER_DEATH.get();
+        return ModSounds.MAD_HATTER_DEATH.get();
     }
 }

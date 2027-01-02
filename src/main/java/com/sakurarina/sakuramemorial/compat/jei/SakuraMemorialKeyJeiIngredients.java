@@ -32,6 +32,11 @@ import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismJeiBridge;
+import java.util.Locale;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * JEI ingredient registration, helper, renderer, and optional AE2-JEI-Integration
@@ -248,7 +253,7 @@ public final class SakuraMemorialKeyJeiIngredients {
                             continue;
                         }
                         if (ingredient.getClass().getName().equals("mekanism.api.chemical.ChemicalStack")) {
-                            com.sakurarina.sakuramemorial.compat.mekanism.MekanismJeiBridge.addChemicalSlot(
+                            MekanismJeiBridge.addChemicalSlot(
                                     builder, role, x, y, 16, 16, Math.max(1L, stack.amount()), ingredient);
                             return true;
                         }
@@ -264,13 +269,13 @@ public final class SakuraMemorialKeyJeiIngredients {
                             }
                             if (preservesAmount) {
                                 IRecipeSlotBuilder slot = builder.addSlot(role, x, y);
-                                if (ingredient instanceof net.neoforged.neoforge.fluids.FluidStack fs && !fs.isEmpty()) {
+                                if (ingredient instanceof FluidStack fs && !fs.isEmpty()) {
                                     slot.setFluidRenderer(Math.max(1, fs.getAmount()), false, 16, 16);
                                 }
                                 slot.addIngredient((IIngredientType<Object>) ingType, ingredient);
                                 slot.addRichTooltipCallback((slotView, tooltip) ->
                                         tooltip.add(Component.translatable("gui.sakuramemorial.exact_count",
-                                                String.format(java.util.Locale.ROOT, "%,d", stack.amount()) + (isMb ? " mB" : ""))
+                                                String.format(Locale.ROOT, "%,d", stack.amount()) + (isMb ? " mB" : ""))
                                                 .withStyle(ChatFormatting.AQUA)));
                                 builder.addInvisibleIngredients(role)
                                         .addIngredient(EXTERNAL_TYPE, ExternalGenericKeyStack.of(stack.what(), stack.amount()));
@@ -292,7 +297,7 @@ public final class SakuraMemorialKeyJeiIngredients {
                 .addIngredient(EXTERNAL_TYPE, ExternalGenericKeyStack.of(stack.what(), stack.amount()))
                 .addRichTooltipCallback((slotView, tooltip) ->
                         tooltip.add(Component.translatable("gui.sakuramemorial.exact_count",
-                                String.format(java.util.Locale.ROOT, "%,d", stack.amount()) + (isMb ? " mB" : ""))
+                                String.format(Locale.ROOT, "%,d", stack.amount()) + (isMb ? " mB" : ""))
                                 .withStyle(ChatFormatting.AQUA)));
         return true;
     }
@@ -352,8 +357,8 @@ public final class SakuraMemorialKeyJeiIngredients {
         public void getTooltip(
                 ITooltipBuilder tooltip,
                 SakuraMemorialKeyStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag tooltipFlag
         ) {
             tooltip.addAll(SakuraMemorialKeyRenderHandler.INSTANCE.getTooltip(ingredient.key()));
@@ -362,8 +367,8 @@ public final class SakuraMemorialKeyJeiIngredients {
         @Override
         public List<Component> getTooltip(
                 SakuraMemorialKeyStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag tooltipFlag
         ) {
             return SakuraMemorialKeyRenderHandler.INSTANCE.getTooltip(ingredient.key());
@@ -448,8 +453,8 @@ public final class SakuraMemorialKeyJeiIngredients {
         public void getTooltip(
                 ITooltipBuilder tooltip,
                 ExternalGenericKeyStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag tooltipFlag
         ) {
             tooltip.addAll(buildTooltipLines(ingredient));
@@ -458,8 +463,8 @@ public final class SakuraMemorialKeyJeiIngredients {
         @Override
         public List<Component> getTooltip(
                 ExternalGenericKeyStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag tooltipFlag
         ) {
             return buildTooltipLines(ingredient);

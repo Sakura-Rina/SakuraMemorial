@@ -13,6 +13,7 @@ import net.minecraft.world.level.material.Fluids;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Supplier;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Budding Sakura Crystal block mirroring AE2's Budding Certus Quartz mechanics:
@@ -44,7 +45,7 @@ public class BuddingSakuraCrystalBlock extends AmethystBlock {
 
     @Override
     protected void randomTick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
-        int growthChance = Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getBuddingGrowthChance());
+        int growthChance = Math.max(1, SakuraServerConfig.getBuddingGrowthChance());
         if (random.nextInt(growthChance) != 0) {
             return;
         }
@@ -73,7 +74,7 @@ public class BuddingSakuraCrystalBlock extends AmethystBlock {
                     .setValue(AmethystClusterBlock.WATERLOGGED, targetState.getFluidState().getType() == Fluids.WATER);
             level.setBlockAndUpdate(targetPos, newState);
 
-            int decayChance = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getBuddingDecayChance();
+            int decayChance = SakuraServerConfig.getBuddingDecayChance();
             if (!flawless && degradeTarget != null && decayChance > 0 && random.nextInt(decayChance) == 0) {
                 level.setBlockAndUpdate(pos, degradeTarget.get().defaultBlockState());
             }

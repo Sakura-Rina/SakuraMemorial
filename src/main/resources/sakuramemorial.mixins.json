@@ -27,6 +27,7 @@
     "PlayerPhaseMixin",
     "QuantumClusterMixin",
     "SlotPositionAccessor",
+    "SmithingTrimRecipeMixin",
     "StorageServiceMixin",
     "SupplierStorageAccessor",
     "TianshuPatternUploadRoutingMixin",

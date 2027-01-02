@@ -14,6 +14,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineType;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Central ModList-guarded dispatcher for optional external mod recipe adapters
@@ -392,8 +394,8 @@ public final class SoftModRecipeBridge {
             Level level,
             String requiredModId,
             List<String> recipeTypeIds,
-            com.sakurarina.sakuramemorial.machine.SakuraMachineType machine,
-            net.minecraft.resources.ResourceLocation moduleGroup
+            SakuraMachineType machine,
+            ResourceLocation moduleGroup
     ) {
         if (!ModList.get().isLoaded(requiredModId)) {
             return List.of();

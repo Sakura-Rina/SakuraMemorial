@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * The Vorpal Sword — legendary blade forged from Jabberwock relics.
@@ -79,7 +80,7 @@ public class VorpalSwordItem extends Item {
                         target.getX(), target.getY() + target.getBbHeight() * 0.6, target.getZ(), 2, 0.25, 0.25, 0.25,
                         0.0);
                 sl.playSound(null, target.blockPosition(),
-                        com.sakurarina.sakuramemorial.sound.ModSounds.VORPAL_SWORD_CRIT.get(), SoundSource.PLAYERS,
+                        ModSounds.VORPAL_SWORD_CRIT.get(), SoundSource.PLAYERS,
                         1.0F, 1.0F);
             }
             if (!target.isAlive()) {
@@ -125,7 +126,7 @@ public class VorpalSwordItem extends Item {
                 sl.sendParticles(ParticleTypes.SWEEP_ATTACK, hit.getX(), hit.getY() + 1.0, hit.getZ(), 1, 0, 0, 0, 0);
             }
             sl.playSound(null, player.blockPosition(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.VORPAL_SWORD_CRIT.get(), SoundSource.PLAYERS, 0.9F,
+                    ModSounds.VORPAL_SWORD_CRIT.get(), SoundSource.PLAYERS, 0.9F,
                     1.15F);
             player.getCooldowns().addCooldown(this, 60);
         }

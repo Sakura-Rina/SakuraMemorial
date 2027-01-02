@@ -193,7 +193,7 @@ public final class LostAstralShipProcessor extends StructureProcessor {
             return false;
         }
 
-        // 1. Check crash impact gash craters (high localized breach probability for dramatic torn-open holes!)
+        // 1. Check crash impact gash craters (high localized hull breach probability)
         for (int[] c : craters) {
             int dx = lx - c[0];
             int dy = ly - c[1];

@@ -44,7 +44,7 @@ Pour coolant into the **Coolant Tank** (located to the right of the Energy Bar a
 
 ## Supported Fuels
 - **Bio Fuels (High Priority)**: Bio-Fuel items (such as Mekanism Bio-Fuel) are recognized **before standard furnace fuels**, giving 14,000 AE (35 seconds of burn time) per item so they are never wasted at low furnace fuel rates.
-- **Solid**: anything you can burn in a Furnace. ⚠️ **Buckets and items that leave a container behind cannot go in the fuel slots**—pour liquid fuels into the fuel tank instead.
+- **Solid**: anything you can burn in a Furnace. ⚠ **Buckets and items that leave a container behind cannot go in the fuel slots**—pour liquid fuels into the fuel tank instead.
 - **Liquid**: Lava, fluids with a fuel bucket, standard liquid fuel fluids, plus fuels from Ender IO (Hootch, Fire Water, Rocket Fuel, etc.), Actually Additions (Canola Oil series), and more.
 - **Chemicals (requires Mekanism)**: supports Mekanism Generators' Gas-Burning Generator chemical fuels (such as **Ethene / Ethylene** and **Hydrogen**, dynamically reading Mekanism's chemical fuel data map) via the **Chemical Fuel Tank** to the right of the liquid tanks, with pipe/capability input, Parallel Card scaling, and Coolant efficiency multipliers.
 

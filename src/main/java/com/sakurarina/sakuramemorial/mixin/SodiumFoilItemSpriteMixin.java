@@ -19,7 +19,7 @@ import java.lang.reflect.Field;
 import java.util.List;
 
 /**
- * Workaround for Sodium 0.8.x {@code ItemRendererMixin}: when an item has glint/foil
+ * Marks animated item sprites active during glint/foil rendering under Sodium 0.8.x: when an item has foil
  * ({@code isFoil() == true} or enchanted), {@code VertexMultiConsumer} cannot be converted to a
  * Sodium {@code VertexBufferWriter}, so Sodium falls back to vanilla {@code renderQuadList}
  * and skips {@code SpriteUtil.INSTANCE.markSpriteActive(sprite)}. With Sodium's default

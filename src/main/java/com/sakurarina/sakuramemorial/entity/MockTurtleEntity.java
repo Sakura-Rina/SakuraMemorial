@@ -22,6 +22,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * The weeping Mock Turtle of the Lobster Quadrille Cove — sheds gentle tears
@@ -45,7 +48,7 @@ public class MockTurtleEntity extends PathfinderMob {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(3,
-                new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.85D));
+                new WonderlandSmartReturnHomeGoal(this, 0.85D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -92,7 +95,7 @@ public class MockTurtleEntity extends PathfinderMob {
             player.addEffect(new MobEffectInstance(MobEffects.WATER_BREATHING, 2400, 0));
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 0));
             sl.playSound(null, this.blockPosition(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MOCK_TURTLE_SPLASH.get(), SoundSource.NEUTRAL, 0.9F,
+                    ModSounds.MOCK_TURTLE_SPLASH.get(), SoundSource.NEUTRAL, 0.9F,
                     1.0F);
             sl.sendParticles(ParticleTypes.NAUTILUS, this.getX(), this.getY() + 0.8, this.getZ(), 14, 0.4, 0.4, 0.4,
                     0.04);
@@ -112,8 +115,8 @@ public class MockTurtleEntity extends PathfinderMob {
     }
 
     @Override
-    protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.MOCK_TURTLE_DEATH.get();
+    protected SoundEvent getDeathSound() {
+        return ModSounds.MOCK_TURTLE_DEATH.get();
     }
 
     @Override

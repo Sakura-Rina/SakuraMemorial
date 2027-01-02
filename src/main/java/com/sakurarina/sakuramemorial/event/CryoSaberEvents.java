@@ -50,6 +50,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.entity.QueenCardProjectileEntity;
+import com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
+import net.minecraft.world.damagesource.DamageSource;
 
 @EventBusSubscriber(modid = SakuraMemorial.MOD_ID)
 public final class CryoSaberEvents {
@@ -191,11 +196,13 @@ public final class CryoSaberEvents {
         }
 
         if (!creative) {
-            saber.extractAEPower(held, CryoSaberItem.ATTACK_ENERGY_COST, Actionable.MODULATE);
+            double atkCost = UnbreakingEnergyHelper.applyDiscount(
+                    held, serverLevel, CryoSaberItem.ATTACK_ENERGY_COST);
+            saber.extractAEPower(held, atkCost, Actionable.MODULATE);
         }
 
         LivingEntity target = event.getEntity();
-        if (target instanceof com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity
+        if (target instanceof QueenOfHeartsEntity
                 && (creative || player.isSpectator())) {
             return;
         }
@@ -209,7 +216,7 @@ public final class CryoSaberEvents {
     }
 
     private static boolean isKilledByCryoOrAurora(ServerPlayer player,
-            net.minecraft.world.damagesource.DamageSource source) {
+            DamageSource source) {
         if (source.getDirectEntity() instanceof AuroraArrowEntity) {
             return true;
         }
@@ -431,7 +438,7 @@ public final class CryoSaberEvents {
             if (proj instanceof AbstractArrow arrow && arrow.onGround()) {
                 continue;
             }
-            if (proj instanceof com.sakurarina.sakuramemorial.entity.QueenCardProjectileEntity) {
+            if (proj instanceof QueenCardProjectileEntity) {
                 continue;
             }
             if (proj.getOwner() == player) {
@@ -471,11 +478,13 @@ public final class CryoSaberEvents {
             proj.getPersistentData().putLong(DEFLECTED_TICK_KEY, now);
 
             if (!creative) {
-                saber.extractAEPower(saberStack, CryoSaberItem.DEFLECT_ENERGY_COST, Actionable.MODULATE);
+                double deflectCost = UnbreakingEnergyHelper.applyDiscount(
+                        saberStack, serverLevel, CryoSaberItem.DEFLECT_ENERGY_COST);
+                saber.extractAEPower(saberStack, deflectCost, Actionable.MODULATE);
             }
 
             serverLevel.playSound(null, proj.getX(), proj.getY(), proj.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_PARRY.get(), SoundSource.PLAYERS, 0.9F,
+                    ModSounds.CRYO_SABER_PARRY.get(), SoundSource.PLAYERS, 0.9F,
                     1.0F);
             serverLevel.sendParticles(DEFLECT_SPARK, proj.getX(), proj.getY(), proj.getZ(), 8, 0.15, 0.15, 0.15, 0.0);
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, proj.getX(), proj.getY(), proj.getZ(), 5, 0.12, 0.12,

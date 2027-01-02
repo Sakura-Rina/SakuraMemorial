@@ -30,7 +30,7 @@ The Aurora Bow has **no durability** and will never break. Right after crafting,
 
 ## How to Shoot & Use All 4 Skills
 
-> 🛡️ **100% Friendly-Fire Safe**: None of the Aurora Bow's arrows or explosions can ever hurt or knock back **you** or your summoned companion **Icy** — shoot freely even in close quarters!
+> 🛡 **100% Friendly-Fire Safe**: None of the Aurora Bow's arrows or explosions can ever hurt or knock back **you** or your summoned companion **Icy** — shoot freely even in close quarters!
 
 | Control | Skill Name | What It Does & Energy Cost | Notes / Tribute |
 | :--- | :--- | :--- | :--- |

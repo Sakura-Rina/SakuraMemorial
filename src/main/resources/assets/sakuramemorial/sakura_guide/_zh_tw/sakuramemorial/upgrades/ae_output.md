@@ -29,7 +29,7 @@ item_ids:
 
 > 💡 機器必須接入**有電的** ME 網路才會生效；網路存不下時產物會安全留在機器內。
 
-> ⚠️ [繁櫻聚能儀](../machines/sakura_generator.md) 無法安裝 AE 輸出卡。
+> ⚠ [繁櫻聚能儀](../machines/sakura_generator.md) 無法安裝 AE 輸出卡。
 
 ## 合成
 在 <ItemLink id="sakuramemorial:sakura_forger" /> 中製作：AE2 進階卡 + 輸入總線 + 破壞核心 + 2× 繁櫻水晶 + 1× 繁櫻珍珠。

@@ -39,6 +39,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Supplier;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Pure-reflection Productive Bees recipe adapter (zero compile-time dependency).
@@ -55,7 +58,7 @@ import java.util.function.Supplier;
  *   - productivebees:bottler (Bottler -> standard fluid+item bottling + dynamic Spawn Egg + Glass Bottle -> Gene Bottle)
  * - Disintegrator:
  *   - productivebees:gene_extraction (Dynamic-only extraction from Filled Bee Cage / Sturdy Bee Cage / Bee Spawn Egg
- *     -> all bee genes at 100% purity, returning empty Sturdy Bee Cage; EXCLUDED from JEI!)
+ *     -> all bee genes at 100% purity, returning empty Sturdy Bee Cage; excluded from JEI)
  */
 public final class ProductiveBeesRecipeCompat {
 
@@ -161,7 +164,7 @@ public final class ProductiveBeesRecipeCompat {
         int eggSlot = -1;
         for (int i = 0; i < inputItems.getSlots(); i++) {
             ItemStack st = inputItems.getStackInSlot(i);
-            if (!st.isEmpty() && (st.is(Items.EGG) || st.is(net.neoforged.neoforge.common.Tags.Items.EGGS))) {
+            if (!st.isEmpty() && (st.is(Items.EGG) || st.is(Tags.Items.EGGS))) {
                 eggSlot = i;
                 break;
             }
@@ -426,7 +429,7 @@ public final class ProductiveBeesRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== Disintegrator: Dynamic Gene Extraction (Bee Cage / Sturdy Bee Cage / Spawn Egg -> 100% Purity Genes, NO JEI!) ====================
+    // ==================== Disintegrator: Dynamic Gene Extraction (Bee Cage / Sturdy Bee Cage / Spawn Egg -> 100% Purity Genes) ====================
 
     /**
      * Dynamically extracts ALL gene attributes at 100% purity directly from:
@@ -486,7 +489,7 @@ public final class ProductiveBeesRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== JEI Collection (Gene Extraction intentionally EXCLUDED!) ====================
+    // ==================== JEI Collection (Gene Extraction excluded) ====================
 
     public static List<SakuraJeiRecipe> collectAllJeiRecipes(Level level) {
         if (!isLoaded()) {
@@ -739,8 +742,8 @@ public final class ProductiveBeesRecipeCompat {
             Method getOrCreateList = factoryCls.getMethod("getOrCreateList");
             Object mapObj = getOrCreateList.invoke(null);
 
-            java.util.Map<String, Boolean> allBees = new java.util.LinkedHashMap<>();
-            if (mapObj instanceof java.util.Map<?, ?> beeMap) {
+            Map<String, Boolean> allBees = new LinkedHashMap<>();
+            if (mapObj instanceof Map<?, ?> beeMap) {
                 for (var entry : beeMap.entrySet()) {
                     if (entry.getKey() instanceof String beeKeyStr && !beeKeyStr.isEmpty()) {
                         boolean isConfigurable = false;
@@ -763,7 +766,7 @@ public final class ProductiveBeesRecipeCompat {
                 Class<?> reloadCls = Class.forName("cy.jdkdigital.productivebees.setup.BeeReloadListener");
                 Object instance = reloadCls.getField("INSTANCE").get(null);
                 Object dataMapObj = reloadCls.getMethod("getData").invoke(instance);
-                if (dataMapObj instanceof java.util.Map<?, ?> dataMap) {
+                if (dataMapObj instanceof Map<?, ?> dataMap) {
                     for (Object k : dataMap.keySet()) {
                         if (k instanceof ResourceLocation rl) {
                             allBees.putIfAbsent(rl.toString(), true);
@@ -788,7 +791,7 @@ public final class ProductiveBeesRecipeCompat {
             }
 
             SizedIngredient eggIngredient = new SizedIngredient(
-                    Ingredient.of(net.neoforged.neoforge.common.Tags.Items.EGGS), 1);
+                    Ingredient.of(Tags.Items.EGGS), 1);
 
             int idx = 0;
             for (var entry : allBees.entrySet()) {

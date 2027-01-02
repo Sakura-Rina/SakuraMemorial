@@ -66,6 +66,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import com.mojang.datafixers.util.Either;
+import com.sakurarina.sakuramemorial.item.ModItems;
+import java.util.Locale;
 
 /**
  * Dynamic Villager &amp; Wandering Trader trade registry for the Sakura
@@ -793,7 +796,7 @@ public final class SakuraEmporiumRegistry {
     }
 
     private static Item resolveModdedArchaeologyBlock(String path, @Nullable Item atmClay, @Nullable Item atmSoulSand) {
-        String lower = path.toLowerCase(java.util.Locale.ROOT);
+        String lower = path.toLowerCase(Locale.ROOT);
         if (atmSoulSand != null && lower.contains("soul_sand")) {
             return atmSoulSand;
         }
@@ -911,7 +914,7 @@ public final class SakuraEmporiumRegistry {
         if (container instanceof NestedLootTable nested) {
             Field contentsField = findField(NestedLootTable.class, "contents");
             if (contentsField != null
-                    && contentsField.get(nested) instanceof com.mojang.datafixers.util.Either<?, ?> either) {
+                    && contentsField.get(nested) instanceof Either<?, ?> either) {
                 boolean[] added = { false };
                 either.left().ifPresent(k -> {
                     if (k instanceof ResourceKey<?> rk) {
@@ -1039,7 +1042,7 @@ public final class SakuraEmporiumRegistry {
         int[] available = new int[slots];
         for (int i = 0; i < slots; i++) {
             ItemStack st = inputItems.getStackInSlot(i);
-            available[i] = com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(st) ? 0 : st.getCount();
+            available[i] = ModItems.isPlaceholder(st) ? 0 : st.getCount();
         }
         int[] consumed = new int[slots];
 
@@ -1088,7 +1091,7 @@ public final class SakuraEmporiumRegistry {
         int slots = inputItems.getSlots();
         for (int i = 0; i < slots; i++) {
             ItemStack stack = inputItems.getStackInSlot(i);
-            if (stack.isEmpty() || com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack)) {
+            if (stack.isEmpty() || ModItems.isPlaceholder(stack)) {
                 continue;
             }
             if (matchesTradeCost(stack, costA)) {

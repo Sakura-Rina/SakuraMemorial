@@ -27,6 +27,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * White Rabbit Pocket-Watch Plush souvenir found exclusively in the White
@@ -96,7 +97,7 @@ public class WhiteRabbitPlushBlock extends HorizontalDirectionalBlock implements
             Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level instanceof ServerLevel sl) {
             sl.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.PLUSH_SQUEAK_CHIME.get(), SoundSource.BLOCKS, 0.95F,
+                    ModSounds.PLUSH_SQUEAK_CHIME.get(), SoundSource.BLOCKS, 0.95F,
                     1.0F);
             sl.sendParticles(ParticleTypes.HEART,
                     pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 4, 0.25, 0.2, 0.25, 0.02);

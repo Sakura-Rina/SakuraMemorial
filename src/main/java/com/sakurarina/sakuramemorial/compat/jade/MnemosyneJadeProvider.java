@@ -15,6 +15,9 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+import com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import java.util.Locale;
 
 /**
  * Jade tooltip provider for the <b>Mnemosyne Athenaeum</b> Core, Units, and Mnemosyne Nodes.
@@ -52,10 +55,15 @@ public enum MnemosyneJadeProvider implements IBlockComponentProvider, IServerDat
         } else if (be instanceof MnemosyneAthenaeumUnitBlockEntity unit) {
             core = unit.getOwnerCore();
             data.putString("UnitKind", unit.getKind().getId());
-            if (unit.getKind() == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CHANNEL) {
+            if (unit.getKind() == MnemosyneUnitKind.CHANNEL) {
                 data.putInt("FreqId", unit.getChannelFreqId());
-            } else if (unit.getKind() == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CABIN) {
+            } else if (unit.getKind() == MnemosyneUnitKind.CABIN) {
                 data.putString("CabinStatus", unit.getQuantumLink().getStatus().name());
+            } else if (unit.getKind().isStorageUnit()) {
+                var rec = unit.getStorageRecord();
+                if (rec != null) {
+                    data.putInt("StoragePriority", rec.priority);
+                }
             }
         }
         if (core != null) {
@@ -70,9 +78,9 @@ public enum MnemosyneJadeProvider implements IBlockComponentProvider, IServerDat
                 var grid = core.getMainNode().getGrid();
                 if (grid != null) {
                     data.putString("NetEnergyStored",
-                            com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.getNetworkAeEnergyStored(grid).toString());
+                            GenesisTierHelper.getNetworkAeEnergyStored(grid).toString());
                     data.putString("NetEnergyMax",
-                            com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.getNetworkAeEnergyMax(grid).toString());
+                            GenesisTierHelper.getNetworkAeEnergyMax(grid).toString());
                 }
             } else if (core.getLastFailureReason() != null) {
                 data.putString("FailReason", core.getLastFailureReason().getString());
@@ -112,6 +120,11 @@ public enum MnemosyneJadeProvider implements IBlockComponentProvider, IServerDat
                 tooltip.add(Component.translatable("gui.sakuramemorial.mnemosyne.cabin_status", data.getString("CabinStatus"))
                         .withStyle(ChatFormatting.LIGHT_PURPLE));
             }
+            if (data.contains("StoragePriority")) {
+                tooltip.add(Component.translatable("gui.sakuramemorial.priority")
+                        .append(": " + data.getInt("StoragePriority"))
+                        .withStyle(ChatFormatting.AQUA));
+            }
             MultiblockJadeHelper.addUnformedOnly(tooltip);
             return;
         }
@@ -125,10 +138,10 @@ public enum MnemosyneJadeProvider implements IBlockComponentProvider, IServerDat
         }
 
         tooltip.add(Component.translatable("gui.sakuramemorial.mnemosyne.jade.channels",
-                String.format(java.util.Locale.ROOT, "%,d", data.getInt("ChanCap")))
+                String.format(Locale.ROOT, "%,d", data.getInt("ChanCap")))
                 .withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.translatable("gui.sakuramemorial.planisphere.stat.power",
-                String.format(java.util.Locale.ROOT, "%,d", Math.round(data.getDouble("PowerAe"))))
+                String.format(Locale.ROOT, "%,d", Math.round(data.getDouble("PowerAe"))))
                 .withStyle(ChatFormatting.GOLD));
         boolean anchored = data.getBoolean("HasAnchor");
         tooltip.add(Component.translatable("gui.sakuramemorial.mnemosyne.anchor_state",
@@ -150,6 +163,11 @@ public enum MnemosyneJadeProvider implements IBlockComponentProvider, IServerDat
         if (data.contains("CabinStatus")) {
             tooltip.add(Component.translatable("gui.sakuramemorial.mnemosyne.cabin_status", data.getString("CabinStatus"))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
+        }
+        if (data.contains("StoragePriority")) {
+            tooltip.add(Component.translatable("gui.sakuramemorial.priority")
+                    .append(": " + data.getInt("StoragePriority"))
+                    .withStyle(ChatFormatting.AQUA));
         }
 
         MultiblockJadeHelper.addNetworkFooter(tooltip, online);

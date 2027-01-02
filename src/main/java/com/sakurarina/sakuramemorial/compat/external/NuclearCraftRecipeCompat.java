@@ -30,6 +30,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Pure-reflection NuclearCraft (nuclearcraft) recipe adapter (zero compile-time dependency).
@@ -203,7 +205,7 @@ public final class NuclearCraftRecipeCompat {
 
     private static List<RecipeHolder<?>> collectTurbineHolders(Level level) {
         List<RecipeHolder<?>> out = new ArrayList<>();
-        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Set<ResourceLocation> seen = new HashSet<>();
         for (String typeId : List.of("nuclearcraft:steam_turbine", "nuclearcraft:turbine")) {
             for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId)) {
                 if (seen.add(holder.id())) {

@@ -83,7 +83,7 @@ See [Circuits, Processors & Presses](../materials/circuits.md) for details.
 
 ---
 
-## ⛩️ Stage 5: Faith Relics & Multiblock Byproducts
+## ⛩ Stage 5: Faith Relics & Multiblock Byproducts
 **After completing the small-machine era, follow the relic ladder through every multiblock tier:**
 
 1. Craft **`Acolyte's Devout Pact`** in the **[Sakura Dreamweaver](../machines/sakura_dreamweaver.md)**, then build your `Sakura Fabricator` and **`Permafrost Pantheon Core`** using Memorial Energy Cells.

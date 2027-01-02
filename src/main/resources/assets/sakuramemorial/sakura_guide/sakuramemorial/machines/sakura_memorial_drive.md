@@ -30,7 +30,7 @@ Click the **four-square button** on the left side of the GUI to open the priorit
 The higher the priority, the sooner your ME Network stores incoming items in this drive.
 
 ## Notes
-- ⚠️ **Breaking the drive drops the storage cells inside** (unlike processing machines).
+- ⚠ **Breaking the drive drops the storage cells inside** (unlike processing machines).
 - Pipes and hoppers can insert or extract cells from any side.
 - The block lights up when online, and the top-right of the GUI shows "inserted count / 40".
 

@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import net.minecraft.util.Mth;
 
 /**
  * C2S payload sent from {@link com.sakurarina.sakuramemorial.client.screen.MemorialStaffScreen}
@@ -51,10 +53,10 @@ public record UpdateMemorialStaffConfigPayload(
             if (held.isEmpty() || !(held.getItem() instanceof MemorialStaffItem)) {
                 return;
             }
-            int clampedLimit = net.minecraft.util.Mth.clamp(
+            int clampedLimit = Mth.clamp(
                     payload.chainLimit(),
                     MemorialStaffData.MIN_CHAIN_LIMIT,
-                    com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                    SakuraServerConfig.getToolMaxChainLimit());
             MemorialStaffItem.setData(held, new MemorialStaffData(payload.chainEnabled(), clampedLimit));
             player.inventoryMenu.broadcastChanges();
         });

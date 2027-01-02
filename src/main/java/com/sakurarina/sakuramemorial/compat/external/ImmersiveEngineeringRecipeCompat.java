@@ -31,6 +31,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 /**
  * Pure-reflection Immersive Engineering recipe adapter (zero compile-time dependency).
@@ -960,7 +961,7 @@ public final class ImmersiveEngineeringRecipeCompat {
                         pressFn, Optional.empty(),
                         List.of(in, SizedIngredient.of(mold, 1)),
                         Optional.empty(), List.of(res), Optional.empty(), 1000.0, 30, null, null
-                ).withUnconsumedInputs(java.util.Set.of(1)).withRecipeId(holder.id()));
+                ).withUnconsumedInputs(Set.of(1)).withRecipeId(holder.id()));
             } catch (Throwable ignored) {
             }
         }
@@ -1132,7 +1133,7 @@ public final class ImmersiveEngineeringRecipeCompat {
                         1600.0, 40, null, null
                 ).withRecipeId(holder.id());
                 if (!itemIns.isEmpty()) {
-                    refJei = refJei.withUnconsumedInputs(java.util.Set.of(0));
+                    refJei = refJei.withUnconsumedInputs(Set.of(0));
                 }
                 out.add(refJei);
             } catch (Throwable ignored) {

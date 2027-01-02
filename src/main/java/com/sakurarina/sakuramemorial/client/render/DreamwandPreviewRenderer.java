@@ -32,6 +32,8 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import java.util.HashSet;
 
 /**
  * Client-side holographic blueprint preview renderer for {@link DreamwandItem}:
@@ -102,13 +104,13 @@ public final class DreamwandPreviewRenderer {
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);
 
-        double maxRenderDistSq = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        double maxRenderDistSq = SakuraClientConfig
                 .getDreamwandPreviewRenderDistSq();
-        float ghostAlpha = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        float ghostAlpha = SakuraClientConfig
                 .getDreamwandGhostAlpha();
 
         // 1. Fast batched translucent holographic boxes (surface-culled, FULL structure
-        // — zero 4096 cap!)
+        // without a fixed block-count cap)
         if (!cachedMissing.isEmpty()) {
             VertexConsumer fillConsumer = bufferSource.getBuffer(RenderType.debugFilledBox());
             for (GhostEntry ghost : cachedMissing) {
@@ -130,7 +132,7 @@ public final class DreamwandPreviewRenderer {
             bufferSource.endBatch(RenderType.debugFilledBox());
 
             // Subtle sakura-cyan guide frame around missing controller slot so player knows
-            // where to place it!
+            // where to place it
             BlockState anchorState = level.getBlockState(anchor);
             if (anchorState.isAir()) {
                 VertexConsumer lines = bufferSource.getBuffer(RenderType.lines());
@@ -277,7 +279,7 @@ public final class DreamwandPreviewRenderer {
 
         // Surface culling: hide completely enclosed interior missing blocks so large
         // multiblocks render smoothly
-        java.util.HashSet<BlockPos> occupiedSet = new java.util.HashSet<>(missing.size() * 2);
+        HashSet<BlockPos> occupiedSet = new HashSet<>(missing.size() * 2);
         for (GhostEntry g : missing) {
             occupiedSet.add(g.worldPos);
         }

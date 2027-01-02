@@ -77,6 +77,17 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import appeng.api.parts.IPart;
+import appeng.me.service.CraftingService;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.WonderlandTransferModHelper;
+import java.util.ArrayDeque;
+import java.util.HashSet;
+import java.util.Locale;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.LevelAccessor;
 
 /**
  * Master controller BlockEntity for the endgame <b>Sakura Wonderland</b>
@@ -361,14 +372,14 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
     // Core features & persisted counters
     private boolean catalysisEnabled = false;
     private int catalysisCraftAccumulator = 0;
-    private String transferModWhitelist = "ae2,extendedae,ae2cs,advanced_ae,megacells";
+    private String transferModWhitelist = WonderlandTransferModHelper.buildDefaultWhitelist();
 
     // Tick-throttled whitelisted pattern transfer state (configurable 1..1024 patterns/tick, default 16, zero pattern loss)
     public static final int DEFAULT_TRANSFER_PER_TICK = 16;
     public static final int MAX_TRANSFER_PER_TICK = 1024;
     private int transferPatternsPerTick = DEFAULT_TRANSFER_PER_TICK;
-    private record TransferTarget(appeng.helpers.patternprovider.PatternContainer container, int slot) {}
-    private final java.util.ArrayDeque<TransferTarget> transferQueue = new java.util.ArrayDeque<>();
+    private record TransferTarget(PatternContainer container, int slot) {}
+    private final ArrayDeque<TransferTarget> transferQueue = new ArrayDeque<>();
     private boolean transferInProgress = false;
     private int transferDoneCount = 0;
     private int transferTotalCount = 0;
@@ -438,13 +449,13 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
      * in {@code level}. Used by {@link com.sakurarina.sakuramemorial.event.SakuraWonderlandEvents}
      * to block bonemeal / sneak-grow catalysis and randomTick tree growth inside the garden.
      */
-    public static boolean isInsideAnyFormedWonderland(net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+    public static boolean isInsideAnyFormedWonderland(LevelAccessor level, BlockPos pos) {
         return findFormedWonderlandContaining(level, pos) != null;
     }
 
     @Nullable
     public static SakuraWonderlandCoreBlockEntity findFormedWonderlandContaining(
-            net.minecraft.world.level.LevelAccessor level, BlockPos pos) {
+            LevelAccessor level, BlockPos pos) {
         if (level == null || pos == null || LOADED_CORES.isEmpty()) {
             return null;
         }
@@ -529,7 +540,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
     }
 
     public void toggleCatalysis() {
-        if (com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
+        if (SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
             if (this.catalysisEnabled) {
                 this.catalysisEnabled = false;
                 setChanged();
@@ -596,26 +607,31 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         setChanged();
     }
 
+    public void applyTransferConfig(@Nullable String encoded) {
+        if (encoded == null) {
+            return;
+        }
+        int sep = encoded.indexOf('|');
+        if (sep >= 0) {
+            String ratePart = encoded.substring(0, sep).trim();
+            String wlPart = encoded.substring(sep + 1);
+            try {
+                setTransferPatternsPerTick(Integer.parseInt(ratePart));
+            } catch (NumberFormatException ignored) {
+            }
+            setTransferModWhitelist(wlPart);
+        } else {
+            setTransferModWhitelist(encoded);
+        }
+    }
+
     /**
      * Initiates a tick-throttled, pattern-loss-safe batch transfer from whitelisted AE2 {@link appeng.helpers.patternprovider.PatternContainer}s
-     * on the same ME network. Scans eligible slots once, queues them, and processes up to {@value #TRANSFER_PATTERNS_PER_TICK}
+     * on the same ME network. Scans eligible slots once, queues them, and processes up to {@value #MAX_TRANSFER_PER_TICK}
      * slots per server tick so large networks never freeze and progress is visible in GUI/Jade.
      */
-    public void transferPatternsFromNetwork(@Nullable net.minecraft.server.level.ServerPlayer player, @Nullable String whitelistOverride) {
-        if (whitelistOverride != null) {
-            int sep = whitelistOverride.indexOf('|');
-            if (sep >= 0) {
-                String ratePart = whitelistOverride.substring(0, sep).trim();
-                String wlPart = whitelistOverride.substring(sep + 1);
-                try {
-                    setTransferPatternsPerTick(Integer.parseInt(ratePart));
-                } catch (NumberFormatException ignored) {
-                }
-                setTransferModWhitelist(wlPart);
-            } else {
-                setTransferModWhitelist(whitelistOverride);
-            }
-        }
+    public void transferPatternsFromNetwork(@Nullable ServerPlayer player, @Nullable String whitelistOverride) {
+        applyTransferConfig(whitelistOverride);
         if (!formed || level == null || level.isClientSide) {
             sendPlayerHint(player, "message.sakuramemorial.wonderland.not_formed", ChatFormatting.RED);
             return;
@@ -629,9 +645,9 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
             sendPlayerHint(player, "message.sakuramemorial.wonderland.transfer.offline", ChatFormatting.RED);
             return;
         }
-        java.util.Set<String> allowedMods = new java.util.LinkedHashSet<>();
+        Set<String> allowedMods = new LinkedHashSet<>();
         for (String token : transferModWhitelist.split("[,;\\s]+")) {
-            String trimmed = token.trim().toLowerCase(java.util.Locale.ROOT);
+            String trimmed = token.trim().toLowerCase(Locale.ROOT);
             if (!trimmed.isEmpty()) {
                 allowedMods.add(trimmed);
             }
@@ -643,13 +659,13 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
 
         transferQueue.clear();
         int skippedDup = 0;
-        java.util.Set<SakuraWonderlandPatternHelper.PatternSignature> plannedSigs = new java.util.HashSet<>();
+        Set<SakuraWonderlandPatternHelper.PatternSignature> plannedSigs = new HashSet<>();
 
-        for (appeng.helpers.patternprovider.PatternContainer container : grid.getMachines(appeng.helpers.patternprovider.PatternContainer.class)) {
+        for (PatternContainer container : grid.getMachines(PatternContainer.class)) {
             if (!isSafeTransferSource(container, allowedMods)) {
                 continue;
             }
-            appeng.api.inventories.InternalInventory inv = container.getTerminalPatternInventory();
+            InternalInventory inv = container.getTerminalPatternInventory();
             if (inv == null) {
                 continue;
             }
@@ -713,7 +729,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
             if (target.container() instanceof BlockEntity be && be.isRemoved()) {
                 continue;
             }
-            appeng.api.inventories.InternalInventory inv = target.container().getTerminalPatternInventory();
+            InternalInventory inv = target.container().getTerminalPatternInventory();
             if (inv == null || target.slot() < 0 || target.slot() >= inv.size()) {
                 continue;
             }
@@ -755,7 +771,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         }
     }
 
-    private void returnPatternSafely(appeng.api.inventories.InternalInventory originInv, int originSlot, ItemStack stack) {
+    private void returnPatternSafely(InternalInventory originInv, int originSlot, ItemStack stack) {
         if (stack.isEmpty()) {
             return;
         }
@@ -779,7 +795,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
             }
         }
         if (!leftover.isEmpty() && level != null) {
-            net.minecraft.world.Containers.dropItemStack(
+            Containers.dropItemStack(
                     level, worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5, leftover);
         }
     }
@@ -797,7 +813,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         this.transferInitiatorId = null;
 
         if (initiator != null && level != null && level.getServer() != null) {
-            net.minecraft.server.level.ServerPlayer player = level.getServer().getPlayerList().getPlayer(initiator);
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(initiator);
             if (player != null) {
                 if (full) {
                     player.displayClientMessage(Component.translatable(
@@ -817,17 +833,18 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
     }
 
     private boolean isSafeTransferSource(
-            @Nullable appeng.helpers.patternprovider.PatternContainer container,
-            java.util.Set<String> allowedMods
+            @Nullable PatternContainer container,
+            Set<String> allowedMods
     ) {
         if (container == null || container == this
                 || container instanceof SakuraWonderlandCoreBlockEntity
-                || container instanceof PermafrostPantheonControllerBlockEntity) {
+                || container instanceof PermafrostPantheonControllerBlockEntity
+                || container instanceof LookingGlassPatternProviderBlockEntity) {
             return false;
         }
         // Skip mirror / virtual / proxy pattern providers (e.g. ae2cs / extendedae_plus MirrorPatternProviderBlockEntity)
         // by both class name and registry path to prevent double-extraction or pattern loss.
-        String clsName = container.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+        String clsName = container.getClass().getSimpleName().toLowerCase(Locale.ROOT);
         if (clsName.contains("mirror") || clsName.contains("virtual") || clsName.contains("proxy") || clsName.contains("fake")) {
             return false;
         }
@@ -840,35 +857,35 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
     }
 
     @Nullable
-    private static String resolvePatternContainerPath(appeng.helpers.patternprovider.PatternContainer container) {
+    private static String resolvePatternContainerPath(PatternContainer container) {
         if (container instanceof BlockEntity be) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock());
-            return id != null ? id.getPath().toLowerCase(java.util.Locale.ROOT) : null;
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock());
+            return id != null ? id.getPath().toLowerCase(Locale.ROOT) : null;
         }
-        if (container instanceof appeng.api.parts.IPart part) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(part.getPartItem().asItem());
-            return id != null ? id.getPath().toLowerCase(java.util.Locale.ROOT) : null;
+        if (container instanceof IPart part) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(part.getPartItem().asItem());
+            return id != null ? id.getPath().toLowerCase(Locale.ROOT) : null;
         }
         return null;
     }
 
     @Nullable
-    private static String resolvePatternContainerModId(appeng.helpers.patternprovider.PatternContainer container) {
+    private static String resolvePatternContainerModId(PatternContainer container) {
         if (container instanceof BlockEntity be) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock());
-            return id != null ? id.getNamespace().toLowerCase(java.util.Locale.ROOT) : null;
+            ResourceLocation id = BuiltInRegistries.BLOCK.getKey(be.getBlockState().getBlock());
+            return id != null ? id.getNamespace().toLowerCase(Locale.ROOT) : null;
         }
-        if (container instanceof appeng.api.parts.IPart part) {
-            net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(part.getPartItem().asItem());
-            return id != null ? id.getNamespace().toLowerCase(java.util.Locale.ROOT) : null;
+        if (container instanceof IPart part) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(part.getPartItem().asItem());
+            return id != null ? id.getNamespace().toLowerCase(Locale.ROOT) : null;
         }
         // Fallback for non-BlockEntity/IPart multiblock hosts via terminal group icon
         try {
             var group = container.getTerminalGroup();
             if (group != null && group.icon() != null) {
-                net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(group.icon().getItem());
+                ResourceLocation id = BuiltInRegistries.ITEM.getKey(group.icon().getItem());
                 if (id != null && !"minecraft".equals(id.getNamespace())) {
-                    return id.getNamespace().toLowerCase(java.util.Locale.ROOT);
+                    return id.getNamespace().toLowerCase(Locale.ROOT);
                 }
             }
         } catch (Throwable ignored) {
@@ -907,12 +924,12 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
 
     private boolean needsCatalysisRimePaymentNow() {
         int interval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
+                SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
         return catalysisCraftAccumulator <= 0 || catalysisCraftAccumulator >= interval;
     }
 
     public boolean isCatalysisCurrentlyActive() {
-        long rimeCost = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost();
+        long rimeCost = SakuraServerConfig.getWonderlandCatalysisRimeCost();
         if (rimeCost <= 0L || !formed || !catalysisEnabled || !anyTierBenefitsFromCatalysis()) {
             return false;
         }
@@ -1109,13 +1126,13 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
                 getFacing());
         if (res.status() == MultiblockBlueprint.Status.UNLOADED) {
             validationDirty = true;
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            ticksUntilValidation = SakuraServerConfig
                     .getMultiblockUnloadedRetryIntervalTicks();
             return;
         }
 
         validationDirty = false;
-        ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        ticksUntilValidation = SakuraServerConfig
                 .getMultiblockRevalidateIntervalTicks();
 
         if (res.status() == MultiblockBlueprint.Status.VALID) {
@@ -1552,7 +1569,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         storageWatcher.reset();
         if (formed && hasUploadUnit && mainNode.isActive()) {
             // AE2 fires onStackChange ONLY when a stack's stored quantity changes — zero
-            // per-tick full-network scanning!
+            // per-tick full-network scanning
             storageWatcher.setWatchAll(true);
         } else {
             pendingUploadCandidates.clear();
@@ -1635,7 +1652,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
             }
 
             if (!targetUnit.setPatternDirect(targetSlot, probe)) {
-                // Rollback safely if slot insertion somehow failed
+                // Roll back pattern extraction if slot insertion fails
                 meStorage.insert(candidate, extracted, Actionable.MODULATE, actionSource);
                 continue;
             }
@@ -1675,7 +1692,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
             return true;
         }
 
-        long rimeCost = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost();
+        long rimeCost = SakuraServerConfig.getWonderlandCatalysisRimeCost();
         boolean canCatalyze = rimeCost > 0L && catalysisEnabled && anyTierBenefitsFromCatalysis()
                 && (!needsCatalysisRimePaymentNow() || simulateExtractWeepingRime(grid, rimeCost));
         long effectiveMaxThreads = canCatalyze ? threadTier.catalyzed().maxThreads() : threadTier.maxThreads();
@@ -1729,7 +1746,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         }
 
         // T6 Fathomless or T7 Genesis Speed Unit executes direct
-        // deduct-input/emit-output bypass!
+        // deduct-input/emit-output path
         // T5 Speed boosted to 1t via Weeping Rime Catalysis strictly executes standard
         // simulation.
         boolean isGenesisSpeed = (this.speedTier == SakuraWonderlandTier.GENESIS);
@@ -1761,9 +1778,9 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
 
         // 2. Allocate a new thread execution; evaluate Weeping Rime Catalysis (T0..T5
         // only; T6/T7 never consume Rime)
-        long rimeCost = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost();
+        long rimeCost = SakuraServerConfig.getWonderlandCatalysisRimeCost();
         int catalysisInterval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
+                SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
         boolean needsCatalysis = rimeCost > 0L && catalysisEnabled && anyTierBenefitsFromCatalysis();
         boolean needsRimePayment = needsCatalysisRimePaymentNow();
         boolean canCatalyze = needsCatalysis && (!needsRimePayment || simulateExtractWeepingRime(grid, rimeCost));
@@ -1888,9 +1905,9 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         boolean isGenesisSpeed = (this.speedTier == SakuraWonderlandTier.GENESIS);
         boolean useDirectBypass = isGenesisSpeed || (this.speedTier == SakuraWonderlandTier.FATHOMLESS);
 
-        long rimeCost = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost();
+        long rimeCost = SakuraServerConfig.getWonderlandCatalysisRimeCost();
         int catalysisInterval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
+                SakuraServerConfig.getWonderlandCatalysisConsumeInterval());
         boolean needsCatalysis = rimeCost > 0L && catalysisEnabled && anyTierBenefitsFromCatalysis();
         boolean needsRimePayment = needsCatalysisRimePaymentNow();
         boolean canCatalyze = needsCatalysis && (!needsRimePayment || simulateExtractWeepingRime(grid, rimeCost));
@@ -2224,7 +2241,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
                 }
             }
             // 2. Fallback to standard 64-bit AE2 CPUs (bounded to prevent 10^13 iterations on BigInt remainders)
-            if (rem.signum() > 0 && grid.getCraftingService() instanceof appeng.me.service.CraftingService cs) {
+            if (rem.signum() > 0 && grid.getCraftingService() instanceof CraftingService cs) {
                 int guard = 0;
                 while (rem.signum() > 0 && guard++ < 64) {
                     long chunk = GenesisTierHelper.clampToPositiveLong(rem);
@@ -2258,8 +2275,8 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         long clamped = GenesisTierHelper.clampToPositiveLong(completedCount);
         this.totalCraftsCompleted = SakuraWonderlandPatternHelper.saturatedAdd(this.totalCraftsCompleted, clamped);
         int bypInterval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductCraftInterval());
-        long bypAmount = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                SakuraServerConfig.getWonderlandByproductCraftInterval());
+        long bypAmount = SakuraServerConfig
                 .getWonderlandByproductSakuraAmount();
         if (bypAmount <= 0L) {
             this.completedCraftAccumulator = Math.min(this.completedCraftAccumulator, bypInterval - 1);
@@ -2328,7 +2345,7 @@ public class SakuraWonderlandCoreBlockEntity extends BlockEntity
         BlockPos heartPos = MultiblockBlueprint.toWorldPos(
                 worldPosition, SakuraWonderlandBlueprint.HEART_CENTER_LOCAL, getFacing());
         int baseCount = (visualState == VisualState.ACTIVE || visualState == VisualState.CATALYZED) ? 4 : 1;
-        int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(baseCount, rand);
+        int count = SakuraClientConfig.scaleParticleCount(baseCount, rand);
         for (int i = 0; i < count; i++) {
             double ang = rand.nextDouble() * Math.PI * 2.0;
             double rad = 1.2 + rand.nextDouble() * 3.8;

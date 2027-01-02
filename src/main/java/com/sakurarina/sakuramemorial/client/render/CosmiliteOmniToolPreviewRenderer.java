@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Renders a luminous cosmic cyan-violet wireframe &amp; translucent box preview around all blocks
@@ -191,7 +192,7 @@ public final class CosmiliteOmniToolPreviewRenderer {
         Direction facing = player.getDirection();
         int footY = player.getBlockY();
         int effectiveLimit = Mth.clamp(data.chainLimit(), CosmiliteOmniToolData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
         long tickBucket = level.getGameTime() >> 1;
 
         if (tickBucket == cachedTickBucket

@@ -80,7 +80,7 @@ All Sakura Wonderland blocks are crafted in the [Permafrost Pantheon](permafrost
 | **Fathomless** | `0.05s` (`1t` direct) | Near-limitless | Ultra-high | Permafrost Pantheon (Fathomless) |
 | **Genesis** | **Instant (normal outputs ×4)** | Limitless | Limitless | Permafrost Pantheon (Full Genesis; `1×` Genesis Codex + Fathomless unit) |
 
-> ⚠️ With a **Genesis Speed Unit**, <ItemLink id="sakuramemorial:genesis_codex" />, any Genesis-tier multiblock unit, <ItemLink id="sakuramemorial:energy_cell_genesis" />, all four Genesis upgrade cards, <ItemLink id="sakuramemorial:creative_sakura_memorial_cell" />, and any creative item whose ID contains `creative` stay at **1×** output.
+> ⚠ With a **Genesis Speed Unit**, <ItemLink id="sakuramemorial:genesis_codex" />, any Genesis-tier multiblock unit, <ItemLink id="sakuramemorial:energy_cell_genesis" />, all four Genesis upgrade cards, <ItemLink id="sakuramemorial:creative_sakura_memorial_cell" />, and any creative item whose ID contains `creative` stay at **1×** output.
 
 ---
 
@@ -89,7 +89,7 @@ All Sakura Wonderland blocks are crafted in the [Permafrost Pantheon](permafrost
 - **Power Usage & ME Reserve**: Core standby uses `100 AE/t` (plus `+22 AE/t` for Link Unit and `+80 + n(n+1)/2 AE/t` for Anchor Unit), and each craft uses `10 AE` drawn only from energy above your **Minimum Reserved AE Energy** setting.
 - **Byproduct**: every `64` completed crafts adds `1,000` Sakura Memorial to your ME network.
 - **Auto-Upload**: Installing <ItemLink id="sakuramemorial:sakura_wonderland_upload_unit" /> automatically pulls newly stored molecular patterns from ME storage into open slots while skipping duplicates.
-- **Whitelist Pattern Transfer**: Click the **Whitelist Pattern Transfer** tab on the left of the Core GUI to safely move molecular patterns from other pattern providers on the same ME network into the Wonderland. Enter comma-separated mod IDs (such as `ae2,extendedae,ae2cs`) and choose your transfer speed (`16` default, up to `1,024`) without touching other multiblocks; live progress is shown in the GUI and Jade.
+- **One-Click Pattern Transfer**: Click the **One-Click Pattern Transfer** tab on the left of the Core GUI to open an automatically detected checklist of installed AE2-dependent mods (defaults to AE2, plus ExtendedAE, ExtendedAE-Plus, and AE2CS whenever installed), complete with All / Default / Clear shortcuts and a configurable transfer rate (`16` default, up to `1,024`). Click **Transfer Valid Patterns** to safely pull valid molecular patterns from checked providers on the same ME network without touching mirror providers or other multiblocks; live progress is shown in both the GUI and Jade.
 - **Cleanup & Spawn Guard**: Click **Clear Illegal Patterns** in the Core or Pattern Unit GUI to remove any invalid patterns with one click. A formed Wonderland also prevents hostile and neutral mobs from spawning inside or on top of the structure.
 
 ---

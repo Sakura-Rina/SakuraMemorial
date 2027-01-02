@@ -32,6 +32,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.HashMap;
+import java.util.function.Supplier;
+import net.minecraft.world.item.Items;
+import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Global pre-sorted recipe cache built on datapack load / reload.
@@ -123,12 +128,12 @@ public final class GlobalRecipeSortCache {
      * Executes a supplier with a thread-local whitelist target active so external recipe lookups
      * use the O(1) output-indexed pre-sorted bucket instead of scanning all recipes.
      */
-    public static <T> T withWhitelistTarget(@Nullable ItemStack target, java.util.function.Supplier<T> action) {
+    public static <T> T withWhitelistTarget(@Nullable ItemStack target, Supplier<T> action) {
         return withWhitelistTarget(target, true, action);
     }
 
     public static <T> T withWhitelistTarget(
-            @Nullable ItemStack target, boolean matchComponents, java.util.function.Supplier<T> action
+            @Nullable ItemStack target, boolean matchComponents, Supplier<T> action
     ) {
         ItemStack prev = ACTIVE_WHITELIST_TARGET.get();
         Boolean prevMatch = ACTIVE_WHITELIST_MATCH_COMPONENTS.get();
@@ -261,7 +266,7 @@ public final class GlobalRecipeSortCache {
         }
         scored.sort(SCORED_COMPARATOR);
         List<RecipeHolder<?>> sorted = new ArrayList<>(scored.size());
-        Map<Item, List<RecipeHolder<?>>> byItem = new java.util.HashMap<>();
+        Map<Item, List<RecipeHolder<?>>> byItem = new HashMap<>();
         List<RecipeHolder<?>> unindexed = new ArrayList<>();
         RegistryAccess regAccess = level.registryAccess();
 
@@ -277,7 +282,7 @@ public final class GlobalRecipeSortCache {
                 }
             }
         }
-        Map<Item, List<RecipeHolder<?>>> immutableByItem = new java.util.HashMap<>(byItem.size());
+        Map<Item, List<RecipeHolder<?>>> immutableByItem = new HashMap<>(byItem.size());
         for (Map.Entry<Item, List<RecipeHolder<?>>> e : byItem.entrySet()) {
             immutableByItem.put(e.getKey(), List.copyOf(e.getValue()));
         }
@@ -344,7 +349,7 @@ public final class GlobalRecipeSortCache {
         if (st == null) st = invokeOrReadQuiet(elem, "item");
         if (st instanceof ItemStack stack && !stack.isEmpty()) {
             result.add(stack.getItem());
-        } else if (st instanceof Item item && item != net.minecraft.world.item.Items.AIR) {
+        } else if (st instanceof Item item && item != Items.AIR) {
             result.add(item);
         }
     }
@@ -389,7 +394,7 @@ public final class GlobalRecipeSortCache {
         return true;
     }
 
-    public static boolean matchesWhitelistFluidTarget(net.neoforged.neoforge.fluids.FluidStack recipeOutput, ItemStack target) {
+    public static boolean matchesWhitelistFluidTarget(FluidStack recipeOutput, ItemStack target) {
         if (recipeOutput == null || recipeOutput.isEmpty() || target == null || target.isEmpty()) {
             return false;
         }
@@ -647,10 +652,10 @@ public final class GlobalRecipeSortCache {
                 Object singleFl = invokeOrReadQuiet(recipe, "fluidInput");
                 if (singleFl == null) singleFl = invokeNoArgQuiet(recipe, "getFluidInput");
                 if (singleFl == null) singleFl = invokeNoArgQuiet(recipe, "getFluid");
-                if (singleFl instanceof net.neoforged.neoforge.fluids.FluidStack fs && !fs.isEmpty()) {
+                if (singleFl instanceof FluidStack fs && !fs.isEmpty()) {
                     distinctKeys.add("fluid:" + BuiltInRegistries.FLUID.getKey(fs.getFluid()));
                     totalFluid += fs.getAmount();
-                } else if (singleFl instanceof net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient sfi && sfi.amount() > 0) {
+                } else if (singleFl instanceof SizedFluidIngredient sfi && sfi.amount() > 0) {
                     distinctKeys.add("fluid:" + sfi.ingredient());
                     totalFluid += sfi.amount();
                 } else {

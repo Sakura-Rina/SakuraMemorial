@@ -25,10 +25,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * Reusable 4-direction rotatable multiblock blueprint and runtime validator for the endgame megastructure
- * <b>Permafrost Pantheon</b> (永凍聖殿 — B+C Fusion: Glacial Monolith Cathedral + Snowflake Floor &amp; Sky Halo):
+ * <b>Permafrost Pantheon</b> (永凍聖殿 — Glacial Cathedral with Snowflake Plaza &amp; Sky Halo):
  * <ul>
  *   <li>Exact dimensions: <b>47 wide (X: -23..+23) × 46 high (Y: 0..45) × 47 deep (Z: -23..+23)</b></li>
  *   <li>North elevated "Frost Throne" console (cz=17):
@@ -71,7 +72,7 @@ public final class PermafrostPantheonBlueprint {
     /** Dome / central Cryo-Forge pit center in template coordinates: (cx=0, cz=0). */
     public static final int DOME_CZ = 0;
 
-    /** Legacy pre-rework 43×35×47 origin preserved for Dreamwand one-click dismantle compatibility. */
+    /** Legacy 43×35×47 layout origin retained for Dreamwand dismantle compatibility. */
     private static final int OLD_V1_CONTROLLER_TY = 5;
     private static final int OLD_V1_CONTROLLER_CZ = 15;
     private static final int OLD_V1_DOME_CZ = 6;
@@ -197,7 +198,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved pre-rework 43×35×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 43×35×47 layout blueprint retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV1Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV1Blueprint;
@@ -215,7 +216,7 @@ public final class PermafrostPantheonBlueprint {
 
 
     /**
-     * Preserved v5 (rear service stairway) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 4, rear service stairway) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV5RearStairwayBlueprint() {
         Block casing = ModBlocks.PERMAFROST_PANTHEON_CASING.get();
@@ -315,13 +316,13 @@ public final class PermafrostPantheonBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
-        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed inner tiles!)
+        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -345,14 +346,14 @@ public final class PermafrostPantheonBlueprint {
         }
 
         // =====================================================================
-        // SECTION 2: C2 SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1, 0 glass!) & B3 SUNKEN PIT (r <= 3.6)
+        // SECTION 2: SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1) & SUNKEN PIT (r <= 3.6)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
-                if (cz >= 18 && Math.abs(cx) <= 5) continue; // North rear porch & stairs handled cleanly by Section 4!
+                if (cz >= 18 && Math.abs(cx) <= 5) continue; // North rear porch and stairs handled in Section 4
                 double r = Math.hypot(cx, cz);
                 if (r > 21.8 && Math.abs(cx) > 4 && Math.abs(cz) > 4) continue;
-                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit!
+                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
                 if (r <= 4.6) {
@@ -427,7 +428,7 @@ public final class PermafrostPantheonBlueprint {
         // =====================================================================
         // SECTION 3: FOUR-QUADRANT 2-STORY CLOISTER GALLERIES (4 × 72 = 288 SHRINE SLOTS)
         //            + 4 SMOOTH QUADRANT STAIRCASES (ty = 1 -> 6)
-        //            + SEALED OUTER CURTAIN WALL (ZERO grass/void leaks!)
+        //            + SEALED OUTER CURTAIN WALL
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -467,7 +468,7 @@ public final class PermafrostPantheonBlueprint {
                             putBlock.accept(new int[]{sx * dx, ty, sz * 16}, blk);
                         }
                     }
-                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with wide open 2F passage (#1!)
+                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with open 2F passage
                     boolean bandY = (ty == 1 || ty == 5 || ty == 6 || ty == 10 || ty == 11);
                     putBlock.accept(new int[]{sx * 16, ty, sz * 13}, bandY ? casing : smoothQuartz);
                     putBlock.accept(new int[]{sx * 13, ty, sz * 16}, bandY ? casing : smoothQuartz);
@@ -489,7 +490,7 @@ public final class PermafrostPantheonBlueprint {
                     for (int dz = 5; dz <= 21; dz++) {
                         double r = Math.hypot(dx, dz);
                         if (r < 17.2 || r > 21.05) continue;
-                        // Keep interior walkways, shrine walls & chamfered corner completely clear while preserving outer drum & return walls!
+                        // Keep interior walkways, shrine walls, and chamfered corner open while preserving outer drum and return walls
                         if (dx <= 15 && dz <= 15) continue;
                         if ((dx == 16 && dz <= 14) || (dz == 16 && dx <= 14)) continue;
                         if (dx >= 14 && dz >= 14 && (dx + dz) <= 30) continue;
@@ -518,7 +519,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * d, 12, sz * 17}, slabBot);
                 }
 
-                // 3c. 2F Mezzanine Balcony (ty = 6, wide open passage to |cx|+|cz|==30 chamfered wall #1!)
+                // 3c. 2F Mezzanine Balcony (ty = 6, open passage to |cx|+|cz|==30 chamfered wall)
                 for (int ax = 13; ax <= 15; ax++) {
                     for (int az = 4; az <= 13; az++) {
                         Block fBlk = (ax == 13 && (az == 6 || az == 13)) ? blueIce
@@ -538,14 +539,14 @@ public final class PermafrostPantheonBlueprint {
                 for (int[] cornerPt : new int[][]{{14, 14}, {15, 14}, {14, 15}}) {
                     putBlock.accept(new int[]{sx * cornerPt[0], 6, sz * cornerPt[1]}, smoothQuartz);
                 }
-                // Mezzanine support columns (ty = 2..5): 1 corner column at {13,13} + outer column at {5,13} (#4!)
+                // Mezzanine support columns (ty = 2..5): corner column at {13,13} and outer column at {5,13}
                 for (int[] col : new int[][]{{13, 6}, {13, 13}, {5, 13}}) {
                     for (int ty = 2; ty <= 5; ty++) {
                         putState.accept(new int[]{sx * col[0], ty, sz * col[1]}, (ty == 2 || ty == 5) ? casing.defaultBlockState() : pillarY);
                     }
                 }
                 // Connected Glacial Prism Wall balustrades along inner edge of 2F balcony (ty = 7)
-                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 left open for stair landing!)
+                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 open for stair landing)
                 for (int dz = 6; dz <= 13; dz++) {
                     boolean isPost = (dz == 6 || dz == 13);
                     if (isPost) {
@@ -562,12 +563,12 @@ public final class PermafrostPantheonBlueprint {
                         putState.accept(new int[]{sx * dx, 7, sz * 13}, connectedWall(prismWall, false, false, true, true));
                     }
                 }
-                // Safety end-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15 — clear of col 6!)
+                // End-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15, clear of col 6)
                 for (int dz = 14; dz <= 15; dz++) {
                     putState.accept(new int[]{sx * 5, 7, sz * dz}, connectedWall(prismWall, true, true, false, false));
                 }
 
-                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> lands on ty = 6 balcony!)
+                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> ty = 6 balcony)
                 Direction climbFacing = sx > 0 ? Direction.EAST : Direction.WEST;
                 Direction backFacing = climbFacing.getOpposite();
                 for (int step = 0; step < 5; step++) {
@@ -653,7 +654,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Front Controller row (ty = 4, cz = 17) — EXACT preserved slot order!
+        // Front Controller row (ty = 4, cz = 17)
         b.set(3, 0, 0, matcherAddonPerfSlot, ROLE_ADDON_PERF_SLOT);
         b.set(2, 0, 0, matcherFluidIn, ROLE_FLUID_INPUT_SLOT);
         b.set(1, 0, 0, matcherItemIn, ROLE_ITEM_INPUT_SLOT);
@@ -688,14 +689,14 @@ public final class PermafrostPantheonBlueprint {
             }
         }
         // Solid arched lintel hood at ty = 6 above console (cz = 17..19) + sloped weather-hood roof (ty = 7, cz = 19)
-        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) is intentionally LEFT OPEN AIR!
+        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) kept open for rear piping
         for (int cx = -3; cx <= 3; cx++) {
             putBlock.accept(new int[]{cx, 6, 17}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 18}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 19}, casing);
             putState.accept(new int[]{cx, 7, 19}, stairs(Direction.NORTH, Half.BOTTOM));
         }
-        // Frame the open rear pipe alcove (ty = 4..5; leave ±1..±2 ty=4..5 open!)
+        // Frame the open rear pipe alcove (ty = 4..5; ±1..±2 ty=4..5 open)
         for (int ty = 4; ty <= 5; ty++) {
             putBlock.accept(new int[]{0, ty, 18}, ty == 4 ? blueIce : prismBlock);
             for (int sx : new int[]{-1, 1}) {
@@ -747,7 +748,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 7, 10, 18, sx * 6, 10, 20, casing);
         }
 
-        // Sweeping B3 Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers!)
+        // Sweeping Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers)
         for (int sx : new int[]{-1, 1}) {
             // Main sweeping upper wing feather starting outside Rose Window rim (6,16) -> (13,33)
             int[][] wingPath = {
@@ -766,7 +767,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 6, 12, 18, sx * 6, 12, 20, casing);
         }
 
-        // Central Frost Throne Spire rising cleanly up to ty = 45 (EXACT HEIGHT = 46!)
+        // Central Frost Throne Spire rising to ty = 45 (total height = 46)
         for (int ty = 22; ty <= 45; ty++) {
             Block blk = (ty % 5 == 0) ? prismBlock : (ty >= 36 ? blueIce : (ty % 2 == 0 ? casing : smoothQuartz));
             putBlock.accept(new int[]{0, ty, 18}, blk);
@@ -819,7 +820,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 is 100% OPEN SKY!)
+        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 open to sky)
         for (int cx = -10; cx <= 10; cx++) {
             for (int cz = -10; cz <= 10; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -844,7 +845,7 @@ public final class PermafrostPantheonBlueprint {
             int prevZ = (int) Math.round(dirZ * (isCardinal ? 19.0 : 22.6));
             int prevY = 21;
 
-            // Anchor cardinal arches down to their supporting walls/piers (South/East/West portals or North rose frame!)
+            // Anchor cardinal arches to their supporting walls and piers (South/East/West portals and North rose frame)
             if (isCardinal) {
                 if (prevZ == 19 && prevX == 0) {
                     putLine6(putBlock, 0, 21, 18, 0, 21, 19, casing);
@@ -935,7 +936,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved initial 47×46×47 (v1) blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV2Initial47Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV2Initial47Blueprint;
@@ -952,7 +953,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved v3 (chamfer-28) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 2) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV3Chamfer28Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV3Chamfer28Blueprint;
@@ -969,7 +970,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved v4 (chamfer-30 initial) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 3) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV4Chamfer30InitialBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV4Chamfer30InitialBlueprint;
@@ -986,7 +987,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved v5 (rear service stairway) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 4, rear service stairway) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV5RearStairwayBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV5RearStairwayBlueprint;
@@ -1070,7 +1071,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     private static void putLine6(
-            java.util.function.BiConsumer<int[], Block> putBlock,
+            BiConsumer<int[], Block> putBlock,
             int x0, int y0, int z0,
             int x1, int y1, int z1,
             Block blk
@@ -1189,13 +1190,13 @@ public final class PermafrostPantheonBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
-        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed inner tiles!)
+        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -1219,14 +1220,14 @@ public final class PermafrostPantheonBlueprint {
         }
 
         // =====================================================================
-        // SECTION 2: C2 SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1, 0 glass!) & B3 SUNKEN PIT (r <= 3.6)
+        // SECTION 2: SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1) & SUNKEN PIT (r <= 3.6)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
-                if (cz >= 18 && Math.abs(cx) <= 4) continue; // North blind portal & stairs handled cleanly by Section 2/4!
+                if (cz >= 18 && Math.abs(cx) <= 4) continue; // North blind portal and stairs handled in Sections 2 and 4
                 double r = Math.hypot(cx, cz);
                 if (r > 21.8 && Math.abs(cx) > 4 && Math.abs(cz) > 4) continue;
-                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit!
+                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
                 if (r <= 4.6) {
@@ -1301,7 +1302,7 @@ public final class PermafrostPantheonBlueprint {
         // =====================================================================
         // SECTION 3: FOUR-QUADRANT 2-STORY CLOISTER GALLERIES (4 × 72 = 288 SHRINE SLOTS)
         //            + 4 SMOOTH QUADRANT STAIRCASES (ty = 1 -> 6)
-        //            + SEALED OUTER CURTAIN WALL (ZERO grass/void leaks!)
+        //            + SEALED OUTER CURTAIN WALL
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -1341,7 +1342,7 @@ public final class PermafrostPantheonBlueprint {
                             putBlock.accept(new int[]{sx * dx, ty, sz * 16}, blk);
                         }
                     }
-                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with wide open 2F passage (#1!)
+                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with open 2F passage
                     boolean bandY = (ty == 1 || ty == 5 || ty == 6 || ty == 10 || ty == 11);
                     putBlock.accept(new int[]{sx * 16, ty, sz * 13}, bandY ? casing : smoothQuartz);
                     putBlock.accept(new int[]{sx * 13, ty, sz * 16}, bandY ? casing : smoothQuartz);
@@ -1363,7 +1364,7 @@ public final class PermafrostPantheonBlueprint {
                     for (int dz = 5; dz <= 21; dz++) {
                         double r = Math.hypot(dx, dz);
                         if (r < 17.2 || r > 21.05) continue;
-                        // Keep interior walkways, shrine walls & chamfered corner completely clear while preserving outer drum & return walls!
+                        // Keep interior walkways, shrine walls, and chamfered corner open while preserving outer drum and return walls
                         if (dx <= 15 && dz <= 15) continue;
                         if ((dx == 16 && dz <= 14) || (dz == 16 && dx <= 14)) continue;
                         if (dx >= 14 && dz >= 14 && (dx + dz) <= 30) continue;
@@ -1378,7 +1379,7 @@ public final class PermafrostPantheonBlueprint {
                             }
                             putState.accept(new int[]{cx, 12, cz}, slabBot);
                         } else {
-                            // Solid wall core (ty = 1..11) so ZERO pitch-black hollow cavities remain for bats to spawn inside
+                            // Solid wall core (ty = 1..11) preventing interior dark cavities
                             for (int ty = 1; ty <= 11; ty++) {
                                 putBlock.accept(new int[]{cx, ty, cz}, casing);
                             }
@@ -1394,7 +1395,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * d, 12, sz * 17}, slabBot);
                 }
 
-                // 3c. 2F Mezzanine Balcony (ty = 6, wide open passage to |cx|+|cz|==30 chamfered wall #1!)
+                // 3c. 2F Mezzanine Balcony (ty = 6, open passage to |cx|+|cz|==30 chamfered wall)
                 for (int ax = 13; ax <= 15; ax++) {
                     for (int az = 4; az <= 13; az++) {
                         Block fBlk = (ax == 13 && (az == 6 || az == 13)) ? blueIce
@@ -1414,14 +1415,14 @@ public final class PermafrostPantheonBlueprint {
                 for (int[] cornerPt : new int[][]{{14, 14}, {15, 14}, {14, 15}}) {
                     putBlock.accept(new int[]{sx * cornerPt[0], 6, sz * cornerPt[1]}, smoothQuartz);
                 }
-                // Mezzanine support columns (ty = 2..5): 1 corner column at {13,13} + outer column at {5,13} (#4!)
+                // Mezzanine support columns (ty = 2..5): corner column at {13,13} and outer column at {5,13}
                 for (int[] col : new int[][]{{13, 6}, {13, 13}, {5, 13}}) {
                     for (int ty = 2; ty <= 5; ty++) {
                         putState.accept(new int[]{sx * col[0], ty, sz * col[1]}, (ty == 2 || ty == 5) ? casing.defaultBlockState() : pillarY);
                     }
                 }
                 // Connected Glacial Prism Wall balustrades along inner edge of 2F balcony (ty = 7)
-                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 left open for stair landing!)
+                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 open for stair landing)
                 for (int dz = 6; dz <= 13; dz++) {
                     boolean isPost = (dz == 6 || dz == 13);
                     if (isPost) {
@@ -1438,12 +1439,12 @@ public final class PermafrostPantheonBlueprint {
                         putState.accept(new int[]{sx * dx, 7, sz * 13}, connectedWall(prismWall, false, false, true, true));
                     }
                 }
-                // Safety end-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15 — clear of col 6!)
+                // End-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15, clear of col 6)
                 for (int dz = 14; dz <= 15; dz++) {
                     putState.accept(new int[]{sx * 5, 7, sz * dz}, connectedWall(prismWall, true, true, false, false));
                 }
 
-                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> lands on ty = 6 balcony!)
+                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> ty = 6 balcony)
                 Direction climbFacing = sx > 0 ? Direction.EAST : Direction.WEST;
                 Direction backFacing = climbFacing.getOpposite();
                 for (int step = 0; step < 5; step++) {
@@ -1507,14 +1508,14 @@ public final class PermafrostPantheonBlueprint {
             }
             putState.accept(new int[]{sx, 12, 17}, slabBot);
         }
-        // Solid interior console plinth at cz = 17 (rear terrace & rear stairs removed for Option A)
+        // Solid interior console plinth at cz = 17
         for (int cx = -3; cx <= 3; cx++) {
             for (int ty = 1; ty <= 3; ty++) {
                 putBlock.accept(new int[]{cx, ty, 17}, casing);
             }
         }
 
-        // Front Controller row (ty = 4, cz = 17) — EXACT preserved slot order!
+        // Front Controller row (ty = 4, cz = 17)
         b.set(3, 0, 0, matcherAddonPerfSlot, ROLE_ADDON_PERF_SLOT);
         b.set(2, 0, 0, matcherFluidIn, ROLE_FLUID_INPUT_SLOT);
         b.set(1, 0, 0, matcherItemIn, ROLE_ITEM_INPUT_SLOT);
@@ -1547,7 +1548,7 @@ public final class PermafrostPantheonBlueprint {
                 putBlock.accept(new int[]{cx, ty, 18}, ty == 6 ? (Math.abs(cx) <= 2 ? blueIce : casing) : casing);
             }
         }
-        // 3. Solid Blind-Portal backplate at cz = 19 (cx = -3..3, ty = 1..10; keeps ty >= 11 Rose Window unobstructed!)
+        // 3. Solid Blind-Portal backplate at cz = 19 (cx = -3..3, ty = 1..10, below ty >= 11 Rose Window)
         for (int cx = -3; cx <= 3; cx++) {
             for (int ty = 1; ty <= 10; ty++) {
                 Block blk = (ty == 1) ? casing
@@ -1556,7 +1557,7 @@ public final class PermafrostPantheonBlueprint {
                 putBlock.accept(new int[]{cx, ty, 19}, blk);
             }
         }
-        // 4. Carved 1-block-deep Voxel Snowflake Blind-Portal Relief at cz = 20 (anchored to cz = 19 on -Z!)
+        // 4. Carved 1-block-deep Voxel Snowflake Blind-Portal Relief at cz = 20 (anchored to cz = 19)
         for (int cx = -3; cx <= 3; cx++) {
             putBlock.accept(new int[]{cx, 1, 20}, casing);
             putBlock.accept(new int[]{cx, 2, 20}, Math.abs(cx) == 3 ? casing : chiseledQuartz);
@@ -1623,7 +1624,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 7, 10, 18, sx * 6, 10, 20, casing);
         }
 
-        // Sweeping B3 Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers!)
+        // Sweeping Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers)
         for (int sx : new int[]{-1, 1}) {
             // Main sweeping upper wing feather starting outside Rose Window rim (6,16) -> (13,33)
             int[][] wingPath = {
@@ -1642,7 +1643,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 6, 12, 18, sx * 6, 12, 20, casing);
         }
 
-        // Central Frost Throne Spire rising cleanly up to ty = 45 (EXACT HEIGHT = 46!)
+        // Central Frost Throne Spire rising to ty = 45 (total height = 46)
         for (int ty = 22; ty <= 45; ty++) {
             Block blk = (ty % 5 == 0) ? prismBlock : (ty >= 36 ? blueIce : (ty % 2 == 0 ? casing : smoothQuartz));
             putBlock.accept(new int[]{0, ty, 18}, blk);
@@ -1695,7 +1696,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 is 100% OPEN SKY!)
+        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 open to sky)
         for (int cx = -10; cx <= 10; cx++) {
             for (int cz = -10; cz <= 10; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -1720,7 +1721,7 @@ public final class PermafrostPantheonBlueprint {
             int prevZ = (int) Math.round(dirZ * (isCardinal ? 19.0 : 22.6));
             int prevY = 21;
 
-            // Anchor cardinal arches down to their supporting walls/piers (South/East/West portals or North rose frame!)
+            // Anchor cardinal arches to their supporting walls and piers (South/East/West portals and North rose frame)
             if (isCardinal) {
                 if (prevZ == 19 && prevX == 0) {
                     putLine6(putBlock, 0, 21, 18, 0, 21, 19, casing);
@@ -1811,15 +1812,15 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved initial 47×46×47 (v1) blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
 
     /**
-     * Preserved v3 (chamfer-28) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 2) retained for Dreamwand dismantle compatibility.
      */
 
     /**
-     * Preserved v4 (chamfer-30 initial) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 3) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV4Chamfer30InitialBlueprint() {
         Block casing = ModBlocks.PERMAFROST_PANTHEON_CASING.get();
@@ -1919,13 +1920,13 @@ public final class PermafrostPantheonBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
-        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed inner tiles!)
+        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -1949,13 +1950,13 @@ public final class PermafrostPantheonBlueprint {
         }
 
         // =====================================================================
-        // SECTION 2: C2 SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1, 0 glass!) & B3 SUNKEN PIT (r <= 3.6)
+        // SECTION 2: SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1) & SUNKEN PIT (r <= 3.6)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
                 double r = Math.hypot(cx, cz);
                 if (r > 21.8 && Math.abs(cx) > 4 && Math.abs(cz) > 4) continue;
-                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit!
+                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
                 if (r <= 4.6) {
@@ -2030,7 +2031,7 @@ public final class PermafrostPantheonBlueprint {
         // =====================================================================
         // SECTION 3: FOUR-QUADRANT 2-STORY CLOISTER GALLERIES (4 × 72 = 288 SHRINE SLOTS)
         //            + 4 SMOOTH QUADRANT STAIRCASES (ty = 1 -> 6)
-        //            + SEALED OUTER CURTAIN WALL (ZERO grass/void leaks!)
+        //            + SEALED OUTER CURTAIN WALL
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -2070,7 +2071,7 @@ public final class PermafrostPantheonBlueprint {
                             putBlock.accept(new int[]{sx * dx, ty, sz * 16}, blk);
                         }
                     }
-                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with wide open 2F passage (#1!)
+                    // 45° chamfered corner cloister wall (|cx| + |cz| == 30) with open 2F passage
                     boolean bandY = (ty == 1 || ty == 5 || ty == 6 || ty == 10 || ty == 11);
                     putBlock.accept(new int[]{sx * 16, ty, sz * 13}, bandY ? casing : smoothQuartz);
                     putBlock.accept(new int[]{sx * 13, ty, sz * 16}, bandY ? casing : smoothQuartz);
@@ -2092,7 +2093,7 @@ public final class PermafrostPantheonBlueprint {
                     for (int dz = 5; dz <= 21; dz++) {
                         double r = Math.hypot(dx, dz);
                         if (r < 17.2 || r > 21.05) continue;
-                        // Keep interior walkways, shrine walls & chamfered corner completely clear (zero overhang eave #3/#7!)
+                        // Keep interior walkways, shrine walls, and chamfered corner unobstructed
                         if ((dx <= 15 && dz <= 15) || (dx + dz <= 30)) continue;
                         if ((dx == 16 && dz <= 14) || (dz == 16 && dx <= 14)) continue;
                         int cx = sx * dx;
@@ -2120,7 +2121,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * d, 12, sz * 17}, slabBot);
                 }
 
-                // 3c. 2F Mezzanine Balcony (ty = 6, wide open passage to |cx|+|cz|==30 chamfered wall #1!)
+                // 3c. 2F Mezzanine Balcony (ty = 6, open passage to |cx|+|cz|==30 chamfered wall)
                 for (int ax = 13; ax <= 15; ax++) {
                     for (int az = 4; az <= 13; az++) {
                         Block fBlk = (ax == 13 && (az == 6 || az == 13)) ? blueIce
@@ -2140,14 +2141,14 @@ public final class PermafrostPantheonBlueprint {
                 for (int[] cornerPt : new int[][]{{14, 14}, {15, 14}, {14, 15}}) {
                     putBlock.accept(new int[]{sx * cornerPt[0], 6, sz * cornerPt[1]}, smoothQuartz);
                 }
-                // Mezzanine support columns (ty = 2..5): 1 corner column at {13,13} + outer column at {5,13} (#4!)
+                // Mezzanine support columns (ty = 2..5): corner column at {13,13} and outer column at {5,13}
                 for (int[] col : new int[][]{{13, 6}, {13, 13}, {5, 13}}) {
                     for (int ty = 2; ty <= 5; ty++) {
                         putState.accept(new int[]{sx * col[0], ty, sz * col[1]}, (ty == 2 || ty == 5) ? casing.defaultBlockState() : pillarY);
                     }
                 }
                 // Connected Glacial Prism Wall balustrades along inner edge of 2F balcony (ty = 7)
-                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 left open for stair landing!)
+                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 open for stair landing)
                 for (int dz = 6; dz <= 13; dz++) {
                     boolean isPost = (dz == 6 || dz == 13);
                     if (isPost) {
@@ -2164,12 +2165,12 @@ public final class PermafrostPantheonBlueprint {
                         putState.accept(new int[]{sx * dx, 7, sz * 13}, connectedWall(prismWall, false, false, true, true));
                     }
                 }
-                // Safety end-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15 — clear of col 6!)
+                // End-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15, clear of col 6)
                 for (int dz = 14; dz <= 15; dz++) {
                     putState.accept(new int[]{sx * 5, 7, sz * dz}, connectedWall(prismWall, true, true, false, false));
                 }
 
-                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> lands on ty = 6 balcony!)
+                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> ty = 6 balcony)
                 Direction climbFacing = sx > 0 ? Direction.EAST : Direction.WEST;
                 Direction backFacing = climbFacing.getOpposite();
                 for (int step = 0; step < 5; step++) {
@@ -2258,7 +2259,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Front Controller row (ty = 4, cz = 17) — EXACT preserved slot order!
+        // Front Controller row (ty = 4, cz = 17)
         b.set(3, 0, 0, matcherAddonPerfSlot, ROLE_ADDON_PERF_SLOT);
         b.set(2, 0, 0, matcherFluidIn, ROLE_FLUID_INPUT_SLOT);
         b.set(1, 0, 0, matcherItemIn, ROLE_ITEM_INPUT_SLOT);
@@ -2276,13 +2277,13 @@ public final class PermafrostPantheonBlueprint {
         putBlock.accept(new int[]{0, 5, 17}, prismBlock);
 
         // Solid arched lintel hood at ty = 6 above console (cz = 17..19)
-        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) is intentionally LEFT OPEN AIR!
+        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) kept open for rear piping
         for (int cx = -5; cx <= 5; cx++) {
             putBlock.accept(new int[]{cx, 6, 17}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 18}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 19}, casing);
         }
-        // Rear buttress piers flanking the open pipe alcove (cz = 18..19; leave ±1..±2 ty=4..5 open!)
+        // Rear buttress piers flanking the open pipe alcove (cz = 18..19; ±1..±2 ty=4..5 open)
         for (int ty = 4; ty <= 5; ty++) {
             putBlock.accept(new int[]{0, ty, 18}, ty == 4 ? blueIce : prismBlock);
             for (int sx : new int[]{-1, 1}) {
@@ -2300,7 +2301,7 @@ public final class PermafrostPantheonBlueprint {
                 putBlock.accept(new int[]{sx, ty, 17}, (ty == 3 || ty == 8) ? prismBlock : (ty == 1 || ty == 6 || ty == 11 ? blueIce : casing));
             }
         }
-        // Solid reredos masonry bridging ty = 7..12 seamlessly up to the circular Rose Window rim (#7 fix!)
+        // Solid reredos masonry bridging ty = 7..12 up to the circular Rose Window rim
         for (int ty = 7; ty <= 12; ty++) {
             for (int cx = -5; cx <= 5; cx++) {
                 if (Math.hypot(cx, ty - 16) < 6.0) continue;
@@ -2337,7 +2338,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 7, 10, 18, sx * 6, 10, 20, casing);
         }
 
-        // Sweeping B3 Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers!)
+        // Sweeping Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers)
         for (int sx : new int[]{-1, 1}) {
             // Main sweeping upper wing feather starting outside Rose Window rim (6,16) -> (13,33)
             int[][] wingPath = {
@@ -2356,7 +2357,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 6, 12, 18, sx * 6, 12, 20, casing);
         }
 
-        // Central Frost Throne Spire rising cleanly up to ty = 45 (EXACT HEIGHT = 46!)
+        // Central Frost Throne Spire rising to ty = 45 (total height = 46)
         for (int ty = 22; ty <= 45; ty++) {
             Block blk = (ty % 5 == 0) ? prismBlock : (ty >= 36 ? blueIce : (ty % 2 == 0 ? casing : smoothQuartz));
             putBlock.accept(new int[]{0, ty, 18}, blk);
@@ -2409,7 +2410,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 is 100% OPEN SKY!)
+        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 open to sky)
         for (int cx = -10; cx <= 10; cx++) {
             for (int cz = -10; cz <= 10; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -2434,7 +2435,7 @@ public final class PermafrostPantheonBlueprint {
             int prevZ = (int) Math.round(dirZ * (isCardinal ? 19.0 : 22.6));
             int prevY = 21;
 
-            // Anchor cardinal arches down to their supporting walls/piers (South/East/West portals or North rose frame!)
+            // Anchor cardinal arches to their supporting walls and piers (South/East/West portals and North rose frame)
             if (isCardinal) {
                 if (prevZ == 19 && prevX == 0) {
                     putLine6(putBlock, 0, 21, 18, 0, 21, 19, casing);
@@ -2525,11 +2526,11 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved initial 47×46×47 (v1) blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
 
     /**
-     * Preserved v3 (chamfer-28) 47×46×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 2) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV3Chamfer28Blueprint() {
         Block casing = ModBlocks.PERMAFROST_PANTHEON_CASING.get();
@@ -2629,13 +2630,13 @@ public final class PermafrostPantheonBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
-        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed inner tiles!)
+        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -2659,13 +2660,13 @@ public final class PermafrostPantheonBlueprint {
         }
 
         // =====================================================================
-        // SECTION 2: C2 SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1, 0 glass!) & B3 SUNKEN PIT (r <= 3.6)
+        // SECTION 2: SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1) & SUNKEN PIT (r <= 3.6)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
                 double r = Math.hypot(cx, cz);
                 if (r > 21.8 && Math.abs(cx) > 4 && Math.abs(cz) > 4) continue;
-                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit!
+                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
                 if (r <= 4.6) {
@@ -2740,7 +2741,7 @@ public final class PermafrostPantheonBlueprint {
         // =====================================================================
         // SECTION 3: FOUR-QUADRANT 2-STORY CLOISTER GALLERIES (4 × 72 = 288 SHRINE SLOTS)
         //            + 4 SMOOTH QUADRANT STAIRCASES (ty = 1 -> 6)
-        //            + SEALED OUTER CURTAIN WALL (ZERO grass/void leaks!)
+        //            + SEALED OUTER CURTAIN WALL
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -2826,7 +2827,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * d, 12, sz * 17}, slabBot);
                 }
 
-                // 3c. 2F Mezzanine Balcony (ty = 6, chamfered corner matching 45° wall, clear walkway!)
+                // 3c. 2F Mezzanine Balcony (ty = 6, chamfered corner matching 45° wall)
                 for (int ax = 13; ax <= 15; ax++) {
                     for (int az = 4; az <= 12; az++) {
                         Block fBlk = (ax == 13 && (az == 6 || az == 12)) ? blueIce
@@ -2853,7 +2854,7 @@ public final class PermafrostPantheonBlueprint {
                     }
                 }
                 // Connected Glacial Prism Wall balustrades along inner edge of 2F balcony (ty = 7)
-                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 left open for stair landing!)
+                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 open for stair landing)
                 for (int dz = 6; dz <= 13; dz++) {
                     boolean isPost = (dz == 6 || dz == 13);
                     if (isPost) {
@@ -2870,12 +2871,12 @@ public final class PermafrostPantheonBlueprint {
                         putState.accept(new int[]{sx * dx, 7, sz * 13}, connectedWall(prismWall, false, false, true, true));
                     }
                 }
-                // Safety end-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15 — clear of col 6!)
+                // End-return rail on Panel B edge onto structural pier (|cx| = 5, |cz| = 14..15, clear of col 6)
                 for (int dz = 14; dz <= 15; dz++) {
                     putState.accept(new int[]{sx * 5, 7, sz * dz}, connectedWall(prismWall, true, true, false, false));
                 }
 
-                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> lands on ty = 6 balcony!)
+                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> ty = 6 balcony)
                 Direction climbFacing = sx > 0 ? Direction.EAST : Direction.WEST;
                 Direction backFacing = climbFacing.getOpposite();
                 for (int step = 0; step < 5; step++) {
@@ -2968,7 +2969,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Front Controller row (ty = 4, cz = 17) — EXACT preserved slot order!
+        // Front Controller row (ty = 4, cz = 17)
         b.set(3, 0, 0, matcherAddonPerfSlot, ROLE_ADDON_PERF_SLOT);
         b.set(2, 0, 0, matcherFluidIn, ROLE_FLUID_INPUT_SLOT);
         b.set(1, 0, 0, matcherItemIn, ROLE_ITEM_INPUT_SLOT);
@@ -2986,13 +2987,13 @@ public final class PermafrostPantheonBlueprint {
         putBlock.accept(new int[]{0, 5, 17}, prismBlock);
 
         // Solid arched lintel hood at ty = 6 above console (cz = 17..19)
-        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) is intentionally LEFT OPEN AIR!
+        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) kept open for rear piping
         for (int cx = -5; cx <= 5; cx++) {
             putBlock.accept(new int[]{cx, 6, 17}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 18}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 19}, casing);
         }
-        // Rear buttress piers flanking the open pipe alcove (cz = 18..19; leave ±1..±2 ty=4..5 open!)
+        // Rear buttress piers flanking the open pipe alcove (cz = 18..19; ±1..±2 ty=4..5 open)
         for (int ty = 4; ty <= 5; ty++) {
             putBlock.accept(new int[]{0, ty, 18}, ty == 4 ? blueIce : prismBlock);
             for (int sx : new int[]{-1, 1}) {
@@ -3010,7 +3011,7 @@ public final class PermafrostPantheonBlueprint {
                 putBlock.accept(new int[]{sx, ty, 17}, (ty == 3 || ty == 8) ? prismBlock : (ty == 1 || ty == 6 || ty == 11 ? blueIce : casing));
             }
         }
-        // Solid reredos masonry bridging ty = 7..12 seamlessly up to the circular Rose Window rim (#7 fix!)
+        // Solid reredos masonry bridging ty = 7..12 up to the circular Rose Window rim
         for (int ty = 7; ty <= 12; ty++) {
             for (int cx = -5; cx <= 5; cx++) {
                 if (Math.hypot(cx, ty - 16) < 6.0) continue;
@@ -3047,7 +3048,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 7, 10, 18, sx * 6, 10, 20, casing);
         }
 
-        // Sweeping B3 Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers!)
+        // Sweeping Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers)
         for (int sx : new int[]{-1, 1}) {
             // Main sweeping upper wing feather starting outside Rose Window rim (6,16) -> (13,33)
             int[][] wingPath = {
@@ -3066,7 +3067,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 6, 12, 18, sx * 6, 12, 20, casing);
         }
 
-        // Central Frost Throne Spire rising cleanly up to ty = 45 (EXACT HEIGHT = 46!)
+        // Central Frost Throne Spire rising to ty = 45 (total height = 46)
         for (int ty = 22; ty <= 45; ty++) {
             Block blk = (ty % 5 == 0) ? prismBlock : (ty >= 36 ? blueIce : (ty % 2 == 0 ? casing : smoothQuartz));
             putBlock.accept(new int[]{0, ty, 18}, blk);
@@ -3118,7 +3119,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 is 100% OPEN SKY!)
+        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 open to sky)
         for (int cx = -10; cx <= 10; cx++) {
             for (int cz = -10; cz <= 10; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -3143,7 +3144,7 @@ public final class PermafrostPantheonBlueprint {
             int prevZ = (int) Math.round(dirZ * (isCardinal ? 19.0 : 22.6));
             int prevY = 21;
 
-            // Anchor cardinal arches down to their supporting walls/piers (South/East/West portals or North rose frame!)
+            // Anchor cardinal arches to their supporting walls and piers (South/East/West portals and North rose frame)
             if (isCardinal) {
                 if (prevZ == 19 && prevX == 0) {
                     putLine6(putBlock, 0, 21, 18, 0, 21, 19, casing);
@@ -3234,7 +3235,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Preserved initial 47×46×47 (v1) blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×46×47 layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV2Initial47Blueprint() {
         Block casing = ModBlocks.PERMAFROST_PANTHEON_CASING.get();
@@ -3334,13 +3335,13 @@ public final class PermafrostPantheonBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
-        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed inner tiles!)
+        // SECTION 1: SOLID 47×47 GROUND FOUNDATION (ty = 0)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -3364,13 +3365,13 @@ public final class PermafrostPantheonBlueprint {
         }
 
         // =====================================================================
-        // SECTION 2: C2 SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1, 0 glass!) & B3 SUNKEN PIT (r <= 3.6)
+        // SECTION 2: SNOWFLAKE MIRROR-ICE PLAZA FLOOR (ty = 1) & SUNKEN PIT (r <= 3.6)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
                 double r = Math.hypot(cx, cz);
                 if (r > 21.8 && Math.abs(cx) > 4 && Math.abs(cz) > 4) continue;
-                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit!
+                if (r <= 3.6) continue; // Sunken abyssal cryo-forge pit
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
                 if (r <= 4.6) {
@@ -3441,7 +3442,7 @@ public final class PermafrostPantheonBlueprint {
         // =====================================================================
         // SECTION 3: FOUR-QUADRANT 2-STORY CLOISTER GALLERIES (4 × 72 = 288 SHRINE SLOTS)
         //            + 4 SMOOTH QUADRANT STAIRCASES (ty = 1 -> 6)
-        //            + SEALED OUTER CURTAIN WALL (ZERO grass/void leaks!)
+        //            + SEALED OUTER CURTAIN WALL
         // =====================================================================
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -3509,7 +3510,7 @@ public final class PermafrostPantheonBlueprint {
                         int cx = sx * dx;
                         int cz = sz * dz;
                         if (b.has(cx, 2 - CONTROLLER_TY, cz - CONTROLLER_CZ)) continue;
-                        // Keep outer side of rear pipe alcove (cz >= 18, |cx| <= 4) clear!
+                        // Keep outer side of rear pipe alcove (cz >= 18, |cx| <= 4) clear
                         if (sz > 0 && cz >= 18 && dx <= 4) continue;
                         if (r >= 19.6) {
                             for (int ty = 1; ty <= 11; ty++) {
@@ -3532,7 +3533,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * d, 12, sz * 17}, slabBot);
                 }
 
-                // 3c. 2F Mezzanine Balcony (ty = 6, 3-wide clear walkway in front of both panels!)
+                // 3c. 2F Mezzanine Balcony (ty = 6, 3-wide walkway in front of both panels)
                 for (int ax = 13; ax <= 15; ax++) {
                     for (int az = 4; az <= 15; az++) {
                         Block fBlk = (ax == 13 && (az == 6 || az == 12)) ? blueIce
@@ -3556,7 +3557,7 @@ public final class PermafrostPantheonBlueprint {
                     }
                 }
                 // Connected Glacial Prism Wall balustrades along inner edge of 2F balcony (ty = 7)
-                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 left open for stair landing!)
+                // Panel A edge: |cx| = 13, |cz| = 6..13 (|cz| = 4..5 open for stair landing)
                 for (int dz = 6; dz <= 13; dz++) {
                     boolean isPost = (dz == 6 || dz == 13);
                     if (isPost) {
@@ -3580,7 +3581,7 @@ public final class PermafrostPantheonBlueprint {
                     putState.accept(new int[]{sx * 6, 7, sz * dz}, connectedWall(prismWall, true, true, false, false));
                 }
 
-                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> lands on ty = 6 balcony!)
+                // 3d. Straight 2-wide Quadrant Staircase (|cz| = 4..5, |cx| = 8..12, ty = 2..6 -> ty = 6 balcony)
                 Direction climbFacing = sx > 0 ? Direction.EAST : Direction.WEST;
                 Direction backFacing = climbFacing.getOpposite();
                 for (int step = 0; step < 5; step++) {
@@ -3653,7 +3654,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Front Controller row (ty = 4, cz = 17) — EXACT preserved slot order!
+        // Front Controller row (ty = 4, cz = 17)
         b.set(3, 0, 0, matcherAddonPerfSlot, ROLE_ADDON_PERF_SLOT);
         b.set(2, 0, 0, matcherFluidIn, ROLE_FLUID_INPUT_SLOT);
         b.set(1, 0, 0, matcherItemIn, ROLE_ITEM_INPUT_SLOT);
@@ -3671,12 +3672,12 @@ public final class PermafrostPantheonBlueprint {
         putBlock.accept(new int[]{0, 5, 17}, prismBlock);
 
         // Solid frame directly at ty = 6 above console (bridging into Rose Window wall)
-        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) is intentionally LEFT OPEN AIR!
+        // Rear pipe alcove: (±1..±2, ty=4..5, cz=18..23) kept open for rear piping
         for (int cx = -5; cx <= 5; cx++) {
             putBlock.accept(new int[]{cx, 6, 17}, Math.abs(cx) <= 2 ? blueIce : casing);
             putBlock.accept(new int[]{cx, 6, 18}, casing);
         }
-        // Rear buttress piers flanking the open pipe alcove (leave ±1..±2 ty=4..5 open!)
+        // Rear buttress piers flanking the open pipe alcove (±1..±2 ty=4..5 open)
         for (int ty = 4; ty <= 5; ty++) {
             putBlock.accept(new int[]{0, ty, 18}, ty == 4 ? blueIce : prismBlock);
             putBlock.accept(new int[]{-3, ty, 18}, casing);
@@ -3714,7 +3715,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 7, 10, 18, sx * 6, 10, 20, casing);
         }
 
-        // Sweeping B3 Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers!)
+        // Sweeping Ice-Wings flanking the Aurora Rose Window (cz = 18, 6-connected feathers)
         for (int sx : new int[]{-1, 1}) {
             // Main sweeping upper wing feather (4,14) -> (13,33)
             int[][] wingPath = {
@@ -3733,7 +3734,7 @@ public final class PermafrostPantheonBlueprint {
             putLine6(putBlock, sx * 6, 12, 18, sx * 6, 12, 20, casing);
         }
 
-        // Central Frost Throne Spire rising cleanly up to ty = 45 (EXACT HEIGHT = 46!)
+        // Central Frost Throne Spire rising to ty = 45 (total height = 46)
         for (int ty = 22; ty <= 45; ty++) {
             Block blk = (ty % 5 == 0) ? prismBlock : (ty >= 36 ? blueIce : (ty % 2 == 0 ? casing : smoothQuartz));
             putBlock.accept(new int[]{0, ty, 18}, blk);
@@ -3784,7 +3785,7 @@ public final class PermafrostPantheonBlueprint {
             }
         }
 
-        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 is 100% OPEN SKY!)
+        // Open Octagonal Sky Crown Ring (7.8 <= r <= 9.2, ty = 35..36; r < 7.8 open to sky)
         for (int cx = -10; cx <= 10; cx++) {
             for (int cz = -10; cz <= 10; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -3809,7 +3810,7 @@ public final class PermafrostPantheonBlueprint {
             int prevZ = (int) Math.round(dirZ * (isCardinal ? 19.0 : 21.2));
             int prevY = 21;
 
-            // Anchor cardinal arches down to their supporting walls/piers (South/East/West portals or North rose frame!)
+            // Anchor cardinal arches to their supporting walls and piers (South/East/West portals and North rose frame)
             if (isCardinal) {
                 if (prevZ == 19 && prevX == 0) {
                     putLine6(putBlock, 0, 21, 18, 0, 21, 19, casing);
@@ -3889,7 +3890,7 @@ public final class PermafrostPantheonBlueprint {
     }
 
     /**
-     * Exact pre-rework 43×35×47 Permafrost Pantheon blueprint preserved strictly for Dreamwand one-click dismantle.
+     * Legacy 43×35×47 Permafrost Pantheon layout retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV1Blueprint() {
         Block casing = ModBlocks.PERMAFROST_PANTHEON_CASING.get();
@@ -3965,9 +3966,9 @@ public final class PermafrostPantheonBlueprint {
                 () -> Component.translatable("gui.sakuramemorial.pantheon.expected.addon_perf_slot"));
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("permafrost_pantheon_legacy_v1");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - OLD_V1_CONTROLLER_TY, c[2] - OLD_V1_CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - OLD_V1_CONTROLLER_TY, c[2] - OLD_V1_CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         for (int cx = -21; cx <= 21; cx++) {

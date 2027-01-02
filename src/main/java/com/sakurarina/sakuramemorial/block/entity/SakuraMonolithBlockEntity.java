@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.joml.Vector3f;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Lightweight client-ticked BlockEntity attached strictly to the {@code UPPER} segment of a
@@ -48,10 +49,10 @@ public class SakuraMonolithBlockEntity extends BlockEntity {
             case 32 -> 16;
             default -> 3;
         };
-        if (com.sakurarina.sakuramemorial.config.SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
+        if (SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
             return;
         }
-        int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(baseCount, rand);
+        int count = SakuraClientConfig.scaleParticleCount(baseCount, rand);
 
         double cx = upperPos.getX() + 0.5;
         double cy = upperPos.getY() + 0.8;
@@ -60,7 +61,7 @@ public class SakuraMonolithBlockEntity extends BlockEntity {
 
         // 1. Apex core aura particle
         if (rand.nextInt(3) == 0
-                && com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(1, rand) > 0) {
+                && SakuraClientConfig.scaleParticleCount(1, rand) > 0) {
             double ax = cx + (rand.nextDouble() - 0.5) * 0.75;
             double ay = cy + (rand.nextDouble() - 0.3) * 0.65;
             double az = cz + (rand.nextDouble() - 0.5) * 0.75;

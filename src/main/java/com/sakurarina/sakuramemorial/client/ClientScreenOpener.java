@@ -16,6 +16,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.client.screen.ChronoWeatherStaffScreen;
 
 /**
  * Client-only bridge to open lightweight client screens without loading client classes on dedicated servers.
@@ -46,7 +47,7 @@ public final class ClientScreenOpener {
     }
 
     public static void openChronoWeatherStaffScreen(InteractionHand hand) {
-        Minecraft.getInstance().setScreen(new com.sakurarina.sakuramemorial.client.screen.ChronoWeatherStaffScreen(hand));
+        Minecraft.getInstance().setScreen(new ChronoWeatherStaffScreen(hand));
     }
 
     public static boolean isControlDown() {

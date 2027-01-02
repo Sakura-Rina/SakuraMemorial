@@ -12,7 +12,7 @@ import java.util.List;
 
 /**
  * Styled Alice in Wonderland meat and culinary dish item. All buffs are attached directly
- * via {@link FoodProperties.Builder#effect} so AppleSkin and tooltips inspect them natively.
+ * via {@link FoodProperties.Builder#effect} so standard food tooltips and HUD mods inspect them natively.
  */
 public class WonderlandDishItem extends Item {
 

@@ -13,6 +13,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 import java.util.List;
 import java.util.function.Supplier;
+import com.sakurarina.sakuramemorial.item.SakuraNameStyle;
 
 /**
  * Portable ME Storage Cell (1k ~ 256M) that exclusively whitelists all
@@ -44,7 +45,7 @@ public class SakuraMemorialPortableCellItem extends PortableCellItem {
 
     @Override
     public Component getName(ItemStack stack) {
-        return com.sakurarina.sakuramemorial.item.SakuraNameStyle.forStorageTier(sakuraTier).apply(super.getName(stack));
+        return SakuraNameStyle.forStorageTier(sakuraTier).apply(super.getName(stack));
     }
 
     @Override

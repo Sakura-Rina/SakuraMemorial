@@ -15,6 +15,9 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.multiblock.WonderlandTransferModHelper;
+import java.math.BigInteger;
+import net.minecraft.world.inventory.ClickType;
 
 /**
  * Unified telemetry, catalysis control, illegal-pattern cleaner, and quick-pattern-deposit menu
@@ -47,9 +50,9 @@ public class SakuraWonderlandCoreMenu extends AbstractContainerMenu {
     private boolean catalysisEnabled = false;
     private boolean catalysisActive = false;
     private long weepingRimeStored = 0L;
-    private java.math.BigInteger networkEnergyStored = java.math.BigInteger.ZERO;
-    private java.math.BigInteger networkEnergyMax = java.math.BigInteger.ZERO;
-    private java.math.BigInteger minReservedAe = java.math.BigInteger.ZERO;
+    private BigInteger networkEnergyStored = BigInteger.ZERO;
+    private BigInteger networkEnergyMax = BigInteger.ZERO;
+    private BigInteger minReservedAe = BigInteger.ZERO;
     private boolean showVfx = true;
     private int patternUnitCount = 0;
     private int totalPatternCapacity = 0;
@@ -61,7 +64,7 @@ public class SakuraWonderlandCoreMenu extends AbstractContainerMenu {
     private long totalCraftsCompleted = 0L;
     private long totalSakuraProduced = 0L;
     private String failureMessage = "";
-    private String transferModWhitelist = "ae2,extendedae,ae2cs,advanced_ae,megacells";
+    private String transferModWhitelist = WonderlandTransferModHelper.buildDefaultWhitelist();
     private int transferPatternsPerTick = SakuraWonderlandCoreBlockEntity.DEFAULT_TRANSFER_PER_TICK;
     private boolean transferInProgress = false;
     private int transferDone = 0;
@@ -131,7 +134,7 @@ public class SakuraWonderlandCoreMenu extends AbstractContainerMenu {
      * runs full validation + deduplication with player feedback and routes directly into a free Pattern Unit slot.
      */
     @Override
-    public void clicked(int slotId, int button, net.minecraft.world.inventory.ClickType clickType, Player player) {
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
         if (slotId == 0) {
             ItemStack carried = getCarried();
             if (!carried.isEmpty() && !player.level().isClientSide) {
@@ -274,9 +277,9 @@ public class SakuraWonderlandCoreMenu extends AbstractContainerMenu {
     public boolean isCatalysisEnabled() { return catalysisEnabled; }
     public boolean isCatalysisActive() { return catalysisActive; }
     public long getWeepingRimeStored() { return weepingRimeStored; }
-    public java.math.BigInteger getNetworkEnergyStored() { return networkEnergyStored; }
-    public java.math.BigInteger getNetworkEnergyMax() { return networkEnergyMax; }
-    public java.math.BigInteger getMinReservedAe() { return minReservedAe; }
+    public BigInteger getNetworkEnergyStored() { return networkEnergyStored; }
+    public BigInteger getNetworkEnergyMax() { return networkEnergyMax; }
+    public BigInteger getMinReservedAe() { return minReservedAe; }
     public boolean isShowVfx() { return showVfx; }
     public boolean isShowCustomModel() { return blockEntity != null && blockEntity.isShowCustomModel(); }
     public int getPatternUnitCount() { return patternUnitCount; }
@@ -296,15 +299,15 @@ public class SakuraWonderlandCoreMenu extends AbstractContainerMenu {
     public int getTransferTotal() { return transferTotal; }
     public List<SyncSakuraWonderlandGuiPayload.TaskEntry> getActiveTasks() { return activeTasks; }
 
-    private static java.math.BigInteger parseBig(String raw) {
+    private static BigInteger parseBig(String raw) {
         if (raw == null || raw.isBlank()) {
-            return java.math.BigInteger.ZERO;
+            return BigInteger.ZERO;
         }
         try {
-            java.math.BigInteger val = new java.math.BigInteger(raw.trim());
-            return val.signum() > 0 ? val : java.math.BigInteger.ZERO;
+            BigInteger val = new BigInteger(raw.trim());
+            return val.signum() > 0 ? val : BigInteger.ZERO;
         } catch (NumberFormatException ignored) {
-            return java.math.BigInteger.ZERO;
+            return BigInteger.ZERO;
         }
     }
 

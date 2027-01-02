@@ -18,6 +18,7 @@ import net.neoforged.neoforge.client.event.ScreenEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
 
 /**
  * Interactive top-right floating Toast overlay for pattern upload &amp;
@@ -87,7 +88,7 @@ public final class UploadToastOverlay {
         return switch (targetType) {
             case UploadToastPayload.TARGET_WONDERLAND -> new ItemStack(ModBlocks.SAKURA_WONDERLAND_CORE.get());
             case UploadToastPayload.TARGET_QUANTUM -> new ItemStack(
-                    com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.QUANTUM_CRAFTER.getBlock());
+                    MnemosyneUnitKind.QUANTUM_CRAFTER.getBlock());
             default -> new ItemStack(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get());
         };
     }

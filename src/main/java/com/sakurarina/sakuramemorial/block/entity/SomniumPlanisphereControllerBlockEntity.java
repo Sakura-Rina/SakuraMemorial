@@ -59,6 +59,18 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import appeng.api.config.Actionable;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.ae2.crafting.SomniumCyclicPlan;
+import com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.menu.SomniumCraftConfirmMenu;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat;
+import java.util.HashSet;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.item.Item;
 
 /**
  * Master controller BlockEntity for the endgame <b>Somnium Planisphere</b>
@@ -196,7 +208,7 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
      * <li>Unformed: {@code 0 AE/t}</li>
      * <li>Idle ({@code activeSubCpuCount == 0}): {@code 100 AE/t}</li>
      * <li>Running ({@code activeSubCpuCount > 0}):
-     * {@code 6,400 × activeSubCpuCount AE/t} (idle 100 AE/t NOT added!)</li>
+     * {@code 6,400 × activeSubCpuCount AE/t} (idle 100 AE/t not added)</li>
      * </ul>
      */
     public static double computePowerUsage(boolean formed, int activeSubCpuCount) {
@@ -349,11 +361,11 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
      * {@link com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind#IGNORE_COMPONENT}
      * unit in this Planisphere (excluding all Sakura Memorial modules).
      */
-    public Set<net.minecraft.world.item.Item> getIgnoreComponentWhitelist() {
+    public Set<Item> getIgnoreComponentWhitelist() {
         if (!formed || level == null || ignoreComponentUnitPositions.isEmpty()) {
             return Set.of();
         }
-        java.util.Set<net.minecraft.world.item.Item> out = new java.util.HashSet<>();
+        Set<Item> out = new HashSet<>();
         for (BlockPos pos : ignoreComponentUnitPositions) {
             if (!level.isLoaded(pos)) continue;
             if (level.getBlockEntity(pos) instanceof SomniumPlanisphereUnitBlockEntity unit) {
@@ -363,7 +375,7 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
         return out;
     }
 
-    public boolean isItemComponentIgnored(@Nullable net.minecraft.world.item.Item item) {
+    public boolean isItemComponentIgnored(@Nullable Item item) {
         if (!SomniumPlanisphereUnitBlockEntity.isAllowedIgnoreWhitelistItem(item)
                 || !formed || level == null || ignoreComponentUnitPositions.isEmpty()) {
             return false;
@@ -442,7 +454,7 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
             return CraftingSubmitResult.CPU_BUSY;
         }
         long reqBytes = Math.max(0L, plan.bytes());
-        BigInteger reqBytesBig = (plan instanceof com.sakurarina.sakuramemorial.ae2.crafting.SomniumCyclicPlan scp
+        BigInteger reqBytesBig = (plan instanceof SomniumCyclicPlan scp
                 && scp.exactBytes() != null)
                 ? scp.exactBytes()
                 : BigInteger.valueOf(reqBytes);
@@ -500,9 +512,9 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
      * into any active split sub-CPU awaiting {@code what}.
      */
     public BigInteger insertIntoSubCpusBig(
-            appeng.api.stacks.AEKey what,
+            AEKey what,
             BigInteger amount,
-            appeng.api.config.Actionable mode
+            Actionable mode
     ) {
         if (what == null || amount == null || amount.signum() <= 0 || activeSubCpus.isEmpty()) {
             return BigInteger.ZERO;
@@ -664,13 +676,13 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
                 getFacing());
         if (res.status() == MultiblockBlueprint.Status.UNLOADED) {
             validationDirty = true;
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            ticksUntilValidation = SakuraServerConfig
                     .getMultiblockUnloadedRetryIntervalTicks();
             return;
         }
 
         validationDirty = false;
-        ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        ticksUntilValidation = SakuraServerConfig
                 .getMultiblockRevalidateIntervalTicks();
 
         if (res.status() == MultiblockBlueprint.Status.VALID) {
@@ -882,7 +894,7 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
         BlockPos corePos = MultiblockBlueprint.toWorldPos(worldPosition, SomniumPlanisphereBlueprint.CORE_CENTER_LOCAL,
                 getFacing());
         int baseCount = visualState == VisualState.ACTIVE ? Math.min(6, 2 + clientActiveSubCpuCount) : 1;
-        int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(baseCount, rand);
+        int count = SakuraClientConfig.scaleParticleCount(baseCount, rand);
         for (int i = 0; i < count; i++) {
             double ang = rand.nextDouble() * Math.PI * 2.0;
             double rad = 1.4 + rand.nextDouble() * 4.5;
@@ -954,20 +966,20 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
     }
 
     public void openOrderConsole(
-            net.minecraft.server.level.ServerPlayer player,
-            @Nullable appeng.api.stacks.AEKey initialTarget,
+            ServerPlayer player,
+            @Nullable AEKey initialTarget,
             long initialAmount) {
         openOrderConsole(player, initialTarget, initialAmount, null);
     }
 
     public void openOrderConsole(
-            net.minecraft.server.level.ServerPlayer player,
-            @Nullable appeng.api.stacks.AEKey initialTarget,
+            ServerPlayer player,
+            @Nullable AEKey initialTarget,
             long initialAmount,
             @Nullable Runnable returnToOrigin) {
         player.openMenu(
-                new net.minecraft.world.SimpleMenuProvider(
-                        (cid, inv, p) -> new com.sakurarina.sakuramemorial.menu.SomniumCraftConfirmMenu(
+                new SimpleMenuProvider(
+                        (cid, inv, p) -> new SomniumCraftConfirmMenu(
                                 cid, inv, this, initialTarget, Math.max(1L, initialAmount), returnToOrigin),
                         Component.translatable("gui.sakuramemorial.planisphere.confirm.title")),
                 buf -> buf.writeBlockPos(worldPosition));
@@ -1040,8 +1052,8 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
             return;
         }
         int interval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductDispatchInterval());
-        long bypAmount = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductCosmicAmount();
+                SakuraServerConfig.getSomniumByproductDispatchInterval());
+        long bypAmount = SakuraServerConfig.getSomniumByproductCosmicAmount();
         if (bypAmount <= 0L) {
             return;
         }
@@ -1055,9 +1067,9 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
                 BigInteger outAmt = divRem[0].multiply(BigInteger.valueOf(bypAmount));
                 GenesisTierHelper.insertBigIntBatched(
                         grid.getStorageService().getInventory(),
-                        com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.COSMIC_REVERIE,
+                        SakuraMemorialKey.COSMIC_REVERIE,
                         outAmt,
-                        appeng.api.config.Actionable.MODULATE,
+                        Actionable.MODULATE,
                         this.actionSource);
             }
         }
@@ -1075,7 +1087,7 @@ public class SomniumPlanisphereControllerBlockEntity extends BlockEntity
         this.cpuSelectionMode = (modeOrd >= 0 && modeOrd < modes.length) ? modes[modeOrd] : CpuSelectionMode.ANY;
         this.visualState = VisualState.byId(tag.getInt("VisualState"));
         if (tag.contains("ByproductDispatchAccum")) {
-            this.dispatchedBatchAccumulator = com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat
+            this.dispatchedBatchAccumulator = AstralSpireEnergyFormat
                     .parseSafe(tag.getString("ByproductDispatchAccum")).max(BigInteger.ZERO);
         }
         this.clientActiveSubCpuCount = tag.getInt("ClientActiveSubCpus");

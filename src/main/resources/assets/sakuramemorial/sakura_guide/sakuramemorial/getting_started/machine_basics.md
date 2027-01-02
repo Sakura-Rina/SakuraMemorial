@@ -45,7 +45,7 @@ As soon as all four conditions below are met, the machine starts processing auto
 Hold **Shift** while hovering over the machine item to see what's stored inside.
 A machine carrying saved data cannot stack (max stack size 1).
 
-> ⚠️ **Want a fresh, empty machine?** Place the machine by itself in a crafting grid to "wipe" it. Be careful: **everything inside will vanish forever!** Take your items out first.
+> ⚠ **Want a fresh, empty machine?** Place the machine by itself in a crafting grid to "wipe" it. Be careful: **everything inside will vanish forever!** Take your items out first.
 
 ## Other Handy Features
 - **Right-click a machine holding a bucket** (or other fluid container) to pour fluids in or scoop them out directly. See [Fluid & Chemical Tank Interaction](../automation/tank_interaction.md).

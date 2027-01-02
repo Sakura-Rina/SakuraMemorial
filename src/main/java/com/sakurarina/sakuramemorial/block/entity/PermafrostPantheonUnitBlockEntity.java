@@ -43,6 +43,11 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import java.util.Arrays;
+import java.util.Objects;
+import net.minecraft.world.level.chunk.LevelChunk;
 
 /**
  * Unified BlockEntity for all Permafrost Pantheon functional units:
@@ -219,7 +224,7 @@ public class PermafrostPantheonUnitBlockEntity extends BlockEntity
         }
         if (level != null) {
             IPatternDetails details = PatternDetailsHelper.decodePattern(stack, level);
-            return com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+            return SpecialPatternCompatHelper
                     .isAcceptedSpecialProcessingPattern(details);
         }
         return true;
@@ -249,8 +254,8 @@ public class PermafrostPantheonUnitBlockEntity extends BlockEntity
         if (stack.isEmpty()) {
             return false;
         }
-        return !com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.isBlank(stack)
-                && !com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.isFilled(stack);
+        return !ModuleRecipeGroups.isBlank(stack)
+                && !ModuleRecipeGroups.isFilled(stack);
     }
 
     public int getPatternSlotStatus(int slot) {
@@ -267,7 +272,7 @@ public class PermafrostPantheonUnitBlockEntity extends BlockEntity
     }
 
     public void clearPatternSlotStatuses() {
-        java.util.Arrays.fill(patternSlotStatuses, (byte) 0);
+        Arrays.fill(patternSlotStatuses, (byte) 0);
     }
 
     public PermafrostPantheonUnitKind getUnitKind() {
@@ -362,7 +367,7 @@ public class PermafrostPantheonUnitBlockEntity extends BlockEntity
 
     public void setControllerPos(@Nullable BlockPos controllerPos) {
         BlockPos next = controllerPos == null ? null : controllerPos.immutable();
-        if (!java.util.Objects.equals(this.controllerPos, next)) {
+        if (!Objects.equals(this.controllerPos, next)) {
             this.controllerPos = next;
             setChanged();
         }
@@ -419,7 +424,7 @@ public class PermafrostPantheonUnitBlockEntity extends BlockEntity
         int baseChunkZ = worldPosition.getZ() >> 4;
         for (int cx = baseChunkX - 3; cx <= baseChunkX + 3; cx++) {
             for (int cz = baseChunkZ - 3; cz <= baseChunkZ + 3; cz++) {
-                net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
                 if (chunk == null) {
                     continue;
                 }

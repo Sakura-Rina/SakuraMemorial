@@ -48,6 +48,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.block.StructureProtectedBlock;
+import java.util.Comparator;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Handles entering and waking from the <b>Alice in Wonderland</b> ({@code sakuramemorial:alice_in_wonderland}) dimension:
@@ -185,7 +188,7 @@ public final class AliceWonderlandDreamEvents {
 
         UUID uuid = serverPlayer.getUUID();
         WhiteRabbitEntity nearestRabbit = rabbits.stream()
-                .min(java.util.Comparator.comparingDouble(r -> r.distanceToSqr(
+                .min(Comparator.comparingDouble(r -> r.distanceToSqr(
                         bedHeadPos.getX() + 0.5, bedHeadPos.getY(), bedHeadPos.getZ() + 0.5)))
                 .orElse(rabbits.get(0));
         DREAM_GUIDE_RABBIT.put(uuid, nearestRabbit.getUUID());
@@ -241,7 +244,7 @@ public final class AliceWonderlandDreamEvents {
         if (event.getEntity() instanceof ServerPlayer sp) {
             if (ALLOW_DAY_DREAM_SLEEP.contains(sp.getUUID())
                     || event.getSpawnLevel().equals(ModWorldgen.ALICE_IN_WONDERLAND_LEVEL)) {
-                // Never overwrite real-world spawn with a dream bed or trap player's respawn inside Wonderland!
+                // Preserve real-world respawn point when sleeping in Wonderland
                 event.setCanceled(true);
             }
         }
@@ -330,7 +333,7 @@ public final class AliceWonderlandDreamEvents {
         ret.putInt("AnchorY", anchorPos.getY());
         ret.putInt("AnchorZ", anchorPos.getZ());
 
-        // Bring the guiding White Rabbit along beside the Looking-Glass Return Mirror!
+        // Teleport the accompanying White Rabbit beside the Looking-Glass Return Mirror
         ServerLevel originLevel = player.serverLevel();
         WhiteRabbitEntity guideRabbit = null;
         if (rabbitId != null && originLevel.getEntity(rabbitId) instanceof WhiteRabbitEntity found && found.isAlive()) {
@@ -346,7 +349,7 @@ public final class AliceWonderlandDreamEvents {
         }
         if (guideRabbit != null) {
             Vec3 rabbitDest = new Vec3(anchorPos.getX() + 1.35, anchorPos.getY() + 0.1, anchorPos.getZ() + 0.5);
-            net.minecraft.world.entity.Entity moved = guideRabbit.changeDimension(new DimensionTransition(
+            Entity moved = guideRabbit.changeDimension(new DimensionTransition(
                     target, rabbitDest, Vec3.ZERO, -90.0F, 0.0F, DimensionTransition.DO_NOTHING));
             if (moved instanceof WhiteRabbitEntity movedRabbit) {
                 movedRabbit.setDreamGuideAnchor(anchorPos);
@@ -357,7 +360,7 @@ public final class AliceWonderlandDreamEvents {
             }
         }
         player.getPersistentData().put(RETURN_TAG, ret);
-        // Also persist in Overworld SavedData so death/respawn/End transitions NEVER lose the exact dream entry point!
+        // Persist entry point in Overworld SavedData so death, respawn, and dimension transitions preserve it
         if (!returnDim.equals(ModWorldgen.ALICE_IN_WONDERLAND_LEVEL)) {
             WonderlandCastleSavedData.get(server.overworld()).setDreamReturn(player.getUUID(), ret);
         }
@@ -418,7 +421,7 @@ public final class AliceWonderlandDreamEvents {
             }
         }
 
-        // 2. Hard anti-trap guard: NEVER bounce the player back into Alice in Wonderland!
+        // 2. Guard against returning the player back into Alice in Wonderland
         if (targetDim == null || targetDim.equals(ModWorldgen.ALICE_IN_WONDERLAND_LEVEL)) {
             targetDim = Level.OVERWORLD;
             targetPos = null;
@@ -466,7 +469,7 @@ public final class AliceWonderlandDreamEvents {
                     new AABB(targetPos).inflate(14.0D, 6.0D, 14.0D),
                     WhiteRabbitEntity::isAlive).isEmpty();
             if (guide != null && !alreadyHasRabbit) {
-                net.minecraft.world.entity.Entity returned = guide.changeDimension(new DimensionTransition(
+                Entity returned = guide.changeDimension(new DimensionTransition(
                         target, dest.add(1.0, 0.0, 0.0), Vec3.ZERO, 0.0F, 0.0F, DimensionTransition.DO_NOTHING));
                 if (returned instanceof WhiteRabbitEntity returnedRabbit) {
                     returnedRabbit.setDreamGuideAnchor(null);
@@ -524,7 +527,7 @@ public final class AliceWonderlandDreamEvents {
             }
         }
         level.setBlock(landPos, ModBlocks.LOOKING_GLASS_ANCHOR.get().defaultBlockState()
-                .setValue(com.sakurarina.sakuramemorial.block.StructureProtectedBlock.FROM_STRUCTURE, true), 3);
+                .setValue(StructureProtectedBlock.FROM_STRUCTURE, true), 3);
         return landPos;
     }
 

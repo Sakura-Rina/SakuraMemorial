@@ -25,6 +25,7 @@ import org.joml.Vector3f;
 
 import java.util.List;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Explosive Arrow (爆炸箭) — Aurora Bow's short right-click skill projectile.
@@ -99,7 +100,7 @@ public class ExplosiveArrowEntity extends AuroraArrowEntity {
             this.lifeTicks++;
             if (this.level().isClientSide) {
                 if (this.tickCount % 3 == 0) {
-                    int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+                    int count = SakuraClientConfig
                             .scaleParticleCount(1, this.random);
                     for (int i = 0; i < count; i++) {
                         this.level().addParticle(ORANGE_TRAIL, this.getX(), this.getY() + 0.1, this.getZ(), 0.0, 0.04, 0.0);

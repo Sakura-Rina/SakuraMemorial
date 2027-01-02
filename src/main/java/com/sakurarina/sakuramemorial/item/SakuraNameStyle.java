@@ -13,6 +13,10 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.fml.loading.FMLEnvironment;
+import com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineType;
 
 /**
  * Centralized rarity & display-name color palette for all Sakura Memorial items, blocks, and buckets.
@@ -130,7 +134,7 @@ public enum SakuraNameStyle {
     // Special function cards & tools
     CARD_SAKURA(Rarity.RARE, 0xFFA6D2, false),        // Sakura Pink card frame
     CARD_MEMORIAL(Rarity.EPIC, 0xD680FF, false),      // Memorial Purple card frame
-    CARD_AE_OUTPUT(Rarity.RARE, 0xFF8EC7, false),     // Pink (explicitly specified)
+    CARD_AE_OUTPUT(Rarity.RARE, 0xFF8EC7, false),     // Pink
     MEMORY_CARD(Rarity.RARE, 0xFF82BE, false),        // Rose Pink card frame
     MEMORIAL_STAFF(Rarity.EPIC, 0xE580FF, false),
     DREAMWAND(Rarity.EPIC, 0xFF9AE2, true, GradientPreset.SOMNIUM),
@@ -322,7 +326,7 @@ public enum SakuraNameStyle {
             return Component.empty();
         }
         if (rainbow && FMLEnvironment.dist == Dist.CLIENT
-                && com.sakurarina.sakuramemorial.config.SakuraClientConfig.isEnableDynamicGradientNames()) {
+                && SakuraClientConfig.isEnableDynamicGradientNames()) {
             long cycle = gradientPreset.cycleMs;
             double phase = (Util.getMillis() % cycle) / (double) cycle;
             Component rainbowComp = tryBuildClientGradient(base, gradientPreset.palette, phase, italic);
@@ -383,7 +387,7 @@ public enum SakuraNameStyle {
         return (r << 16) | (g << 8) | b;
     }
 
-    public static SakuraNameStyle forMachine(com.sakurarina.sakuramemorial.machine.SakuraMachineType type) {
+    public static SakuraNameStyle forMachine(SakuraMachineType type) {
         return switch (type) {
             case SAKURA_DREAMWEAVER -> MACHINE_DREAMWEAVER;
             case SAKURA_FABRICATOR -> MACHINE_FABRICATOR;
@@ -394,7 +398,7 @@ public enum SakuraNameStyle {
         };
     }
 
-    public static SakuraNameStyle forEnergyCell(com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier tier) {
+    public static SakuraNameStyle forEnergyCell(SakuraEnergyCellTier tier) {
         return switch (tier) {
             case SAKURA -> TIER_BASIC;
             case GLACIAL -> TIER_ADVANCED;
@@ -406,7 +410,7 @@ public enum SakuraNameStyle {
         };
     }
 
-    public static SakuraNameStyle forStorageTier(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier tier) {
+    public static SakuraNameStyle forStorageTier(SakuraStorageTier tier) {
         return switch (tier) {
             case TIER_1K -> STORAGE_1K;
             case TIER_4K -> STORAGE_4K;

@@ -72,6 +72,17 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import appeng.api.stacks.AEItemKey;
+import appeng.menu.SlotSemantic;
+import com.sakurarina.sakuramemorial.ae2.BigAmountRepoBridge;
+import com.sakurarina.sakuramemorial.ae2.InfiniteSupplyHelper;
+import com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge;
+import com.sakurarina.sakuramemorial.item.ModItems;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.core.Direction;
 
 /**
  * Wide AE2-native 14-tab Omniterminal screen extending {@link MEStorageScreen}
@@ -264,9 +275,9 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
     private static final int ADDON_POPUP_W = 196;
     private static final int ADDON_POPUP_H = 148;
     private int addonConvPopupTarget = -1;
-    private final java.util.Map<Integer, net.minecraft.core.Direction> advAeDirOverrides = new java.util.HashMap<>();
-    private final java.util.Set<Integer> ae2ltIgnoreIn = new java.util.HashSet<>();
-    private final java.util.Set<Integer> ae2ltIgnoreOut = new java.util.HashSet<>();
+    private final Map<Integer, Direction> advAeDirOverrides = new HashMap<>();
+    private final Set<Integer> ae2ltIgnoreIn = new HashSet<>();
+    private final Set<Integer> ae2ltIgnoreOut = new HashSet<>();
     private List<GenericStack> addonPopupInputs = List.of();
     private List<GenericStack> addonPopupOutputs = List.of();
     @Nullable
@@ -294,7 +305,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             ScreenStyle style) {
         super(menu, playerInventory, title, style);
         this.addToLeftToolbar(new WidthCycleButton());
-        if (this.repo instanceof com.sakurarina.sakuramemorial.ae2.BigAmountRepoBridge bridge) {
+        if (this.repo instanceof BigAmountRepoBridge bridge) {
             bridge.sakuramemorial$setBigAmountLookup(menu::getClientBigAmount);
         }
         menu.setBigAmountUpdateListener(() -> {
@@ -332,7 +343,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                     new ItemStack(Items.CARTOGRAPHY_TABLE),
                     new ItemStack(Items.ENCHANTING_TABLE),
                     AEItems.ADVANCED_CARD.stack(),
-                    new ItemStack(com.sakurarina.sakuramemorial.item.ModItems.BLANK_MODULE.get())
+                    new ItemStack(ModItems.BLANK_MODULE.get())
             };
         }
         return cachedTabIcons;
@@ -372,7 +383,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         super.init();
 
         // Sync AE2 Repo rowSize with current column count so pinned crafting-output row
-        // fills the ENTIRE row!
+        // fills the full row
         syncRepoRowSize();
 
         aeSearchField = null;
@@ -494,7 +505,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             searchStyle.setHeight(12);
         }
         // Keep AE2's floating right-side panels parked off-screen; Tab 13 owns
-        // Upgrades, Singularity & View Cells!
+        // Upgrades, Singularity, and View Cells
         for (String wKey : new String[] { "upgrades", "scrollingUpgrades", "upgradeScrollbar", "viewCells" }) {
             var ws = this.getStyle().getWidget(wKey);
             if (ws != null) {
@@ -530,7 +541,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             repositionAllCustomSlots();
         }
         // Always override AE2 UpgradesPanel / ViewCells / CellWorkbench slot
-        // coordinates AFTER super.updateBeforeRender()!
+        // coordinates after super.updateBeforeRender()
         positionCellWorkbenchSlots();
         positionSettingsTabSlots();
         updateAuxiliaryWidgetsVisibility();
@@ -836,7 +847,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         }
 
         // 2. Centered 9-column Player Inventory + Hotbar at bottom (ALWAYS
-        // symmetrical!)
+        // symmetrical)
         int invX = (imageWidth - 162) / 2 + 1;
         List<Slot> pInv = menu.getSlots(SlotSemantics.PLAYER_INVENTORY);
         for (int i = 0; i < pInv.size(); i++) {
@@ -848,7 +859,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         }
 
         // 3. Player 4 Armor + Offhand + Trash ABOVE Player Inventory (left side of work
-        // band), HIDDEN on Pattern Access!
+        // band), hidden on Pattern Access
         if (isFullListTab(tab)) {
             hideSemantic(MnemosyneSlotSemantics.ARMOR_HELMET);
             hideSemantic(MnemosyneSlotSemantics.ARMOR_CHEST);
@@ -959,8 +970,8 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
      * slots every frame
      * so inserting/removing a cell immediately activates and positions all 5
      * upgrade slots in a clean
-     * 2-column block ({@code wx+5..wx+42}) with zero overlap against the 63-slot
-     * filter grid!
+     * 2-column block ({@code wx+5..wx+42}) alongside the 63-slot
+     * filter grid.
      */
     private void positionCellWorkbenchSlots() {
         int tab = menu.getActiveTab();
@@ -999,7 +1010,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
      * slots inside Tab 13.
      * Explicitly re-activates AE2's {@link AppEngSlot}s (which
      * {@code terminal.json} marks hidden by default)
-     * every frame AFTER {@code super.updateBeforeRender()}!
+     * every frame after {@code super.updateBeforeRender()}.
      */
     private void positionSettingsTabSlots() {
         int tab = menu.getActiveTab();
@@ -1085,14 +1096,14 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         }
     }
 
-    private void setFirstSlotPos(appeng.menu.SlotSemantic semantic, int x, int y) {
+    private void setFirstSlotPos(SlotSemantic semantic, int x, int y) {
         List<Slot> list = menu.getSlots(semantic);
         if (!list.isEmpty()) {
             MultiblockGuiDraw.setSlotPos(list.get(0), x, y);
         }
     }
 
-    private void hideSemantic(appeng.menu.SlotSemantic semantic) {
+    private void hideSemantic(SlotSemantic semantic) {
         for (Slot s : menu.getSlots(semantic)) {
             MultiblockGuiDraw.hideSlot(s);
         }
@@ -1113,7 +1124,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         MultiblockGuiDraw.drawThemedPanel(g, offsetX, offsetY, imageWidth, imageHeight, THEME);
 
         // 1b. Dynamic concise title (Lectern vs Wireless Terminal) strictly clipped
-        // before Search Field!
+        // before the Search Field
         String rawTitle = Component.translatable(menu.isWireless()
                 ? "gui.sakuramemorial.mnemosyne_wireless.short_title"
                 : "gui.sakuramemorial.mnemosyne_lectern.short_title").getString();
@@ -1147,7 +1158,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                         pinnedBarLeft = Math.min(pinnedBarLeft, sx);
                         pinnedBarRight = Math.max(pinnedBarRight, sx + 18);
                         // Distinct cool-cyan crafting output row recess (matches AE2 pinned-row
-                        // semantics!)
+                        // semantics)
                         MultiblockGuiDraw.drawSlotRecess(g, sx, sy, 0xFF346296, 0xFFD9EEFF, 0xFF8CBBE3);
                     } else {
                         MultiblockGuiDraw.drawSlotRecess(g, sx, sy, THEME);
@@ -1176,7 +1187,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             // Active Tab Work Panel (right of character card)
             drawWorkPanel(g, offsetX, bottomY, mouseX, mouseY);
         } else {
-            // Full-height Pattern Access Panel (Character preview & armor hidden!)
+            // Full-height Pattern Access panel (character preview and armor hidden)
             drawPatternAccessFullHeight(g, offsetX, offsetY, bottomY + 95, mouseX, mouseY);
         }
 
@@ -1283,8 +1294,8 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                     minecraft.player);
         }
 
-        // 4 Armor slots with vanilla silhouette sprites (zero text letters!)
-        appeng.menu.SlotSemantic[] sems = {
+        // 4 Armor slots with vanilla silhouette sprites
+        SlotSemantic[] sems = {
                 MnemosyneSlotSemantics.ARMOR_HELMET,
                 MnemosyneSlotSemantics.ARMOR_CHEST,
                 MnemosyneSlotSemantics.ARMOR_LEGS,
@@ -1338,7 +1349,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         g.blit(x, y, 0, 16, 16, sprite);
     }
 
-    private void drawSemanticSlotRecesses(GuiGraphics g, int ox, int oy, appeng.menu.SlotSemantic sem) {
+    private void drawSemanticSlotRecesses(GuiGraphics g, int ox, int oy, SlotSemantic sem) {
         for (Slot s : menu.getSlots(sem)) {
             if (s.x > -1000 && s.isActive()) {
                 MultiblockGuiDraw.drawSlotRecess(g, ox + s.x - 1, oy + s.y - 1, THEME);
@@ -1346,7 +1357,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         }
     }
 
-    // ==================== Graphical Button Helpers (Zero Text Clutter!)
+    // ==================== Graphical Button Helpers
     // ====================
 
     private static void drawIconBtn(GuiGraphics g, int x, int y, int w, int h, Icon icon, boolean hovered,
@@ -1455,12 +1466,12 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
     }
 
     // ---- Tab 1: 4-Mode Pattern Encoding (Auto-Pull ME Blank Patterns + Graphical
-    // Icons!) ----
+    // Icons) ----
     private void drawPatternEncodingWork(GuiGraphics g, int wx, int ww, int bottomY, int mx, int my) {
         var st = menu.getClientState();
         int mode = menu.getPatternMode();
 
-        // Top-left: 4 graphical pattern mode buttons (item icons instead of text!)
+        // Top-left: 4 icon-based pattern mode buttons
         for (int i = 0; i < 4; i++) {
             int bx = wx + 4 + i * 18;
             int by = bottomY + 5;
@@ -1554,8 +1565,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                     0xFF7B96BA, 0xFF426799, 0xFF284369);
         }
 
-        // Blank Pattern slot (with automatic ME Blank Pattern stock counter just like
-        // vanilla AE2!)
+        // Blank Pattern slot with automatic ME Blank Pattern stock counter
         long meBlanks = st != null ? st.meBlankPatternCount() : 0L;
         for (Slot s : menu.getSlots(MnemosyneSlotSemantics.PATTERN_BLANK)) {
             int sx = leftPos + s.x - 1;
@@ -1572,7 +1582,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                 MultiblockGuiDraw.drawScaled(g, font, cntStr, sx + 17 - cntW, sy + 11, 0.56f,
                         meBlanks > 0L ? 0xFF7BFF9F : 0xFFFF7A7A, true);
                 if (MultiblockGuiDraw.isInside(mx, my, sx, sy, 18, 18)) {
-                    String tipCount = com.sakurarina.sakuramemorial.ae2.InfiniteSupplyHelper
+                    String tipCount = InfiniteSupplyHelper
                             .isInfiniteAmount(meBlanks)
                                     ? "∞"
                                     : Long.toString(meBlanks);
@@ -1625,22 +1635,22 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         // Addon Pattern Converter buttons (AdvancedAE, AE2CS, AE2LT, Useless Mod
         // [wireless only])
         int convX = wx + 70;
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAdvancedAeLoaded()) {
+        if (AddonPatternConverterBridge.isAdvancedAeLoaded()) {
             drawUploadIconBtn(g, convX, upY, resolveItemStack("advanced_ae:adv_pattern_encoder", Items.PAPER),
                     true, mx, my, Component.translatable("gui.sakuramemorial.lectern.conv.adv_ae").getString());
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAe2csLoaded()) {
+        if (AddonPatternConverterBridge.isAe2csLoaded()) {
             drawUploadIconBtn(g, convX, upY, resolveItemStack("ae2cs:resonating_pattern_converter", Items.PAPER),
                     true, mx, my, Component.translatable("gui.sakuramemorial.lectern.conv.ae2cs").getString());
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAe2ltLoaded()) {
+        if (AddonPatternConverterBridge.isAe2ltLoaded()) {
             drawUploadIconBtn(g, convX, upY, resolveItemStack("ae2lt:overload_pattern_encoder", Items.PAPER),
                     true, mx, my, Component.translatable("gui.sakuramemorial.lectern.conv.ae2lt").getString());
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isUselessModLoaded()
+        if (AddonPatternConverterBridge.isUselessModLoaded()
                 && menu.isWireless()) {
             drawUploadIconBtn(g, convX, upY, resolveItemStack("useless_mod:omniversal_pattern_converter", Items.PAPER),
                     true, mx, my, Component.translatable("gui.sakuramemorial.lectern.conv.useless").getString());
@@ -1789,8 +1799,8 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         }
     }
 
-    // ---- Tab 2: Full-Height Pattern Access (Shows Encoded Outputs! Shift = Raw
-    // Pattern!) ----
+    // ---- Tab 2: Full-Height Pattern Access (encoded outputs; Shift shows raw
+    // pattern) ----
     private void drawPatternAccessFullHeight(GuiGraphics g, int ox, int oy, int maxBottomY, int mx, int my) {
         int px = ox + 8;
         int py = oy + HEADER_H + 1;
@@ -1807,7 +1817,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             return;
         }
 
-        // Top control bar: AE2 native Show-Mode Icon button (no text box!)
+        // Top control bar: AE2 Show-Mode icon button
         int showMode = Math.max(0, Math.min(2, menu.getClientPatternShowMode()));
         Icon showIcon = switch (showMode) {
             case 1 -> Icon.PATTERN_TERMINAL_NOT_FULL;
@@ -1866,7 +1876,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                 g.renderFakeItem(row.provider.icon(), px + 5, ry + 1);
                 String name = MultiblockGuiDraw.truncPx(font, row.provider.name(), pw - 52);
                 MultiblockGuiDraw.drawScaled(g, font, name, px + 24, ry + 5, 0.78f, 0xFFEAF4FF, true);
-                // Graphical Compass highlight-in-world button (instead of "Loc" text!)
+                // Compass highlight-in-world button
                 int hbx = px + pw - 28;
                 boolean hHi = MultiblockGuiDraw.isInside(mx, my, hbx, ry + 1, 16, 16);
                 drawItemBtn(g, hbx, ry + 1, 16, 16, COMPASS_ICON, hHi, false, 0xFFE5B94C);
@@ -1994,7 +2004,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                 Icon.BACKGROUND_STORAGE_CELL.getBlitter().dest(sx + 1, sy + 1).blit(g);
         }
         // Always display all 5 Cell Upgrade slot recesses neatly in the 2-col × 3-row
-        // block (active or dimmed placeholder!)
+        // block (active or dimmed placeholder)
         int[][] upgOffsets = {
                 { 25, 24 },
                 { 6, 43 }, { 25, 43 },
@@ -2332,7 +2342,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
     }
 
     // ---- Tab 10: Loom (Visual Banner Pattern Tile Grid + Properly Localized Dye
-    // Tooltips!) ----
+    // Tooltips) ----
     private void drawLoomWork(GuiGraphics g, int wx, int ww, int bottomY, int mx, int my) {
         drawSemanticSlotRecesses(g, leftPos, topPos, MnemosyneSlotSemantics.UTIL_IN);
         drawSemanticSlotRecesses(g, leftPos, topPos, MnemosyneSlotSemantics.UTIL_OUT);
@@ -2430,7 +2440,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         });
     }
 
-    // ---- Tab 11: Cartography (Live Framed Minecraft Map Preview Canvas!) ----
+    // ---- Tab 11: Cartography (Live Framed Map Preview Canvas) ----
     private void drawCartographyWork(GuiGraphics g, int wx, int ww, int bottomY) {
         drawSemanticSlotRecesses(g, leftPos, topPos, MnemosyneSlotSemantics.UTIL_IN);
         drawSemanticSlotRecesses(g, leftPos, topPos, MnemosyneSlotSemantics.UTIL_OUT);
@@ -2788,9 +2798,9 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         // to view raw pattern)
         if (!hasShiftDown() && slot.hasItem()) {
             ItemStack st = slot.getItem();
-            if (appeng.api.crafting.PatternDetailsHelper.isEncodedPattern(st)) {
+            if (PatternDetailsHelper.isEncodedPattern(st)) {
                 GenericStack primaryOut = null;
-                if (st.getItem() instanceof appeng.crafting.pattern.EncodedPatternItem<?> epi) {
+                if (st.getItem() instanceof EncodedPatternItem<?> epi) {
                     ItemStack outStack = epi.getOutput(st);
                     if (!outStack.isEmpty()) {
                         primaryOut = GenericStack.unwrapItemStack(outStack);
@@ -2800,13 +2810,13 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                     }
                 }
                 if (primaryOut == null && minecraft != null && minecraft.level != null) {
-                    var details = appeng.api.crafting.PatternDetailsHelper.decodePattern(st, minecraft.level);
+                    var details = PatternDetailsHelper.decodePattern(st, minecraft.level);
                     if (details != null && details.getPrimaryOutput() != null) {
                         primaryOut = details.getPrimaryOutput();
                     }
                 }
                 if (primaryOut != null && primaryOut.what() != null) {
-                    appeng.api.client.AEKeyRendering.drawInGui(
+                    AEKeyRendering.drawInGui(
                             minecraft, g, slot.x, slot.y, primaryOut.what());
                     return;
                 }
@@ -2868,7 +2878,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
     }
 
     private static String formatCompactCount(long n) {
-        if (com.sakurarina.sakuramemorial.ae2.InfiniteSupplyHelper.isInfiniteAmount(n))
+        if (InfiniteSupplyHelper.isInfiniteAmount(n))
             return "∞";
         if (n >= 1_000_000_000_000_000_000L)
             return (n / 1_000_000_000_000_000_000L) + "E";
@@ -2903,8 +2913,8 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             sendAct(MnemosynePayloads.LecternAction.ACT_SWITCH_TAB, hitTab, "");
             if (this.minecraft != null) {
                 this.minecraft.getSoundManager().play(
-                        net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI(
-                                com.sakurarina.sakuramemorial.sound.ModSounds.LECTERN_PAGE_TURN.get(), 1.0F, 0.9F));
+                        SimpleSoundInstance.forUI(
+                                ModSounds.LECTERN_PAGE_TURN.get(), 1.0F, 0.9F));
             }
             repositionAllCustomSlots();
             positionSettingsTabSlots();
@@ -2997,7 +3007,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             return true;
         }
         int convX = wx + 70;
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAdvancedAeLoaded()) {
+        if (AddonPatternConverterBridge.isAdvancedAeLoaded()) {
             if (MultiblockGuiDraw.isInside(mx, my, convX, upY, 18, 15)) {
                 if (hasShiftDown()) {
                     sendAct(MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN, 0, "");
@@ -3008,14 +3018,14 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             }
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAe2csLoaded()) {
+        if (AddonPatternConverterBridge.isAe2csLoaded()) {
             if (MultiblockGuiDraw.isInside(mx, my, convX, upY, 18, 15)) {
                 sendAct(MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN, 1, "");
                 return true;
             }
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isAe2ltLoaded()) {
+        if (AddonPatternConverterBridge.isAe2ltLoaded()) {
             if (MultiblockGuiDraw.isInside(mx, my, convX, upY, 18, 15)) {
                 if (hasShiftDown()) {
                     sendAct(MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN, 2, "");
@@ -3026,7 +3036,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             }
             convX += 20;
         }
-        if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isUselessModLoaded()
+        if (AddonPatternConverterBridge.isUselessModLoaded()
                 && menu.isWireless()) {
             if (MultiblockGuiDraw.isInside(mx, my, convX, upY, 18, 15)) {
                 sendAct(MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN, 3, "");
@@ -3084,7 +3094,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                             : MnemosyneKeyHelper.extractKeyFromStack(carried, null);
                     if (key != null) {
                         long amt = carried.getCount();
-                        if (button == 1 && !(key instanceof appeng.api.stacks.AEItemKey))
+                        if (button == 1 && !(key instanceof AEItemKey))
                             amt = 1000L;
                         PacketDistributor.sendToServer(new MnemosynePayloads.LecternGhostSlot(
                                 gt.targetKind, gt.slotIndex, new GenericStack(key, Math.max(1L, amt)), amt));
@@ -3537,7 +3547,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             var st = menu.getClientState();
             boolean isProc = menu.getPatternMode() == MnemosyneLecternMenu.PAT_MODE_PROCESSING;
             // In Processing mode: Shift/Ctrl+Scroll adjusts item amount; plain Scroll
-            // scrolls the 81-in / 27-out grid!
+            // scrolls the 81-in / 27-out grid
             boolean wantAdjustAmt = !isProc || hasShiftDown() || hasControlDown();
             if (wantAdjustAmt) {
                 for (GhostTarget gt : getPatternGhostTargets()) {
@@ -3799,7 +3809,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
             boolean active = isAdvAe ? advAeDirOverrides.containsKey(i) : ae2ltIgnoreIn.contains(i);
             g.fill(sx, sy, sx + 18, sy + 18, active ? 0xFF4F2E6E : (hov ? 0xFF392850 : 0xFF1A1226));
             g.renderOutline(sx, sy, 18, 18, active ? 0xFFFF9CE0 : (hov ? 0xFFB580E0 : 0xFF563C74));
-            appeng.api.client.AEKeyRendering.drawInGui(minecraft, g, sx + 1, sy + 1, addonPopupInputs.get(i).what());
+            AEKeyRendering.drawInGui(minecraft, g, sx + 1, sy + 1, addonPopupInputs.get(i).what());
             if (active) {
                 // Crisp top-right indicator dot above slot border (never occluded by item icon)
                 g.fill(sx + 13, sy + 1, sx + 17, sy + 5, isAdvAe ? 0xFFFFEE55 : 0xFF66FFFF);
@@ -3824,7 +3834,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                 boolean active = ae2ltIgnoreOut.contains(i);
                 g.fill(sx, sy, sx + 18, sy + 18, active ? 0xFF2E4F6E : (hov ? 0xFF283950 : 0xFF1A1226));
                 g.renderOutline(sx, sy, 18, 18, active ? 0xFF88E4FF : (hov ? 0xFF80B5E0 : 0xFF563C74));
-                appeng.api.client.AEKeyRendering.drawInGui(minecraft, g, sx + 1, sy + 1,
+                AEKeyRendering.drawInGui(minecraft, g, sx + 1, sy + 1,
                         addonPopupOutputs.get(i).what());
                 if (active) {
                     g.fill(sx + 13, sy + 1, sx + 17, sy + 5, 0xFF66FFFF);
@@ -3859,7 +3869,7 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         List<Component> lines = new ArrayList<>();
         lines.add(key.getDisplayName().copy().withStyle(ChatFormatting.WHITE));
         if (isAdvAe) {
-            net.minecraft.core.Direction dir = advAeDirOverrides.get(index);
+            Direction dir = advAeDirOverrides.get(index);
             Component dirVal = dir == null
                     ? Component.translatable("gui.sakuramemorial.lectern.conv.dir.none").withStyle(ChatFormatting.GRAY)
                     : Component.translatable("gui.sakuramemorial.lectern.conv.dir." + dir.getName())
@@ -3900,8 +3910,8 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
                     if (button == 1) {
                         advAeDirOverrides.remove(i);
                     } else {
-                        net.minecraft.core.Direction cur = advAeDirOverrides.get(i);
-                        net.minecraft.core.Direction[] dirs = net.minecraft.core.Direction.values();
+                        Direction cur = advAeDirOverrides.get(i);
+                        Direction[] dirs = Direction.values();
                         if (cur == null) {
                             advAeDirOverrides.put(i, dirs[0]);
                         } else if (cur.ordinal() + 1 < dirs.length) {
@@ -4128,9 +4138,9 @@ public class MnemosyneLecternScreen extends MEStorageScreen<MnemosyneLecternMenu
         List<MnemosynePayloads.PatternProviderView> raw = menu.getClientPatternProviders();
         List<MnemosynePayloads.PatternProviderView> all = raw;
         if (menu.getActiveTab() == MnemosyneLecternMenu.TAB_PANTHEON_MGR && pantheonFilterMode != 0) {
-            net.minecraft.world.item.Item wantItem = (pantheonFilterMode == 1
-                    ? com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_MODULE_UNIT.get()
-                    : com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_CATALYST_UNIT.get())
+            Item wantItem = (pantheonFilterMode == 1
+                    ? ModBlocks.PERMAFROST_PANTHEON_MODULE_UNIT.get()
+                    : ModBlocks.PERMAFROST_PANTHEON_CATALYST_UNIT.get())
                     .asItem();
             all = new ArrayList<>();
             for (var pv : raw) {

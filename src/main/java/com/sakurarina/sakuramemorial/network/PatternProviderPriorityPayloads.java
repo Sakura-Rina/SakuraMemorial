@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.sakurarina.sakuramemorial.menu.LookingGlassPatternProviderMenu;
 
 /**
  * Full 32-bit priority set/adjust payloads for the 54-slot Sakura Memorial Pattern Provider.
@@ -46,7 +47,7 @@ public final class PatternProviderPriorityPayloads {
                         && menu.containerId == msg.containerId
                         && menu.getBlockEntity() != null) {
                     menu.getBlockEntity().setPriority(msg.priority);
-                } else if (player.containerMenu instanceof com.sakurarina.sakuramemorial.menu.LookingGlassPatternProviderMenu lgMenu
+                } else if (player.containerMenu instanceof LookingGlassPatternProviderMenu lgMenu
                         && lgMenu.containerId == msg.containerId
                         && lgMenu.getBlockEntity() != null) {
                     lgMenu.getBlockEntity().setPriority(msg.priority);
@@ -86,7 +87,7 @@ public final class PatternProviderPriorityPayloads {
                     long next = (long) menu.getBlockEntity().getPriority() + (long) msg.delta;
                     int clamped = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, next));
                     menu.getBlockEntity().setPriority(clamped);
-                } else if (player.containerMenu instanceof com.sakurarina.sakuramemorial.menu.LookingGlassPatternProviderMenu lgMenu
+                } else if (player.containerMenu instanceof LookingGlassPatternProviderMenu lgMenu
                         && lgMenu.containerId == msg.containerId
                         && lgMenu.getBlockEntity() != null) {
                     lgMenu.getBlockEntity().adjustPriority(msg.delta);

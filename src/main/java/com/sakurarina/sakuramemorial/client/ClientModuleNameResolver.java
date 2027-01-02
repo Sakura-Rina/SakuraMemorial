@@ -7,6 +7,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
+import net.minecraft.client.Minecraft;
 
 /**
  * Client-side automatic translation key resolver for {@code recipe_group} values and mod display names.
@@ -22,7 +23,7 @@ public final class ClientModuleNameResolver {
     }
 
     public static boolean isLocalPlayerCreative() {
-        var mc = net.minecraft.client.Minecraft.getInstance();
+        var mc = Minecraft.getInstance();
         return mc != null && mc.player != null && mc.player.isCreative();
     }
 

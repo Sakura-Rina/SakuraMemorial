@@ -51,6 +51,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.mojang.datafixers.util.Either;
+import com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat;
 
 /**
  * Fishing loot logic and JEI catalog for the Sakura Tideveil ({@link SakuraMachineType#SAKURA_TIDEVEIL}).
@@ -211,7 +213,7 @@ public final class SakuraTideveilRegistry {
             }
         }
         // Productive Bees bee_fishing support: roll configured fishing bee spawn eggs
-        for (ItemStack beeDrop : com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+        for (ItemStack beeDrop : ProductiveBeesRecipeCompat
                 .rollBeeFishingLoot(level, luckLevel, rolls)) {
             mergeStack(merged, beeDrop);
         }
@@ -264,7 +266,7 @@ public final class SakuraTideveilRegistry {
 
         // 3. Productive Bees bee_fishing recipes -> direct Bee Spawn Egg drops in Tideveil
         if (level != null) {
-            for (var beeEntry : com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+            for (var beeEntry : ProductiveBeesRecipeCompat
                     .collectBeeFishingEntries(level)) {
                 addEntry(entries, "pb_bee_fishing_" + beeEntry.recipeId().getPath(), beeEntry.spawnEgg(), beeEntry.chance());
             }
@@ -433,7 +435,7 @@ public final class SakuraTideveilRegistry {
                     Field contentsField = findField(NestedLootTable.class, "contents");
                     if (contentsField != null) {
                         Object contents = contentsField.get(nested);
-                        if (contents instanceof com.mojang.datafixers.util.Either<?, ?> either) {
+                        if (contents instanceof Either<?, ?> either) {
                             either.left().ifPresent(k -> {
                                 if (k instanceof ResourceKey<?> rk) {
                                     try {

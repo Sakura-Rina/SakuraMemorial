@@ -33,7 +33,7 @@ The Cryo-Saber has **no durability** and never breaks. Look at the **two status 
    - **Fill Fluid**: Place it in a <ItemLink id="sakuramemorial:sakura_bottling_station" /> supplied with Glacial Aether (or other fluid-filling machines) to fill it automatically.
 3. **Click a Machine's Fluid Tank**: Open any Sakura machine holding Glacial Aether, pick up the Cryo-Saber on your cursor, and **Right-Click** the fluid tank to pull **1,000 mB** straight into the saber — or **Shift + Right-Click** to fill as much as possible! (See [Fluid & Chemical Tank Interaction](../automation/tank_interaction.md); right-clicking a machine in-world whose output tank holds Glacial Aether also tops it up.)
 
-> 🛡️ **Safe Handling Tip**: Right-clicking a machine with the Cryo-Saber — or left-clicking a fluid tank inside a machine's UI — will **never** accidentally pour your Glacial Aether out, so interact worry-free!
+> 🛡 **Safe Handling Tip**: Right-clicking a machine with the Cryo-Saber — or left-clicking a fluid tank inside a machine's UI — will **never** accidentally pour your Glacial Aether out, so interact worry-free!
 
 ## Core Abilities & Skill Controls
 
@@ -58,7 +58,7 @@ Hold Right-Click to summon **Icy**, an adorable floating ice spirit who fights l
 - **Shared Health**: Summoning shares half of your current HP with Icy (at ≤ 2 HP she won't take your health and spawns bravely with 1 HP; in Creative she spawns at your full max HP). Hold Right-Click again to **recall** her and get **all of her remaining HP right back**!
 - **Combat Traits**: Hovers beside you firing **homing Ice Qi Bolts** at nearby enemies (16-block range, 14 damage, **never hits her master**) and reflects non-ice projectiles aimed at her. Snowballs and ice attacks actually **heal** her — but she is **weak to fire (+50% fire damage)**, so protect her around Blazes and lava!
 
-> ❄️ **Exit Barrage & Lonely Tooltip**:
+> ❄ **Exit Barrage & Lonely Tooltip**:
 > - If Icy falls in battle (or if you fall), she erupts into a horizontal ring of **12 homing Ice Qi Bolts** to defend you!
 > - If you leave her behind in an unloaded chunk (for example, by heading straight to the Nether), the saber's tooltip changes to *"Master... where are you... Icy is so lonely..."* and she can't be recalled yet — simply return near her to load the chunk and she'll teleport straight back to your side!
 

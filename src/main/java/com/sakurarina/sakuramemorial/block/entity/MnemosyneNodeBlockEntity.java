@@ -35,6 +35,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import java.util.Objects;
 
 /**
  * Standalone external wireless channel node for the <b>Mnemosyne Athenaeum</b>.
@@ -113,7 +114,7 @@ public class MnemosyneNodeBlockEntity extends BlockEntity implements IInWorldGri
 
     public void setLinkedWirelessPos(@Nullable GlobalPos pos) {
         GlobalPos normalized = pos != null ? GlobalPos.of(pos.dimension(), pos.pos().immutable()) : null;
-        if (!java.util.Objects.equals(this.linkedWirelessPos, normalized)) {
+        if (!Objects.equals(this.linkedWirelessPos, normalized)) {
             this.linkedWirelessPos = normalized;
             this.livePoolCap = 0;
             disconnectCore();

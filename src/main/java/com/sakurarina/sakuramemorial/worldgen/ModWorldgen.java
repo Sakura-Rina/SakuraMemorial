@@ -19,6 +19,22 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandCardObeliskFeature;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandChessboardPaintFeature;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGlacialPrismSpireFeature;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandLiquidMemorySpringFeature;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandRoseParterreFeature;
+import com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor;
+import java.util.Optional;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.grower.TreeGrower;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 
 /**
  * Registers all custom structure types, pieces, processors, and datapack worldgen keys
@@ -32,45 +48,45 @@ public final class ModWorldgen {
             DeferredRegister.create(Registries.STRUCTURE_PIECE, SakuraMemorial.MOD_ID);
     public static final DeferredRegister<StructureProcessorType<?>> STRUCTURE_PROCESSORS =
             DeferredRegister.create(Registries.STRUCTURE_PROCESSOR, SakuraMemorial.MOD_ID);
-    public static final DeferredRegister<net.minecraft.world.level.levelgen.feature.Feature<?>> FEATURES =
+    public static final DeferredRegister<Feature<?>> FEATURES =
             DeferredRegister.create(Registries.FEATURE, SakuraMemorial.MOD_ID);
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandChessboardPaintFeature> WONDERLAND_CHESSBOARD_PAINT_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandChessboardPaintFeature> WONDERLAND_CHESSBOARD_PAINT_FEATURE =
             FEATURES.register("wonderland_chessboard_paint",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandChessboardPaintFeature(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+                    () -> new WonderlandChessboardPaintFeature(
+                            NoneFeatureConfiguration.CODEC));
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature> WONDERLAND_GIANT_MUSHROOM_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandGiantMushroomFeature> WONDERLAND_GIANT_MUSHROOM_FEATURE =
             FEATURES.register("wonderland_giant_mushroom",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature(
-                            com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature.Config.CODEC));
+                    () -> new WonderlandGiantMushroomFeature(
+                            WonderlandGiantMushroomFeature.Config.CODEC));
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandRoseParterreFeature> WONDERLAND_ROSE_PARTERRE_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandRoseParterreFeature> WONDERLAND_ROSE_PARTERRE_FEATURE =
             FEATURES.register("wonderland_rose_parterre",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandRoseParterreFeature(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+                    () -> new WonderlandRoseParterreFeature(
+                            NoneFeatureConfiguration.CODEC));
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandCardObeliskFeature> WONDERLAND_CARD_OBELISK_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandCardObeliskFeature> WONDERLAND_CARD_OBELISK_FEATURE =
             FEATURES.register("wonderland_card_obelisk",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandCardObeliskFeature(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+                    () -> new WonderlandCardObeliskFeature(
+                            NoneFeatureConfiguration.CODEC));
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGlacialPrismSpireFeature> WONDERLAND_GLACIAL_PRISM_SPIRE_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandGlacialPrismSpireFeature> WONDERLAND_GLACIAL_PRISM_SPIRE_FEATURE =
             FEATURES.register("wonderland_glacial_prism_spire",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGlacialPrismSpireFeature(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+                    () -> new WonderlandGlacialPrismSpireFeature(
+                            NoneFeatureConfiguration.CODEC));
 
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.feature.Feature<?>, com.sakurarina.sakuramemorial.worldgen.feature.WonderlandLiquidMemorySpringFeature> WONDERLAND_LIQUID_MEMORY_SPRING_FEATURE =
+    public static final DeferredHolder<Feature<?>, WonderlandLiquidMemorySpringFeature> WONDERLAND_LIQUID_MEMORY_SPRING_FEATURE =
             FEATURES.register("wonderland_liquid_memory_spring",
-                    () -> new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandLiquidMemorySpringFeature(
-                            net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.CODEC));
+                    () -> new WonderlandLiquidMemorySpringFeature(
+                            NoneFeatureConfiguration.CODEC));
 
     // ==================== Alice in Wonderland Dimension & Biomes ====================
-    public static final ResourceKey<net.minecraft.world.level.Level> ALICE_IN_WONDERLAND_LEVEL =
+    public static final ResourceKey<Level> ALICE_IN_WONDERLAND_LEVEL =
             ResourceKey.create(Registries.DIMENSION, id("alice_in_wonderland"));
-    public static final ResourceKey<net.minecraft.world.level.dimension.DimensionType> ALICE_IN_WONDERLAND_TYPE =
+    public static final ResourceKey<DimensionType> ALICE_IN_WONDERLAND_TYPE =
             ResourceKey.create(Registries.DIMENSION_TYPE, id("alice_in_wonderland"));
-    public static final ResourceKey<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> ALICE_IN_WONDERLAND_NOISE =
+    public static final ResourceKey<NoiseGeneratorSettings> ALICE_IN_WONDERLAND_NOISE =
             ResourceKey.create(Registries.NOISE_SETTINGS, id("alice_in_wonderland"));
 
     public static final ResourceKey<Biome> WONDERLAND_RABBIT_MEADOW = biomeKey("wonderland_rabbit_meadow");
@@ -80,85 +96,85 @@ public final class ModWorldgen {
     public static final ResourceKey<Biome> CHESSBOARD_FIELDS = biomeKey("chessboard_fields");
 
     // Configured Features
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> TUMTUM_TREE =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> TUMTUM_TREE =
             configuredFeatureKey("tumtum_tree");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> TEA_BLOSSOM_TREE =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> TEA_BLOSSOM_TREE =
             configuredFeatureKey("tea_blossom_tree");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> WONDERLAND_BLUE_GIANT_MUSHROOM =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WONDERLAND_BLUE_GIANT_MUSHROOM =
             configuredFeatureKey("wonderland_blue_giant_mushroom");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> WONDERLAND_PINK_GIANT_MUSHROOM =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WONDERLAND_PINK_GIANT_MUSHROOM =
             configuredFeatureKey("wonderland_pink_giant_mushroom");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> LOOKING_GLASS_ORE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LOOKING_GLASS_ORE_CF =
             configuredFeatureKey("looking_glass_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> SAKURA_ORE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> SAKURA_ORE_CF =
             configuredFeatureKey("sakura_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> GLACIAL_ORE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> GLACIAL_ORE_CF =
             configuredFeatureKey("glacial_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> ASTRAL_ORE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ASTRAL_ORE_CF =
             configuredFeatureKey("astral_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> GLACIAL_PRISM_SPIRE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> GLACIAL_PRISM_SPIRE_CF =
             configuredFeatureKey("glacial_prism_spire");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> LIQUID_MEMORY_SPRING_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> LIQUID_MEMORY_SPRING_CF =
             configuredFeatureKey("liquid_memory_spring");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> WONDERLAND_ROSES_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WONDERLAND_ROSES_CF =
             configuredFeatureKey("wonderland_roses");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> WONDERLAND_SMALL_MUSHROOMS_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> WONDERLAND_SMALL_MUSHROOMS_CF =
             configuredFeatureKey("wonderland_small_mushrooms");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> ROSE_PARTERRE_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> ROSE_PARTERRE_CF =
             configuredFeatureKey("rose_parterre");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> CARD_OBELISK_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> CARD_OBELISK_CF =
             configuredFeatureKey("card_obelisk");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> CHESSBOARD_PAINT_CF =
+    public static final ResourceKey<ConfiguredFeature<?, ?>> CHESSBOARD_PAINT_CF =
             configuredFeatureKey("chessboard_paint");
 
     // Placed Features
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> TUMTUM_TREE_PLACED =
+    public static final ResourceKey<PlacedFeature> TUMTUM_TREE_PLACED =
             placedFeatureKey("tumtum_tree");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> TEA_BLOSSOM_TREE_PLACED =
+    public static final ResourceKey<PlacedFeature> TEA_BLOSSOM_TREE_PLACED =
             placedFeatureKey("tea_blossom_tree");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> TEA_BLOSSOM_GROVE_PLACED =
+    public static final ResourceKey<PlacedFeature> TEA_BLOSSOM_GROVE_PLACED =
             placedFeatureKey("tea_blossom_grove");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> WONDERLAND_BLUE_GIANT_MUSHROOM_PLACED =
+    public static final ResourceKey<PlacedFeature> WONDERLAND_BLUE_GIANT_MUSHROOM_PLACED =
             placedFeatureKey("wonderland_blue_giant_mushroom");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> WONDERLAND_PINK_GIANT_MUSHROOM_PLACED =
+    public static final ResourceKey<PlacedFeature> WONDERLAND_PINK_GIANT_MUSHROOM_PLACED =
             placedFeatureKey("wonderland_pink_giant_mushroom");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> LOOKING_GLASS_ORE_PLACED =
+    public static final ResourceKey<PlacedFeature> LOOKING_GLASS_ORE_PLACED =
             placedFeatureKey("looking_glass_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> SAKURA_ORE_PLACED =
+    public static final ResourceKey<PlacedFeature> SAKURA_ORE_PLACED =
             placedFeatureKey("sakura_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> GLACIAL_ORE_PLACED =
+    public static final ResourceKey<PlacedFeature> GLACIAL_ORE_PLACED =
             placedFeatureKey("glacial_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> ASTRAL_ORE_PLACED =
+    public static final ResourceKey<PlacedFeature> ASTRAL_ORE_PLACED =
             placedFeatureKey("astral_ore");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> GLACIAL_PRISM_SPIRE_PLACED =
+    public static final ResourceKey<PlacedFeature> GLACIAL_PRISM_SPIRE_PLACED =
             placedFeatureKey("glacial_prism_spire");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> LIQUID_MEMORY_SPRING_PLACED =
+    public static final ResourceKey<PlacedFeature> LIQUID_MEMORY_SPRING_PLACED =
             placedFeatureKey("liquid_memory_spring");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> WONDERLAND_ROSES_PLACED =
+    public static final ResourceKey<PlacedFeature> WONDERLAND_ROSES_PLACED =
             placedFeatureKey("wonderland_roses");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> WONDERLAND_SMALL_MUSHROOMS_PLACED =
+    public static final ResourceKey<PlacedFeature> WONDERLAND_SMALL_MUSHROOMS_PLACED =
             placedFeatureKey("wonderland_small_mushrooms");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> ROSE_PARTERRE_PLACED =
+    public static final ResourceKey<PlacedFeature> ROSE_PARTERRE_PLACED =
             placedFeatureKey("rose_parterre");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> CARD_OBELISK_PLACED =
+    public static final ResourceKey<PlacedFeature> CARD_OBELISK_PLACED =
             placedFeatureKey("card_obelisk");
-    public static final ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> CHESSBOARD_PAINT_PLACED =
+    public static final ResourceKey<PlacedFeature> CHESSBOARD_PAINT_PLACED =
             placedFeatureKey("chessboard_paint");
 
     // Sapling TreeGrowers (hold ResourceKey only — no circular init!)
-    public static final net.minecraft.world.level.block.grower.TreeGrower TUMTUM_TREE_GROWER =
-            new net.minecraft.world.level.block.grower.TreeGrower(
+    public static final TreeGrower TUMTUM_TREE_GROWER =
+            new TreeGrower(
                     SakuraMemorial.MOD_ID + ":tumtum",
-                    java.util.Optional.empty(),
-                    java.util.Optional.of(TUMTUM_TREE),
-                    java.util.Optional.empty());
+                    Optional.empty(),
+                    Optional.of(TUMTUM_TREE),
+                    Optional.empty());
 
-    public static final net.minecraft.world.level.block.grower.TreeGrower TEA_BLOSSOM_TREE_GROWER =
-            new net.minecraft.world.level.block.grower.TreeGrower(
+    public static final TreeGrower TEA_BLOSSOM_TREE_GROWER =
+            new TreeGrower(
                     SakuraMemorial.MOD_ID + ":tea_blossom",
-                    java.util.Optional.empty(),
-                    java.util.Optional.of(TEA_BLOSSOM_TREE),
-                    java.util.Optional.empty());
+                    Optional.empty(),
+                    Optional.of(TEA_BLOSSOM_TREE),
+                    Optional.empty());
 
     public static final DeferredHolder<StructureType<?>, StructureType<SakuraTemplateStructure>> SAKURA_TEMPLATE =
             STRUCTURE_TYPES.register("sakura_template", () -> () -> SakuraTemplateStructure.CODEC);
@@ -175,8 +191,8 @@ public final class ModWorldgen {
             STRUCTURE_PROCESSORS.register("lost_astral_ship", () -> () -> LostAstralShipProcessor.CODEC);
     public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<TreeOfMiraclesProcessor>> TREE_OF_MIRACLES_PROCESSOR =
             STRUCTURE_PROCESSORS.register("tree_of_miracles", () -> () -> TreeOfMiraclesProcessor.CODEC);
-    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor>> ALICE_WONDERLAND_PROCESSOR =
-            STRUCTURE_PROCESSORS.register("alice_wonderland", () -> () -> com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor.CODEC);
+    public static final DeferredHolder<StructureProcessorType<?>, StructureProcessorType<AliceWonderlandStructureProcessor>> ALICE_WONDERLAND_PROCESSOR =
+            STRUCTURE_PROCESSORS.register("alice_wonderland", () -> () -> AliceWonderlandStructureProcessor.CODEC);
 
     // Structure ResourceKeys
     public static final ResourceKey<Structure> SAKURA_MEMORIAL_HALL = structureKey("sakura_memorial_hall");
@@ -265,11 +281,11 @@ public final class ModWorldgen {
         return ResourceKey.create(Registries.BIOME, id(path));
     }
 
-    private static ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> configuredFeatureKey(String path) {
+    private static ResourceKey<ConfiguredFeature<?, ?>> configuredFeatureKey(String path) {
         return ResourceKey.create(Registries.CONFIGURED_FEATURE, id(path));
     }
 
-    private static ResourceKey<net.minecraft.world.level.levelgen.placement.PlacedFeature> placedFeatureKey(String path) {
+    private static ResourceKey<PlacedFeature> placedFeatureKey(String path) {
         return ResourceKey.create(Registries.PLACED_FEATURE, id(path));
     }
 

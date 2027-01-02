@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.ArrayList;
 import java.util.List;
+import appeng.me.pathfinding.IPathItem;
 
 /**
  * Seeds formed <b>Mnemosyne Athenaeum Cores</b> and bound <b>Mnemosyne Node</b> hubs as
@@ -139,7 +140,7 @@ public abstract class PathingCalculationMixin {
 
     @Unique
     private MnemosyneNodeBlockEntity.CoreFreqKey sakuramemorial$resolveMnemosyneNodeKey(GridNode start) {
-        appeng.me.pathfinding.IPathItem cursor = start;
+        IPathItem cursor = start;
         int guard = 0;
         while (cursor != null && guard++ < 4096) {
             if (cursor instanceof GridNode gn && gn.getOwner() instanceof MnemosyneNodeBlockEntity node) {

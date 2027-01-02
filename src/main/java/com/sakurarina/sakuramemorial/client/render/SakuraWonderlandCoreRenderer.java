@@ -33,6 +33,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Formed-state 3D OBJ &amp; Tea-Party Clockwork VFX BlockEntityRenderer for <b>Sakura Wonderland</b>
@@ -106,7 +107,7 @@ public final class SakuraWonderlandCoreRenderer implements BlockEntityRenderer<S
 
     @Override
     public int getViewDistance() {
-        return com.sakurarina.sakuramemorial.config.SakuraClientConfig.getMultiblockVfxViewDistance();
+        return SakuraClientConfig.getMultiblockVfxViewDistance();
     }
 
     private static float facingRotationDegrees(Direction facing) {
@@ -231,14 +232,14 @@ public final class SakuraWonderlandCoreRenderer implements BlockEntityRenderer<S
                         dim, dim, dim, archLight, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, cutoutType);
             }
 
-            // 2. Emissive opaque details (1C golden pocket-watch floor dial & hands, AE2 plaques, card medallions)
+            // 2. Emissive opaque details (golden pocket-watch floor dial and hands, AE2 plaques, card medallions)
             BakedModel emModel = mm.getModel(MODEL_EXTERIOR_EMISSIVE);
             if (emModel != missing) {
                 renderer.renderModel(ps.last(), cutoutVc, null, emModel,
                         er, eg, eb, emLight, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, cutoutType);
             }
 
-            // 2b. Dynamic functional pedestal badges + installed Pattern Cabinet plaques (#9)
+            // 2b. Dynamic functional pedestal badges and installed Pattern Cabinet plaques
             if (be.getLevel() != null) {
                 BakedModel linkBadgeModel = mm.getModel(MODEL_LINK_BADGE);
                 BakedModel unitGemModel = mm.getModel(MODEL_UNIT_GEM);
@@ -342,7 +343,7 @@ public final class SakuraWonderlandCoreRenderer implements BlockEntityRenderer<S
                 ps.popPose();
             }
 
-            // Orbiting porcelain teacups & 1B glowing pattern cards
+            // Orbiting porcelain teacups and glowing pattern cards
             BakedModel cupModel = mm.getModel(MODEL_TEACUP);
             BakedModel cardModel = mm.getModel(MODEL_PATTERN_CARD);
             if (cupModel != missing || cardModel != missing) {

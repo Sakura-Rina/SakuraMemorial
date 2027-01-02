@@ -132,10 +132,10 @@ public final class PermafrostIridescentGlassConnectedBakedModel extends BakedMod
         boolean downRight = (mask & BIT_DOWN_RIGHT) != 0;
 
         // 0. Non-overlapping continuous translucent center pane (tiled seamlessly from interior [C, 1-C])
-        // Split strictly into center + 4 edge strips + 4 corner patches so NO two quads share the same pixel (zero Z-fighting/double-alpha!).
+        // Split into center, 4 edge strips, and 4 corner patches so quads do not overlap or double-blend.
         addSubQuad(quads, side, sprite, C, C, 1f - C, 1f - C, C, C, 1f - C, 1f - C);
 
-        // Edge fill strips (when connected -> seamless interior; when disconnected -> crisp frame!)
+        // Edge fill strips (seamless interior when connected, frame border when disconnected)
         if (up) {
             addSubQuad(quads, side, sprite, C, 0f, 1f - C, C, C, C, 1f - C, C + B);
         } else {
@@ -161,7 +161,7 @@ public final class PermafrostIridescentGlassConnectedBakedModel extends BakedMod
             addSubQuad(quads, side, sprite, 1f - C, C, 1f - B, 1f - C, 1f - C - B, C, 1f - C, 1f - C);
         }
 
-        // 4 corner patches (exact [C×C] squares, zero overlap!)
+        // 4 corner patches ([C×C] non-overlapping squares)
         if (!up && !left) {
             addSubQuad(quads, side, sprite, 0f, 0f, C, C, 0f, 0f, C, C);
         } else if (up && left && !upLeft) {

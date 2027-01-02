@@ -22,10 +22,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import net.neoforged.fml.ModList;
 
 /**
  * Dedicated Cosmilite-Astral themed configuration GUI for {@link CosmiliteOmniToolItem} ({@code 476×280}).
- * Uses structured card wells for Sub-Tools, a dedicated wrapped Priority Order banner (zero button overlap!),
+ * Uses structured card wells for Sub-Tools, a wrapped Priority Order banner,
  * Built-in Enchantment Mode, Mining Speed, and Chain Mining shape &amp; limit.
  */
 public class CosmiliteOmniToolScreen extends Screen {
@@ -93,7 +95,7 @@ public class CosmiliteOmniToolScreen extends Screen {
         this.autoSmelt = initial.autoSmelt();
         this.chainEnabled = initial.chainEnabled();
         this.chainLimit = Mth.clamp(initial.chainLimit(), CosmiliteOmniToolData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
         this.chainShape = initial.chainShape();
         this.builderMode = initial.builderMode();
         this.angelCore = initial.angelCore();
@@ -277,7 +279,7 @@ public class CosmiliteOmniToolScreen extends Screen {
     }
 
     private void cycleLightningMode(boolean forward) {
-        int count = net.neoforged.fml.ModList.get().isLoaded("ae2lt") ? 3 : 2;
+        int count = ModList.get().isLoaded("ae2lt") ? 3 : 2;
         this.lightningMode = (this.lightningMode + (forward ? 1 : count - 1)) % count;
         if (this.lightningModeButton != null) {
             this.lightningModeButton.setMessage(buildLightningModeLabel());
@@ -374,7 +376,7 @@ public class CosmiliteOmniToolScreen extends Screen {
         if (syncingChainLimit) return;
         syncingChainLimit = true;
         try {
-            int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
             this.chainLimit = Mth.clamp(newLimit, CosmiliteOmniToolData.MIN_CHAIN_LIMIT, maxLimit);
             if (this.chainLimitInput != null) {
                 String text = Integer.toString(this.chainLimit);
@@ -403,7 +405,7 @@ public class CosmiliteOmniToolScreen extends Screen {
         if (parsedOpt.isEmpty()) return;
         syncingChainLimit = true;
         try {
-            int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
             int clamped = (int) Math.max(CosmiliteOmniToolData.MIN_CHAIN_LIMIT, Math.min(maxLimit, parsedOpt.getAsLong()));
             this.chainLimit = clamped;
             if (this.chainLimitSlider != null) {
@@ -415,7 +417,7 @@ public class CosmiliteOmniToolScreen extends Screen {
     }
 
     private void confirmAndClose() {
-        int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+        int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
         CosmiliteOmniToolData payloadData = new CosmiliteOmniToolData(
                 this.pickaxe, this.axe, this.shovel, this.hoe,
                 this.shears, this.brush, this.wrench, this.flintAndSteel,
@@ -500,7 +502,7 @@ public class CosmiliteOmniToolScreen extends Screen {
                 Component.translatable("gui.sakuramemorial.cosmilite_omni_tool.subtools_label").getString(),
                 leftCardX + 6, panelTop + 34, 0.80f, 0xFFF5DE9A, true);
 
-        // Dedicated Priority sub-box inside Left Card 1 (multi-line wrapped cleanly, ZERO button overlap!)
+        // Priority order sub-box inside Left Card 1 with multi-line wrapping
         int prioBoxY = panelTop + 126;
         g.fill(leftCardX + 5, prioBoxY, leftCardX + leftCardW - 5, prioBoxY + 37, 0xFF3E2D5A);
         g.fill(leftCardX + 6, prioBoxY + 1, leftCardX + leftCardW - 6, prioBoxY + 36, 0xFF1D152E);
@@ -547,7 +549,7 @@ public class CosmiliteOmniToolScreen extends Screen {
                 Component.translatable(
                         "gui.sakuramemorial.cosmilite_omni_tool.chain_limit_label",
                         CosmiliteOmniToolData.MIN_CHAIN_LIMIT,
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit()
+                        SakuraServerConfig.getToolMaxChainLimit()
                 ).getString(),
                 rightCardW - 12);
         g.drawString(font, limitTitle, rightCardX + 6, panelTop + 155, 0xFFE6D6FA, true);
@@ -660,7 +662,7 @@ public class CosmiliteOmniToolScreen extends Screen {
 
         private static double limitToRatio(int limit) {
             int min = CosmiliteOmniToolData.MIN_CHAIN_LIMIT;
-            int max = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int max = SakuraServerConfig.getToolMaxChainLimit();
             if (max <= min) return 0.0;
             int clamped = Mth.clamp(limit, min, max);
             return (clamped - min) / (double) (max - min);
@@ -668,7 +670,7 @@ public class CosmiliteOmniToolScreen extends Screen {
 
         private int ratioToLimit() {
             int min = CosmiliteOmniToolData.MIN_CHAIN_LIMIT;
-            int max = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int max = SakuraServerConfig.getToolMaxChainLimit();
             if (max <= min) return min;
             double raw = min + this.value * (max - min);
             return Mth.clamp((int) Math.round(raw), min, max);

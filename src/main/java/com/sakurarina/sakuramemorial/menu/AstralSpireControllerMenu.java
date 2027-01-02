@@ -18,6 +18,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.math.BigInteger;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Container menu for the Astral Convergence Spire Controller.
@@ -171,7 +172,7 @@ public class AstralSpireControllerMenu extends AbstractContainerMenu {
                 blockEntity.hasDownloadUnitInstalled(),
                 blockEntity.hasUploadUnitInstalled(),
                 blockEntity.getGeneratedAeByproductAccumulator().toString(),
-                Math.max(1_000L, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductAeThreshold())
+                Math.max(1_000L, SakuraServerConfig.getSpireByproductAeThreshold())
         );
         PacketDistributor.sendToPlayer(sp, payload);
     }

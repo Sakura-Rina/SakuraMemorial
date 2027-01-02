@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.ae2.SakuraInfiniteResourceStorage;
 
 /**
  * Storage logic facade backed by {@link MnemosyneStorageSavedData} for every individual
@@ -37,7 +38,7 @@ import java.util.UUID;
  * </ul>
  */
 public final class MnemosyneUnitStorage
-        implements IBigIntegerMEStorage, com.sakurarina.sakuramemorial.ae2.SakuraInfiniteResourceStorage {
+        implements IBigIntegerMEStorage, SakuraInfiniteResourceStorage {
 
     @Override
     public boolean isInfiniteSupply() {
@@ -245,7 +246,7 @@ public final class MnemosyneUnitStorage
             return amount;
         }
 
-        // Check max types for tiered storage (ZERO bytes-per-type tax!)
+        // Check max types for tiered storage (no bytes-per-type tax)
         if (kind.getCategory() == MnemosyneUnitKind.Category.STORAGE_TIERED) {
             MnemosyneStorageTier tier = kind.getTier();
             if (tier == null) {

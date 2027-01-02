@@ -61,6 +61,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper;
 
 /**
  * Server-tick scheduler that performs Dreamwand automated multiblock construction:
@@ -263,7 +269,7 @@ public final class DreamwandBuildManager {
                 true
         );
         level.playSound(null, controllerPos,
-                com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_BUILD_START.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                ModSounds.DREAMWAND_BUILD_START.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
     }
 
     private static int initConflictOrUnloaded(int v) {
@@ -422,7 +428,7 @@ public final class DreamwandBuildManager {
             planisphere.revalidateImmediately();
         } else if (be instanceof SakuraWonderlandCoreBlockEntity wonderland) {
             wonderland.revalidateImmediately();
-        } else if (be instanceof com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity mnemosyne) {
+        } else if (be instanceof MnemosyneAthenaeumCoreBlockEntity mnemosyne) {
             mnemosyne.forceValidateNow();
         }
     }
@@ -537,8 +543,7 @@ public final class DreamwandBuildManager {
         if (blueprint == null) {
             return;
         }
-        // Seamless legacy dismantle compatibility: if dismantling an older pre-rework structure,
-        // automatically pick whichever blueprint matches more existing blocks in the world!
+        // Legacy dismantle compatibility: select whichever stored blueprint matches more existing blocks in the world
         if (blueprintType == DreamwandBlueprint.SOMNIUM_PLANISPHERE) {
             int bestMatches = countBlueprintMatches(level, controllerPos, facing, blueprintType, blueprint);
             for (MultiblockBlueprint legacy : SomniumPlanisphereBlueprint.getLegacyBlueprints()) {
@@ -642,7 +647,7 @@ public final class DreamwandBuildManager {
                 true
         );
         level.playSound(null, controllerPos,
-                com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_BUILD_START.get(), SoundSource.PLAYERS, 0.8F, 0.88F);
+                ModSounds.DREAMWAND_BUILD_START.get(), SoundSource.PLAYERS, 0.8F, 0.88F);
     }
 
     @SubscribeEvent
@@ -737,7 +742,7 @@ public final class DreamwandBuildManager {
                         default -> {
                         }
                     }
-                } else if (type == DreamwandBlueprint.SAKURA_WONDERLAND && blk instanceof com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock wub) {
+                } else if (type == DreamwandBlueprint.SAKURA_WONDERLAND && blk instanceof SakuraWonderlandUnitBlock wub) {
                     SakuraWonderlandUnitKind k = wub.getUnitKind();
                     switch (k.getCategory()) {
                         case SPEED -> s.wonderlandHasSpeed = true;
@@ -761,7 +766,7 @@ public final class DreamwandBuildManager {
                         }
                     }
                 } else if (type == DreamwandBlueprint.ASTRAL_CONVERGENCE_SPIRE) {
-                    if (blk instanceof com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock cellBlk) {
+                    if (blk instanceof AstralSpireEnergyCellBlock cellBlk) {
                         AstralSpireCellTier cTier = cellBlk.getTier();
                         if (cTier.isAe()) {
                             s.spireAePlacedCount++;
@@ -886,7 +891,7 @@ public final class DreamwandBuildManager {
             if (animMode == DreamwandAnimationMode.INSTANT) {
                 int placedThisTick = 0;
                 int inspectedThisTick = 0;
-                int maxBlocksPerTick = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                int maxBlocksPerTick = SakuraServerConfig
                         .getDreamwandMaxBlocksPerTick();
                 int maxInspectPerTick = Math.max(MAX_INSPECT_PER_TICK, maxBlocksPerTick * 4);
 
@@ -987,7 +992,7 @@ public final class DreamwandBuildManager {
                 unloadedCount++;
                 return false;
             }
-            if (com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper.isInProtectedRegion(level, wp)) {
+            if (UnbreakableBlockHelper.isInProtectedRegion(level, wp)) {
                 return false;
             }
 
@@ -1065,7 +1070,7 @@ public final class DreamwandBuildManager {
             }
 
             level.playSound(null, controllerPos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_BUILD_COMPLETE.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                    ModSounds.DREAMWAND_BUILD_COMPLETE.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
         }
 
         // ==================== Smart Unit Slot Filling (Highest Tier First + Blank Fallback) ====================
@@ -1608,7 +1613,7 @@ public final class DreamwandBuildManager {
             if (animMode == DreamwandAnimationMode.INSTANT) {
                 int removedThisTick = 0;
                 int inspectedThisTick = 0;
-                int maxBlocksPerTick = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                int maxBlocksPerTick = SakuraServerConfig
                         .getDreamwandMaxBlocksPerTick();
                 int maxInspectPerTick = Math.max(MAX_INSPECT_PER_TICK, maxBlocksPerTick * 4);
 
@@ -1741,7 +1746,7 @@ public final class DreamwandBuildManager {
                 skippedCount++;
                 return 0;
             }
-            if (!creative && com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper.isInProtectedRegion(level, wp)) {
+            if (!creative && UnbreakableBlockHelper.isInProtectedRegion(level, wp)) {
                 skippedCount++;
                 return 0;
             }
@@ -1802,7 +1807,7 @@ public final class DreamwandBuildManager {
                         removedCount
                 ).withStyle(ChatFormatting.RED));
                 level.playSound(null, controllerPos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_BUILD_ERROR.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                        ModSounds.DREAMWAND_BUILD_ERROR.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             } else {
                 player.sendSystemMessage(Component.translatable(
                         "message.sakuramemorial.dreamwand.dismantle_done",
@@ -1811,7 +1816,7 @@ public final class DreamwandBuildManager {
                         skippedCount
                 ).withStyle(ChatFormatting.GREEN));
                 level.playSound(null, controllerPos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_BUILD_COMPLETE.get(), SoundSource.PLAYERS, 0.85F, 0.92F);
+                        ModSounds.DREAMWAND_BUILD_COMPLETE.get(), SoundSource.PLAYERS, 0.85F, 0.92F);
             }
         }
     }
@@ -2021,7 +2026,7 @@ public final class DreamwandBuildManager {
                 return true;
             }
         }
-        // 2. Bound ME network (zero energy cost!)
+        // 2. Bound ME network (zero energy cost)
         if (meStorage != null) {
             AEItemKey key = AEItemKey.of(item);
             if (key != null && meStorage.extract(key, 1L, Actionable.SIMULATE, src) >= 1L) {

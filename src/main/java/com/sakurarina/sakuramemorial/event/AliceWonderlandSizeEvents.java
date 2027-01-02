@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
 
 /**
  * Manages Alice in Wonderland {@link Attributes#SCALE} size magic ("Eat Me" / "Drink Me"),
@@ -56,12 +59,12 @@ public final class AliceWonderlandSizeEvents {
 
     private static final class RedQueenRunTrial {
         final long startTick;
-        final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+        final ResourceKey<Level> dimension;
         double lastX;
         double lastZ;
         double distance;
 
-        RedQueenRunTrial(long startTick, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension, double x, double z) {
+        RedQueenRunTrial(long startTick, ResourceKey<Level> dimension, double x, double z) {
             this.startTick = startTick;
             this.dimension = dimension;
             this.lastX = x;
@@ -133,7 +136,7 @@ public final class AliceWonderlandSizeEvents {
         sl.sendParticles(ParticleTypes.CHERRY_LEAVES,
                 player.getX(), player.getY() + 1.0, player.getZ(), 24, 0.7, 0.9, 0.7, 0.05);
         sl.playSound(null, player.blockPosition(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.WONDERLAND_GROW.get(),
+                ModSounds.WONDERLAND_GROW.get(),
                 SoundSource.PLAYERS, 0.9F, 1.0F);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.wonderland.size_grown")
@@ -160,7 +163,7 @@ public final class AliceWonderlandSizeEvents {
         sl.sendParticles(ParticleTypes.END_ROD,
                 player.getX(), player.getY() + 0.6, player.getZ(), 20, 0.45, 0.5, 0.45, 0.04);
         sl.playSound(null, player.blockPosition(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.WONDERLAND_SHRINK.get(),
+                ModSounds.WONDERLAND_SHRINK.get(),
                 SoundSource.PLAYERS, 0.9F, 1.0F);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.wonderland.size_shrunk")

@@ -38,6 +38,13 @@ import org.jetbrains.annotations.Nullable;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.UUID;
+import appeng.api.stacks.AEKey;
+import appeng.menu.MenuOpener;
+import appeng.menu.implementations.WirelessAccessPointMenu;
+import appeng.menu.locator.MenuLocators;
+import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.loading.FMLEnvironment;
 
 /**
  * Functional unit block for the <b>Mnemosyne Athenaeum</b>.
@@ -161,7 +168,7 @@ public class MnemosyneAthenaeumUnitBlock extends Block implements EntityBlock {
     public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> lines, TooltipFlag flag) {
         super.appendHoverText(stack, ctx, lines, flag);
         if (kind.isInfiniteUnit()) {
-            List<appeng.api.stacks.AEKey> keys;
+            List<AEKey> keys;
             if (kind == MnemosyneUnitKind.INFINITE_CUSTOM) {
                 CustomInfiniteSpec spec = stack.get(ModDataComponents.CUSTOM_INFINITE_SPEC.get());
                 keys = spec != null ? spec.resolveKeys() : List.of();
@@ -177,8 +184,8 @@ public class MnemosyneAthenaeumUnitBlock extends Block implements EntityBlock {
             }
             lines.add(Component.translatable("tooltip.sakuramemorial.mnemosyne.infinite_unit_desc", keys.size())
                     .withStyle(ChatFormatting.AQUA));
-            boolean shift = net.neoforged.fml.loading.FMLEnvironment.dist == net.neoforged.api.distmarker.Dist.CLIENT
-                    && net.minecraft.client.gui.screens.Screen.hasShiftDown();
+            boolean shift = FMLEnvironment.dist == Dist.CLIENT
+                    && Screen.hasShiftDown();
             int show = shift ? Math.min(keys.size(), 64) : Math.min(keys.size(), 5);
             for (int i = 0; i < show; i++) {
                 lines.add(Component.literal("  ∞ ").withStyle(ChatFormatting.LIGHT_PURPLE)
@@ -208,10 +215,10 @@ public class MnemosyneAthenaeumUnitBlock extends Block implements EntityBlock {
         }
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof MnemosyneWirelessAccessUnitBlockEntity wap) {
-            appeng.menu.MenuOpener.open(
-                    appeng.menu.implementations.WirelessAccessPointMenu.TYPE,
+            MenuOpener.open(
+                    WirelessAccessPointMenu.TYPE,
                     player,
-                    appeng.menu.locator.MenuLocators.forBlockEntity(wap)
+                    MenuLocators.forBlockEntity(wap)
             );
             return InteractionResult.CONSUME;
         }

@@ -35,7 +35,7 @@ navigation:
 - **通用單方塊序列化器**：`machine_processing(機器ID, 產物陣列, 原料陣列)`
 - **終局多方塊**：`permafrost_pantheon(產物陣列, 原料陣列)`
 
-> ⚠️ 繁櫻聚能儀與繁櫻凝能儀 **沒有** 配方 Schema。各機器是否支援流體、AE 鍵與化學品，請參閱 [各機器支援表](machines.md)。
+> ⚠ 繁櫻聚能儀與繁櫻凝能儀 **沒有** 配方 Schema。各機器是否支援流體、AE 鍵與化學品，請參閱 [各機器支援表](machines.md)。
 
 ## 單方塊參數一覽
 - **產物**：寫法：第 1 個參數 ｜ 類型：物品陣列 ｜ 預設值：`[]` ｜ 說明：完成後產出的物品
@@ -70,7 +70,7 @@ navigation:
 - `Fluid.of('minecraft:water', 1000)`：另一種寫法
 
 
-> ⚠️ 不寫數量（例如只寫 `'minecraft:water'`）時，預設是 **1000 mB**。
+> ⚠ 不寫數量（例如只寫 `'minecraft:water'`）時，預設是 **1000 mB**。
 
 ## AE2 Generic Key 寫法（`generic_key_inputs`／`generic_key_outputs`）
 支援 **繁櫻織夢儀** 與 **永凍聖殿**，每個元素可使用以下四種格式：

@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Clean-room bounded circular crafting planner for the <b>Somnium Planisphere</b> exclusive
@@ -153,7 +154,7 @@ public final class SomniumCyclePlanner {
         long safeAmount = clampLong(safeAmountBig);
         boolean isBigOrder = safeAmountBig.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) > 0;
         long deadline = System.nanoTime()
-                + com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumCyclePlannerTimeoutNanos();
+                + SakuraServerConfig.getSomniumCyclePlannerTimeoutNanos();
         ICraftingService crafting = grid.getCraftingService();
         KeyCounter networkStock = new KeyCounter();
         networkStock.addAll(grid.getStorageService().getInventory().getAvailableStacks());
@@ -381,7 +382,7 @@ public final class SomniumCyclePlanner {
         for (Set<AEKey> scc : sccs) {
             if (System.nanoTime() >= deadline || found.size() >= MAX_CYCLES) break;
             if (!scc.contains(targetKey)) {
-                // Also allow byproduct cycles where some pattern inside the SCC emits targetKey!
+                // Also allow byproduct cycles where a pattern inside the SCC emits targetKey.
                 boolean producesTarget = false;
                 for (AEKey node : scc) {
                     for (CycleStep st : revAdj.getOrDefault(node, List.of())) {
@@ -837,7 +838,7 @@ public final class SomniumCyclePlanner {
             long deadline
     ) {
         if (infiniteKeys.contains(key)) {
-            // Inexhaustible supply from Creative / Infinity cell: satisfy full BigInteger demand without depleting stock!
+            // Inexhaustible supply from Creative or Infinity cell: satisfy full BigInteger demand without depleting stock.
             used.merge(key, amount, BigInteger::add);
             return;
         }
@@ -933,7 +934,7 @@ public final class SomniumCyclePlanner {
     ) {
         long avail = stock.get(key);
         if (InfiniteSupplyHelper.isInfiniteAmount(avail)) {
-            // Inexhaustible supply from Creative / Infinity cell: satisfy full demand without depleting stock!
+            // Inexhaustible supply from Creative or Infinity cell: satisfy full demand without depleting stock.
             used.set(key, InfiniteSupplyHelper.satAddFinite(used.get(key), amount));
             return;
         }

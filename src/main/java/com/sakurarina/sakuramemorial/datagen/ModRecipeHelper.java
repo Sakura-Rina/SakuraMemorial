@@ -17,6 +17,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 public class ModRecipeHelper {
 
@@ -347,11 +348,11 @@ public class ModRecipeHelper {
     }
 
     private static String getItemName(ItemLike item) {
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
+        return BuiltInRegistries.ITEM.getKey(item.asItem()).getPath();
     }
 
     private static String getItemName(Item item) {
-        return net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).getPath();
+        return BuiltInRegistries.ITEM.getKey(item).getPath();
     }
 
     private static String getTagName(TagKey<Item> tag) {

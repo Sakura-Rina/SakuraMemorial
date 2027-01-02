@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Renders a semi-transparent glowing Sakura Pink ({@code #F472B6}) wireframe preview
@@ -168,7 +169,7 @@ public final class SakuraMemoryCardPreviewRenderer {
         boolean fuzzy = data.fuzzyMode();
         String sourceMachine = data.sourceMachineId();
         int limit = Mth.clamp(data.chainLimit(), SakuraMemoryCardData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
         long tickBucket = level.getGameTime() >> 1; // refresh every 2 ticks (~10 Hz) or immediately on target/key change
 
         if (tickBucket == cachedTickBucket

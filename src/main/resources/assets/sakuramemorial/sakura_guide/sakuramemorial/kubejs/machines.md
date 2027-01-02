@@ -10,28 +10,33 @@ navigation:
 Before writing a recipe, check what slots the machine actually has. **Your recipe cannot use more inputs/outputs than the machine has slots, and fluids, AE Keys, or chemicals only work on machines that have matching tanks or AE Key grids.**
 
 ## Singleblock Machines
-- `sakura_dreamweaver`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：Multi-In / Out (via AE Keys) ｜ AE Keys (`generic_key_*`)：✅ 16 / 16 ｜ Chemicals (`chemical_*`)：✅ (via `appmek`) ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ **Full Support**
-- `sakura_forger`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：❌ ｜ KubeJS Support：✅ Recommended
-- `sakura_polymerizer`：Item Slots (In/Out)：4 / 4 ｜ Fluids (In/Out)：✅ / ✅ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_refluentor`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：✅ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_calciner`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_disintegrator`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：✅ / ✅ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_phasor`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：✅ / ✅ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：✅ 1 / 1 (`mekanism`) ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_synthesizer`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_collapsor`：Item Slots (In/Out)：16 / 8 ｜ Fluids (In/Out)：✅ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_fabricator`：Item Slots (In/Out)：81 / 9 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：✅ Recommended
-- `sakura_germinator`：Item Slots (In/Out)：0 / 16 ｜ Fluids (In/Out)：✅ / ✅ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：✅ 4 slots ｜ Function Slot：✅ ｜ KubeJS Support：✅ (use `.catalyst()`)
-- `sakura_vacuum_station`：Item Slots (In/Out)：4 / 4 ｜ Fluids (In/Out)：❌ / ✅ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：✅ Out (`mekanism`) ｜ Catalyst：❌ ｜ Function Slot：❌ ｜ KubeJS Support：⚠️ Advanced
-- `sakura_bottling_station`：Item Slots (In/Out)：4 / 4 ｜ Fluids (In/Out)：✅ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：✅ In (`mekanism`) ｜ Catalyst：❌ ｜ Function Slot：❌ ｜ KubeJS Support：⚠️ Advanced
-- `sakura_tideveil`：Item Slots (In/Out)：0 / 32 ｜ Fluids (In/Out)：✅ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：✅ 1 slot ｜ Function Slot：❌ ｜ KubeJS Support：⚠️ Advanced
-- `sakura_emporium`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：✅ ｜ KubeJS Support：⚠️ Requires Whitelist
-- `sakura_mixer`：Item Slots (In/Out)：4 / 3 ｜ Fluids (In/Out)：✅ Water only / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：❌ ｜ KubeJS Support：❌ Not recommended
-- `sakura_harmonizer`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：❌ ｜ KubeJS Support：❌ Ignores custom recipes
-- `sakura_starbreaker`：Item Slots (In/Out)：16 / 16 ｜ Fluids (In/Out)：❌ / ❌ ｜ AE Keys (`generic_key_*`)：❌ ｜ Chemicals (`chemical_*`)：❌ ｜ Catalyst：❌ ｜ Function Slot：🔧 Tool slot ｜ KubeJS Support：❌ Ignores custom recipes
 
+| Machine ID | Items (In/Out) | Fluids (In/Out) | AE Keys | Chemicals | Catalyst | Func Slot | KubeJS Support |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `sakura_dreamweaver` | `16 / 16` | Multi (AE Keys) | `16 / 16` | `appmek` | No | Yes | **Full Support** |
+| `sakura_forger` | `16 / 16` | No | No | No | No | No | Recommended |
+| `sakura_polymerizer` | `4 / 4` | Yes / Yes | No | No | No | Yes | Recommended |
+| `sakura_refluentor` | `16 / 16` | Yes / No | No | No | No | Yes | Recommended |
+| `sakura_calciner` | `16 / 16` | No | No | No | No | Yes | Recommended |
+| `sakura_disintegrator` | `16 / 16` | Yes / Yes | No | No | No | Yes | Recommended |
+| `sakura_phasor` | `16 / 16` | Yes / Yes | No | `1 / 1` (`mekanism`) | No | Yes | Recommended |
+| `sakura_synthesizer` | `16 / 16` | No | No | No | No | Yes | Recommended |
+| `sakura_collapsor` | `16 / 8` | Yes / No | No | No | No | Yes | Recommended |
+| `sakura_fabricator` | `81 / 9` | No | No | No | No | Yes | Recommended |
+| `sakura_germinator` | `0 / 16` | Yes / Yes | No | No | `4` slots | Yes | Recommended (`.catalyst()`) |
+| `sakura_vacuum_station` | `4 / 4` | No / Yes | No | Out (`mekanism`) | No | No | Advanced |
+| `sakura_bottling_station` | `4 / 4` | Yes / No | No | In (`mekanism`) | No | No | Advanced |
+| `sakura_tideveil` | `0 / 32` | Yes / No | No | No | `1` slot | No | Advanced |
+| `sakura_emporium` | `16 / 16` | No | No | No | No | Yes | Advanced (Whitelist) |
+| `sakura_mixer` | `4 / 3` | Water only / No | No | No | No | No | Not recommended |
+| `sakura_harmonizer` | `16 / 16` | No | No | No | No | No | Ignores custom recipes |
+| `sakura_starbreaker` | `16 / 16` | No | No | No | No | Tool slot | Ignores custom recipes |
 
 ## Multiblock: Permafrost Pantheon (`permafrost_pantheon`)
-- `permafrost_pantheon`：Items：✅ Unlimited ｜ Multi-Fluid：✅ ｜ AE Keys (`generic_key_*`)：✅ (Pattern mode) ｜ Chemicals (`chemical_*`)：✅ (Pattern mode + `appmek`) ｜ Special Parameters：`.order()`, `.minTier()`, `.requirement()` ｜ KubeJS Support：✅ **Full Support**
+
+| Machine ID | Items | Multi-Fluid | AE Keys (`generic_key_*`) | Chemicals (`chemical_*`) | Special Parameters | KubeJS Support |
+| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| `permafrost_pantheon` | Unlimited | Yes | Yes (Pattern mode) | Yes (Pattern + `appmek`) | `.order()`, `.minTier()`, `.requirement()` | **Full Support** |
 
 
 ## Key Notes

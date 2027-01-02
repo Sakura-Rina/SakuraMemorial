@@ -37,6 +37,7 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * Unified, KubeJS-friendly machine recipe for all Sakura Memorial AE2 machines.
@@ -331,7 +332,7 @@ public record SakuraMachineRecipe(
         }
         // Registered fluid -> its bucket item for JEI/recipe book display if available
         var fluid = BuiltInRegistries.FLUID.get(id);
-        if (fluid != null && fluid != net.minecraft.world.level.material.Fluids.EMPTY) {
+        if (fluid != null && fluid != Fluids.EMPTY) {
             Item bucket = fluid.getBucket();
             if (bucket != Items.AIR) {
                 return Ingredient.of(bucket);

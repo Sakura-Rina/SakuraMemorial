@@ -10,6 +10,7 @@ import com.sakurarina.sakuramemorial.compat.apothic.ApothicEnchantingBridge;
 import com.sakurarina.sakuramemorial.item.ModDataComponents;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.nbt.CompoundTag;
 
 /**
  * Unified terminal host interface implemented by BOTH:
@@ -87,10 +88,10 @@ public interface IMnemosyneTerminalHost extends ITerminalHost, IViewCellStorage,
      * Persistent work-grid &amp; pattern-encoding state (crafting grid, pattern blank/encoded slots,
      * pattern ghost grids/mode, cell workbench slot, utility slots, trash slot, converter bindings).
      */
-    default net.minecraft.nbt.CompoundTag getPersistedWorkState() {
-        return new net.minecraft.nbt.CompoundTag();
+    default CompoundTag getPersistedWorkState() {
+        return new CompoundTag();
     }
 
-    default void setPersistedWorkState(net.minecraft.nbt.CompoundTag tag) {
+    default void setPersistedWorkState(CompoundTag tag) {
     }
 }

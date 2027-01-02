@@ -80,9 +80,6 @@ item_ids:
 
 The **Mnemosyne Athenaeum** is a `47 × 64 × 47` three-story stepped octagonal grand library that combines a **Super ME Controller, massive storage vault, virtual quantum bridge hub, stock & passive crafting brains, and a 15-tab omniterminal** in one bright pastel wonder. It supports 4-way rotation and can be previewed and auto-built with the [Dreamwand](dreamwand.md). Once formed, you can freely toggle between the custom 3D model and pure block view inside the Core interface.
 
-![Mnemosyne Athenaeum Exterior](mnemosyne_athenaeum_exterior.png)
-![Mnemosyne Athenaeum Interior Cutaway](mnemosyne_athenaeum_cutaway.png)
-
 ---
 
 ## Step 1: Floor Layout
@@ -97,7 +94,7 @@ Aside from the <ItemLink id="sakuramemorial:mnemosyne_athenaeum_core" />, every 
 
 | Floor / Area | What Goes Here | Slots | Notes |
 | :--- | :--- | :---: | :--- |
-| **1F Central Hall** | **Core**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_core" />. **Top of Core (Optional)**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_lectern" /> (or Blank Unit). **4 Surrounding Slots (All Optional, Max 1 Each)**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_wireless_unit" />, <ItemLink id="sakuramemorial:mnemosyne_athenaeum_io_port" />, <ItemLink id="sakuramemorial:mnemosyne_athenaeum_anchor_unit" />, <ItemLink id="sakuramemorial:mnemosyne_athenaeum_apothic_unit" /> | `1` each | Every functional slot may be a Blank Unit; the 4 surrounding slots are interchangeable |
+| **1F Central Hall** | **Core**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_core" />. **Top of Core (Optional)**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_lectern" /> (or Blank Unit). **4 Surrounding Slots (All Optional, Max 1 Each)**: <ItemLink id="sakuramemorial:mnemosyne_athenaeum_wireless_unit" />, <ItemLink id="sakuramemorial:mnemosyne_athenaeum_io_port" />, <ItemLink id="sakuramemorial:mnemosyne_athenaeum_anchor_unit" />, **Apothic Enchanting Unit** *(requires Apothic Enchanting)* | `1` each | Every functional slot may be a Blank Unit; the 4 surrounding slots are interchangeable |
 | **1F Side Bookwalls** | Any mix of tiered or special storage units | `128` (`64` per wing) | Right-click to configure whitelist/blacklist and priority |
 | **1F Rear Alcove** | **Request Unit** *(ME Requester)*, **Quantum Crafter Unit** *(AdvancedAE)* | `16` each | `32` automation brain slots total (`16` request or pattern slots per unit) |
 | **2F Grand Gallery** | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_channel_unit" /> | `128` | Up to `4,096` total channels (default `32` per unit) |

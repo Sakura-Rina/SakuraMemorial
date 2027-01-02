@@ -34,6 +34,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * Compact JEI reference category for the Astral Convergence Spire:
@@ -153,7 +154,7 @@ public final class AstralSpireJeiCategory implements IRecipeCategory<AstralSpire
                     }
                 } else {
                     var f = BuiltInRegistries.FLUID.get(bp.id());
-                    if (f != net.minecraft.world.level.material.Fluids.EMPTY) {
+                    if (f != Fluids.EMPTY) {
                         bpFluid = new FluidStack(f, Math.max(1, bp.amountMb()));
                     }
                 }

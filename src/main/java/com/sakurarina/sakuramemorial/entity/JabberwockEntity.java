@@ -31,6 +31,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * The Jabberwock of the deep Tulgey Wood — a mini-boss dragon with burbling flame breath
@@ -67,7 +69,7 @@ public class JabberwockEntity extends Monster {
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15D, true));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 18.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -118,7 +120,7 @@ public class JabberwockEntity extends Monster {
             Vec3 eye = this.getEyePosition();
             Vec3 dir = target.getEyePosition().subtract(eye).normalize();
             sl.playSound(null, this.blockPosition(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.JABBERWOCK_BREATH.get(), SoundSource.HOSTILE, 1.05F, 1.0F);
+                    ModSounds.JABBERWOCK_BREATH.get(), SoundSource.HOSTILE, 1.05F, 1.0F);
             for (int step = 1; step <= 8; step++) {
                 Vec3 p = eye.add(dir.scale(step * 1.15));
                 sl.sendParticles(ParticleTypes.DRAGON_BREATH, p.x, p.y, p.z, 5, 0.45, 0.35, 0.45, 0.02);
@@ -179,6 +181,6 @@ public class JabberwockEntity extends Monster {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.JABBERWOCK_DEATH.get();
+        return ModSounds.JABBERWOCK_DEATH.get();
     }
 }

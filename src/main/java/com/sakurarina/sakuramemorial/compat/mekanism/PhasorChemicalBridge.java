@@ -10,6 +10,20 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import org.jetbrains.annotations.Nullable;
+import appeng.api.networking.IGrid;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import com.sakurarina.sakuramemorial.recipe.MachineDynamicMatch;
+import java.util.Optional;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Safe bridge that guards all access to {@link PhasorChemicalCompat} behind ModList.get().isLoaded("mekanism"),
@@ -30,12 +44,12 @@ public final class PhasorChemicalBridge {
         return ModList.get().isLoaded(APPMEK_MOD_ID);
     }
 
-    public static boolean isRegisteredChemical(@Nullable net.minecraft.resources.ResourceLocation id) {
+    public static boolean isRegisteredChemical(@Nullable ResourceLocation id) {
         return id != null && isMekanismLoaded() && PhasorChemicalCompat.isRegisteredChemical(id);
     }
 
     @Nullable
-    public static Object createChemicalStackById(@Nullable net.minecraft.resources.ResourceLocation id, long amount) {
+    public static Object createChemicalStackById(@Nullable ResourceLocation id, long amount) {
         if (id == null || amount <= 0L || !isMekanismLoaded()) {
             return null;
         }
@@ -43,7 +57,7 @@ public final class PhasorChemicalBridge {
     }
 
     @Nullable
-    public static appeng.api.stacks.AEKey createAeKeyById(@Nullable net.minecraft.resources.ResourceLocation id) {
+    public static AEKey createAeKeyById(@Nullable ResourceLocation id) {
         if (id == null || !isMekanismLoaded() || !isAppMekLoaded()) {
             return null;
         }
@@ -51,7 +65,7 @@ public final class PhasorChemicalBridge {
     }
 
     @Nullable
-    public static com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec extractChemicalSpec(@Nullable Object maybeStack) {
+    public static ChemicalStackSpec extractChemicalSpec(@Nullable Object maybeStack) {
         if (maybeStack == null || !isMekanismLoaded()) {
             return null;
         }
@@ -60,7 +74,7 @@ public final class PhasorChemicalBridge {
 
     public static long getInputChemicalAmountById(
             @Nullable IPhasorChemicalHandler handler,
-            @Nullable net.minecraft.resources.ResourceLocation id,
+            @Nullable ResourceLocation id,
             boolean dualTanks
     ) {
         if (handler == null || id == null || !isMekanismLoaded()) {
@@ -71,7 +85,7 @@ public final class PhasorChemicalBridge {
 
     public static long drainInputChemicalById(
             @Nullable IPhasorChemicalHandler handler,
-            @Nullable net.minecraft.resources.ResourceLocation id,
+            @Nullable ResourceLocation id,
             long amount,
             boolean dualTanks
     ) {
@@ -83,7 +97,7 @@ public final class PhasorChemicalBridge {
 
     public static boolean canFitOutputChemicalById(
             @Nullable IPhasorChemicalHandler handler,
-            @Nullable net.minecraft.resources.ResourceLocation id,
+            @Nullable ResourceLocation id,
             long amount,
             boolean dualTanks
     ) {
@@ -95,7 +109,7 @@ public final class PhasorChemicalBridge {
 
     public static long fillOutputChemicalById(
             @Nullable IPhasorChemicalHandler handler,
-            @Nullable net.minecraft.resources.ResourceLocation id,
+            @Nullable ResourceLocation id,
             long amount,
             boolean dualTanks
     ) {
@@ -134,7 +148,7 @@ public final class PhasorChemicalBridge {
     @Nullable
     public static IPhasorChemicalHandler createSpireChemicalCoolantHandler(
             Runnable onChanged,
-            java.util.function.Predicate<net.minecraft.resources.ResourceLocation> inputValidator
+            Predicate<ResourceLocation> inputValidator
     ) {
         if (!isMekanismLoaded()) {
             return null;
@@ -154,10 +168,10 @@ public final class PhasorChemicalBridge {
         return handler;
     }
 
-    public static <T extends net.minecraft.world.level.block.entity.BlockEntity> void registerUnitCapability(
+    public static <T extends BlockEntity> void registerUnitCapability(
             RegisterCapabilitiesEvent event,
             BlockEntityType<T> unitType,
-            java.util.function.Function<T, @Nullable IPhasorChemicalHandler> getter
+            Function<T, @Nullable IPhasorChemicalHandler> getter
     ) {
         if (isMekanismLoaded()) {
             PhasorChemicalCompat.registerGenericUnitCapability(event, unitType, getter);
@@ -194,7 +208,7 @@ public final class PhasorChemicalBridge {
     public static boolean exportChemicalToAe(
             @Nullable IPhasorChemicalHandler handler,
             int tank,
-            @Nullable appeng.api.networking.IGrid grid,
+            @Nullable IGrid grid,
             MEStorage storage,
             IActionSource actionSource
     ) {
@@ -248,26 +262,26 @@ public final class PhasorChemicalBridge {
         handler.dumpRadiation(level, pos);
     }
 
-    public static java.util.Optional<com.sakurarina.sakuramemorial.recipe.MachineDynamicMatch> matchChemicalContainerBottling(
-            net.neoforged.neoforge.items.ItemStackHandler inputItems,
+    public static Optional<MachineDynamicMatch> matchChemicalContainerBottling(
+            ItemStackHandler inputItems,
             @Nullable IPhasorChemicalHandler handler,
             int maxParallel,
-            com.sakurarina.sakuramemorial.recipe.MachineDynamicMatch.OutputSink sink
+            MachineDynamicMatch.OutputSink sink
     ) {
         if (handler == null || !isMekanismLoaded()) {
-            return java.util.Optional.empty();
+            return Optional.empty();
         }
         return PhasorChemicalCompat.matchChemicalContainerBottling(inputItems, handler, maxParallel, sink);
     }
 
-    public static java.util.Optional<com.sakurarina.sakuramemorial.recipe.MachineDynamicMatch> matchChemicalContainerVacuum(
-            net.neoforged.neoforge.items.ItemStackHandler inputItems,
+    public static Optional<MachineDynamicMatch> matchChemicalContainerVacuum(
+            ItemStackHandler inputItems,
             @Nullable IPhasorChemicalHandler handler,
             int maxParallel,
-            com.sakurarina.sakuramemorial.recipe.MachineDynamicMatch.OutputSink sink
+            MachineDynamicMatch.OutputSink sink
     ) {
         if (handler == null || !isMekanismLoaded()) {
-            return java.util.Optional.empty();
+            return Optional.empty();
         }
         return PhasorChemicalCompat.matchChemicalContainerVacuum(inputItems, handler, maxParallel, sink);
     }
@@ -277,8 +291,8 @@ public final class PhasorChemicalBridge {
             int tankIndex,
             boolean isOutputTank,
             boolean hasDualChemicalTanks,
-            net.minecraft.server.level.ServerPlayer player,
-            net.minecraft.world.inventory.AbstractContainerMenu menu,
+            ServerPlayer player,
+            AbstractContainerMenu menu,
             boolean isExtract,
             boolean isShift
     ) {
@@ -290,14 +304,14 @@ public final class PhasorChemicalBridge {
     }
 
     @Nullable
-    public static net.minecraft.resources.ResourceLocation getContainedChemicalId(net.minecraft.world.item.ItemStack stack) {
+    public static ResourceLocation getContainedChemicalId(ItemStack stack) {
         if (stack.isEmpty() || !isMekanismLoaded()) {
             return null;
         }
         return PhasorChemicalCompat.getContainedChemicalId(stack);
     }
 
-    public static long getContainedChemicalAmount(net.minecraft.world.item.ItemStack stack) {
+    public static long getContainedChemicalAmount(ItemStack stack) {
         if (stack.isEmpty() || !isMekanismLoaded()) {
             return 0L;
         }
@@ -308,7 +322,7 @@ public final class PhasorChemicalBridge {
      * Drains up to {@code amount} mB from a Mekanism chemical container item (mutating the given single-item copy).
      * Returns {@code [drainedAmount, remainingAmount]}.
      */
-    public static long[] drainFromChemicalContainerItem(net.minecraft.world.item.ItemStack singleCopy, long amount, boolean execute) {
+    public static long[] drainFromChemicalContainerItem(ItemStack singleCopy, long amount, boolean execute) {
         if (singleCopy.isEmpty() || amount <= 0L || !isMekanismLoaded()) {
             return new long[]{0L, 0L};
         }
@@ -322,7 +336,7 @@ public final class PhasorChemicalBridge {
     public static long pullChemicalFuelFromAe(
             @Nullable IPhasorChemicalHandler handler,
             int tank,
-            net.minecraft.resources.ResourceLocation chemicalId,
+            ResourceLocation chemicalId,
             long maxAmount,
             MEStorage storage,
             IActionSource actionSource
@@ -341,7 +355,7 @@ public final class PhasorChemicalBridge {
     public static long pullChemicalFromAe(
             @Nullable IPhasorChemicalHandler handler,
             int tank,
-            net.minecraft.resources.ResourceLocation chemicalId,
+            ResourceLocation chemicalId,
             long maxAmount,
             MEStorage storage,
             IActionSource actionSource
@@ -353,7 +367,7 @@ public final class PhasorChemicalBridge {
         return PhasorChemicalCompat.pullChemicalFromAe(handler, tank, chemicalId, maxAmount, storage, actionSource);
     }
 
-    public static int getChemicalTintById(@Nullable net.minecraft.resources.ResourceLocation chemicalId) {
+    public static int getChemicalTintById(@Nullable ResourceLocation chemicalId) {
         if (chemicalId == null || !isMekanismLoaded()) {
             return 0xFFB86CFF;
         }
@@ -361,21 +375,21 @@ public final class PhasorChemicalBridge {
     }
 
     @Nullable
-    public static net.minecraft.resources.ResourceLocation getChemicalId(@Nullable IPhasorChemicalHandler handler, int tank) {
+    public static ResourceLocation getChemicalId(@Nullable IPhasorChemicalHandler handler, int tank) {
         if (handler == null || !isMekanismLoaded()) {
             return null;
         }
         return PhasorChemicalCompat.getChemicalId(handler, tank);
     }
 
-    public static boolean isAllowedChemicalFuel(net.minecraft.resources.ResourceLocation chemicalId) {
+    public static boolean isAllowedChemicalFuel(ResourceLocation chemicalId) {
         if (chemicalId == null || !isMekanismLoaded()) {
             return false;
         }
         return PhasorChemicalCompat.isAllowedChemicalFuelId(chemicalId);
     }
 
-    public static boolean isAllowedSpireChemicalFuel(net.minecraft.resources.ResourceLocation chemicalId) {
+    public static boolean isAllowedSpireChemicalFuel(ResourceLocation chemicalId) {
         if (chemicalId == null || !isMekanismLoaded()) {
             return false;
         }
@@ -383,7 +397,7 @@ public final class PhasorChemicalBridge {
     }
 
     @Nullable
-    public static net.minecraft.network.chat.Component getChemicalDisplayNameById(net.minecraft.resources.ResourceLocation chemicalId) {
+    public static Component getChemicalDisplayNameById(ResourceLocation chemicalId) {
         if (chemicalId == null || !isMekanismLoaded()) {
             return null;
         }

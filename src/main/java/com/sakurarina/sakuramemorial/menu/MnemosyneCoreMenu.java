@@ -13,6 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigInteger;
+import com.sakurarina.sakuramemorial.network.MnemosynePayloads;
+import java.math.BigDecimal;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MnemosyneCoreMenu extends AbstractContainerMenu {
 
@@ -69,7 +73,7 @@ public class MnemosyneCoreMenu extends AbstractContainerMenu {
             data.set(10, core.hasAnchorUnit() ? 1 : 0);
             if (core.getLevel() != null && !core.getLevel().isClientSide
                     && core.getLevel().getGameTime() % 10 == 0
-                    && core.getLevel() instanceof net.minecraft.server.level.ServerLevel sl) {
+                    && core.getLevel() instanceof ServerLevel sl) {
                 for (var player : sl.players()) {
                     if (player.containerMenu == this) {
                         Component fail = core.getLastFailureReason();
@@ -78,12 +82,12 @@ public class MnemosyneCoreMenu extends AbstractContainerMenu {
                         if (grid != null) {
                             double maxP = grid.getEnergyService().getMaxStoredPower();
                             if (Double.isFinite(maxP) && maxP > 0.0) {
-                                maxAe = java.math.BigDecimal.valueOf(maxP).toBigInteger();
+                                maxAe = BigDecimal.valueOf(maxP).toBigInteger();
                             }
                         }
-                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+                        PacketDistributor.sendToPlayer(
                                 player,
-                                new com.sakurarina.sakuramemorial.network.MnemosynePayloads.SyncCoreGui(
+                                new MnemosynePayloads.SyncCoreGui(
                                         containerId,
                                         core.getNetworkEnergyStored().toString(),
                                         maxAe.toString(),

@@ -18,7 +18,7 @@ navigation:
 
 (With Mekanism installed, you can also enter a **chemical ID**, and players put a tank containing that chemical in the Function Slot.)
 
-## ⚠️ Golden Rule: A Recipe Group Must "Belong" to That Machine
+## ⚠ Golden Rule: A Recipe Group Must "Belong" to That Machine
 Every built-in recipe group **only belongs to specific machines**. For example, `minecraft:smelting` only belongs to the **Sakura Calciner**.
 
 > `// ❌ Wrong: the Smelting Module won't fit in a Sakura Refluentor, so this recipe never runs!`  

@@ -6,6 +6,7 @@ import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint;
 
 /**
  * High-precision procedural 3D architectural sculpting primitives for custom multiblock exteriors.
@@ -613,18 +614,18 @@ public final class ProceduralSculptHelper {
         float[][] normals = new float[n][2];
         for (int i = 0; i < n; i++) {
             double t = (double) i / segments;
-            double x = com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.bezier3(rPts, t);
-            double y = com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.bezier3(yPts, t) + yOffset;
-            double dx = com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.bezier3Deriv(rPts, t);
-            double dy = com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.bezier3Deriv(yPts, t);
+            double x = SomniumPlanisphereBlueprint.bezier3(rPts, t);
+            double y = SomniumPlanisphereBlueprint.bezier3(yPts, t) + yOffset;
+            double dx = SomniumPlanisphereBlueprint.bezier3Deriv(rPts, t);
+            double dy = SomniumPlanisphereBlueprint.bezier3Deriv(yPts, t);
             double ln = Math.hypot(dx, dy) + 1e-6;
             float nx = (float) (dy / ln);
             float ny = (float) (-dx / ln);
             normals[i][0] = nx;
             normals[i][1] = ny;
 
-            float w = (float) com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.archWidth(t);
-            float th = (float) com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.archThick(t);
+            float w = (float) SomniumPlanisphereBlueprint.archWidth(t);
+            float th = (float) SomniumPlanisphereBlueprint.archThick(t);
             float gw = w * 0.34F;
             float gd = th * 0.38F;
             float fx = (float) x, fy = (float) y;

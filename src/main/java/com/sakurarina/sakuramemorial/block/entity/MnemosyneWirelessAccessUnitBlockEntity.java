@@ -12,6 +12,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.Set;
+import appeng.api.orientation.BlockOrientation;
+import java.util.Locale;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * 1F fixed Wireless Access Unit for the <b>Mnemosyne Athenaeum</b>.
@@ -38,7 +41,7 @@ public class MnemosyneWirelessAccessUnitBlockEntity extends WirelessAccessPointB
     }
 
     @Override
-    public Set<Direction> getGridConnectableSides(appeng.api.orientation.BlockOrientation orientation) {
+    public Set<Direction> getGridConnectableSides(BlockOrientation orientation) {
         return EnumSet.allOf(Direction.class);
     }
 
@@ -81,7 +84,7 @@ public class MnemosyneWirelessAccessUnitBlockEntity extends WirelessAccessPointB
         if (inv.size() > 0) {
             var booster = inv.getStackInSlot(0);
             if (!booster.isEmpty()) {
-                String id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(booster.getItem()).toString().toLowerCase(java.util.Locale.ROOT);
+                String id = BuiltInRegistries.ITEM.getKey(booster.getItem()).toString().toLowerCase(Locale.ROOT);
                 if (id.contains("infinity") || id.contains("dimension") || id.contains("quantum")) {
                     return Double.MAX_VALUE;
                 }

@@ -8,6 +8,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.IntPredicate;
+import com.sakurarina.sakuramemorial.item.ModItems;
 
 /**
  * Result of a dynamically adapted recipe lookup (vanilla packing/unpacking, AE2, Mekanism,
@@ -33,12 +34,12 @@ public record MachineDynamicMatch(
      * Helper to greedily match a list of ingredients across arbitrary slots in an ItemStackHandler.
      * Returns per-slot consume counts, or null if not all ingredients can be satisfied.
      */
-    public static int[] matchIngredients(ItemStackHandler handler, List<net.minecraft.world.item.crafting.Ingredient> ingredients, List<Integer> counts) {
+    public static int[] matchIngredients(ItemStackHandler handler, List<Ingredient> ingredients, List<Integer> counts) {
         int slots = handler.getSlots();
         int[] remaining = new int[slots];
         for (int i = 0; i < slots; i++) {
             ItemStack st = handler.getStackInSlot(i);
-            remaining[i] = com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(st) ? 0 : st.getCount();
+            remaining[i] = ModItems.isPlaceholder(st) ? 0 : st.getCount();
         }
         int[] consumed = new int[slots];
         for (int idx = 0; idx < ingredients.size(); idx++) {
@@ -96,7 +97,7 @@ public record MachineDynamicMatch(
         int[] remaining = new int[slots];
         for (int i = 0; i < slots; i++) {
             ItemStack st = handler.getStackInSlot(i);
-            remaining[i] = com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(st) ? 0 : st.getCount();
+            remaining[i] = ModItems.isPlaceholder(st) ? 0 : st.getCount();
         }
         int[] consumed = new int[slots];
         for (int idx = 0; idx < ingredients.size(); idx++) {
@@ -144,7 +145,7 @@ public record MachineDynamicMatch(
             for (int s = 0; s < slots; s++) {
                 ItemStack st = handler.getStackInSlot(s);
                 if (!st.isEmpty()
-                        && !com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(st)
+                        && !ModItems.isPlaceholder(st)
                         && ing.test(st)) {
                     totalAvail += st.getCount();
                 }

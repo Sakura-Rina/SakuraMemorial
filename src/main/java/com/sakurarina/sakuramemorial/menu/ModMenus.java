@@ -11,6 +11,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.Map;
+import appeng.api.storage.ITerminalHost;
+import appeng.menu.implementations.MenuTypeBuilder;
+import net.minecraft.resources.ResourceLocation;
 
 public class ModMenus {
     public static final DeferredRegister<MenuType<?>> MENUS =
@@ -78,7 +81,7 @@ public class ModMenus {
     public static final DeferredHolder<MenuType<?>, MenuType<MnemosyneUnitConfigMenu>> MNEMOSYNE_UNIT_CONFIG =
             MENUS.register("mnemosyne_athenaeum_unit_config", () -> IMenuTypeExtension.create(MnemosyneUnitConfigMenu::new));
 
-    // Phase 6: Wonderland x AE2 Menus
+    // Wonderland AE2 Menus
     public static final DeferredHolder<MenuType<?>, MenuType<LookingGlassPatternProviderMenu>> LOOKING_GLASS_PATTERN_PROVIDER =
             MENUS.register("looking_glass_pattern_provider", () -> IMenuTypeExtension.create(LookingGlassPatternProviderMenu::new));
 
@@ -90,11 +93,11 @@ public class ModMenus {
 
     // Pre-instantiated via AE2 MenuTypeBuilder so AE2WTLib's AddTerminalEvent (fired during RegisterEvent(ITEM),
     // before MENU) AND AE2 MenuOpener / SwitchGuisPacket / CraftingStatusMenu / CraftAmountMenu all share the
-    // exact same native ITerminalHost MenuType instance!
+    // same native ITerminalHost MenuType instance
     public static final MenuType<MnemosyneLecternMenu> MNEMOSYNE_LECTERN_TYPE =
-            appeng.menu.implementations.MenuTypeBuilder
-                    .create(MnemosyneLecternMenu::new, appeng.api.storage.ITerminalHost.class)
-                    .buildUnregistered(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+            MenuTypeBuilder
+                    .create(MnemosyneLecternMenu::new, ITerminalHost.class)
+                    .buildUnregistered(ResourceLocation.fromNamespaceAndPath(
                             SakuraMemorial.MOD_ID, "mnemosyne_athenaeum_lectern"));
 
     public static final DeferredHolder<MenuType<?>, MenuType<MnemosyneLecternMenu>> MNEMOSYNE_LECTERN =

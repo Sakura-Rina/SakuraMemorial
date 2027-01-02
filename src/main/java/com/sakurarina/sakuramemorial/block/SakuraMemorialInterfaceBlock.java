@@ -28,6 +28,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
 
 /**
  * Omni-directional (6 identical faces) high-capacity AE2 Interface with 27 config + 27 storage slots,
@@ -78,9 +80,9 @@ public class SakuraMemorialInterfaceBlock extends BaseEntityBlock {
     }
 
     @Override
-    protected net.minecraft.world.ItemInteractionResult useItemOn(
+    protected ItemInteractionResult useItemOn(
             ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult
+            Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
         if (!stack.isEmpty() && stack.is(SakuraMemorialPatternProviderBlock.WRENCH_TAG) && player.isShiftKeyDown()) {
             if (!level.isClientSide) {
@@ -90,7 +92,7 @@ public class SakuraMemorialInterfaceBlock extends BaseEntityBlock {
                 Block.popResource(level, pos, new ItemStack(this));
                 level.removeBlock(pos, false);
             }
-            return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
     }

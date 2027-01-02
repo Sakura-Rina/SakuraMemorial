@@ -18,13 +18,47 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Supplier;
+import appeng.api.util.AEColor;
+import appeng.items.parts.ColoredPartItem;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.entity.BlueCaterpillarEntity;
+import com.sakurarina.sakuramemorial.entity.CardSoldierEntity;
+import com.sakurarina.sakuramemorial.entity.CheshireCatEntity;
+import com.sakurarina.sakuramemorial.entity.ChessPieceEntity;
+import com.sakurarina.sakuramemorial.entity.DodoEntity;
+import com.sakurarina.sakuramemorial.entity.DormouseEntity;
+import com.sakurarina.sakuramemorial.entity.GryphonEntity;
+import com.sakurarina.sakuramemorial.entity.HumptyDumptyEntity;
+import com.sakurarina.sakuramemorial.entity.JabberwockEntity;
+import com.sakurarina.sakuramemorial.entity.MadHatterEntity;
+import com.sakurarina.sakuramemorial.entity.MarchHareEntity;
+import com.sakurarina.sakuramemorial.entity.MockTurtleEntity;
+import com.sakurarina.sakuramemorial.entity.ModEntities;
+import com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+import com.sakurarina.sakuramemorial.entity.RedQueenEntity;
+import com.sakurarina.sakuramemorial.entity.TweedleTwinEntity;
+import com.sakurarina.sakuramemorial.entity.WhiteQueenEntity;
+import com.sakurarina.sakuramemorial.part.SakuraMemorialCablePart;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.fml.ModList;
 
 public class ModItems {
 
         public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SakuraMemorial.MOD_ID);
         public static final List<DeferredItem<? extends Item>> ALL_ITEMS = new ArrayList<>();
 
-        // 核心材料（嚴格依 T0 -> T7 進度順序註冊，確保創造欄與 JEI 循序排列）
+        // 核心材料（T0 -> T7）
         public static final DeferredItem<Item> SAKURA_DYE = registerItem("sakura_dye",
                         () -> SakuraNameStyle.SAKURA_DYE.createItem(new Item.Properties()));
         public static final DeferredItem<Item> SAKURA_CRYSTAL = registerItem("sakura_crystal",
@@ -92,7 +126,7 @@ public class ModItems {
         public static final DeferredItem<Item> SAKURA_MEMORIAL_NUGGET = registerItem("sakura_memorial_nugget",
                         () -> SakuraNameStyle.SAKURA_MEMORIAL.createItem(new Item.Properties().fireResistant()));
 
-        // 硬幣（10 種，嚴格依價值進度排序）
+        // 硬幣（10 種）
         public static final DeferredItem<Item> COPPER_COIN = registerItem("copper_coin",
                         () -> SakuraNameStyle.COIN_COPPER.createItem(new Item.Properties()));
         public static final DeferredItem<Item> IRON_COIN = registerItem("iron_coin",
@@ -114,22 +148,22 @@ public class ModItems {
         public static final DeferredItem<Item> FATHOMLESS_COIN = registerItem("fathomless_coin",
                         () -> new Item(SakuraNameStyle.COIN_FATHOMLESS.applyTo(new Item.Properties().fireResistant())) {
                                 @Override
-                                public void appendHoverText(net.minecraft.world.item.ItemStack stack, Item.TooltipContext context,
-                                                java.util.List<net.minecraft.network.chat.Component> tooltipComponents,
-                                                net.minecraft.world.item.TooltipFlag tooltipFlag) {
+                                public void appendHoverText(ItemStack stack, Item.TooltipContext context,
+                                                List<Component> tooltipComponents,
+                                                TooltipFlag tooltipFlag) {
                                         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
-                                        tooltipComponents.add(net.minecraft.network.chat.Component
+                                        tooltipComponents.add(Component
                                                         .translatable("tooltip.sakuramemorial.fathomless_coin.emporium_1")
-                                                        .withStyle(net.minecraft.ChatFormatting.AQUA));
-                                        tooltipComponents.add(net.minecraft.network.chat.Component
+                                                        .withStyle(ChatFormatting.AQUA));
+                                        tooltipComponents.add(Component
                                                         .translatable("tooltip.sakuramemorial.fathomless_coin.emporium_2")
-                                                        .withStyle(net.minecraft.ChatFormatting.AQUA));
-                                        tooltipComponents.add(net.minecraft.network.chat.Component
+                                                        .withStyle(ChatFormatting.AQUA));
+                                        tooltipComponents.add(Component
                                                         .translatable("tooltip.sakuramemorial.fathomless_coin.instant_1")
-                                                        .withStyle(net.minecraft.ChatFormatting.GOLD));
-                                        tooltipComponents.add(net.minecraft.network.chat.Component
+                                                        .withStyle(ChatFormatting.GOLD));
+                                        tooltipComponents.add(Component
                                                         .translatable("tooltip.sakuramemorial.fathomless_coin.instant_2")
-                                                        .withStyle(net.minecraft.ChatFormatting.GOLD));
+                                                        .withStyle(ChatFormatting.GOLD));
                                 }
                         });
 
@@ -152,13 +186,13 @@ public class ModItems {
                         () -> SakuraNameStyle.PERMAFROST_TIER_MIRACLE.createItem(new Item.Properties().fireResistant()));
         public static final DeferredItem<Item> MIRACLE_PROCESSOR = registerItem("miracle_processor",
                         () -> SakuraNameStyle.PERMAFROST_TIER_MIRACLE.createItem(new Item.Properties().fireResistant()));
-        public static final DeferredItem<appeng.items.parts.ColoredPartItem<com.sakurarina.sakuramemorial.part.SakuraMemorialCablePart>> SAKURA_MEMORIAL_CABLE = registerItem(
+        public static final DeferredItem<ColoredPartItem<SakuraMemorialCablePart>> SAKURA_MEMORIAL_CABLE = registerItem(
                         "sakura_memorial_cable",
-                        () -> new appeng.items.parts.ColoredPartItem<>(
+                        () -> new ColoredPartItem<>(
                                         SakuraNameStyle.MNEMOSYNE_NODE.applyTo(new Item.Properties()),
-                                        com.sakurarina.sakuramemorial.part.SakuraMemorialCablePart.class,
-                                        com.sakurarina.sakuramemorial.part.SakuraMemorialCablePart::new,
-                                        appeng.api.util.AEColor.TRANSPARENT));
+                                        SakuraMemorialCablePart.class,
+                                        SakuraMemorialCablePart::new,
+                                        AEColor.TRANSPARENT));
 
         // 工具
         // 繁櫻占位符（背包堆疊 64，放入機器鎖定為 1，完全免疫外部 IO／容量卡／AE 輸出卡／配方搜尋）
@@ -178,20 +212,20 @@ public class ModItems {
         @org.jetbrains.annotations.Nullable
         public static final DeferredItem<Item> WIRELESS_MNEMOSYNE_TERMINAL = registerAe2WtLibTerminal();
 
-        // 幻憶琉璃套裝（緊跟在寰宇全能工具之後：頭 -> 胸 -> 腿 -> 腳）
+        // 幻憶琉璃套裝（頭 -> 胸 -> 腿 -> 腳）
         public static final DeferredItem<MemorialRiuriArmorItem> MEMORIAL_RIURI_VEIL = registerItem("memorial_riuri_veil",
-                        () -> new MemorialRiuriArmorItem(net.minecraft.world.item.ArmorItem.Type.HELMET));
+                        () -> new MemorialRiuriArmorItem(ArmorItem.Type.HELMET));
         public static final DeferredItem<MemorialRiuriArmorItem> MEMORIAL_RIURI_PLUME = registerItem("memorial_riuri_plume",
-                        () -> new MemorialRiuriArmorItem(net.minecraft.world.item.ArmorItem.Type.CHESTPLATE));
+                        () -> new MemorialRiuriArmorItem(ArmorItem.Type.CHESTPLATE));
         public static final DeferredItem<MemorialRiuriArmorItem> MEMORIAL_RIURI_SILKS = registerItem("memorial_riuri_silks",
-                        () -> new MemorialRiuriArmorItem(net.minecraft.world.item.ArmorItem.Type.LEGGINGS));
+                        () -> new MemorialRiuriArmorItem(ArmorItem.Type.LEGGINGS));
         public static final DeferredItem<MemorialRiuriArmorItem> MEMORIAL_RIURI_CHIMES = registerItem("memorial_riuri_chimes",
-                        () -> new MemorialRiuriArmorItem(net.minecraft.world.item.ArmorItem.Type.BOOTS));
+                        () -> new MemorialRiuriArmorItem(ArmorItem.Type.BOOTS));
 
-        // 仙劍冰魂（Curios 軟依賴專屬飾品，緊跟在幻憶琉璃套裝之後；未安裝 Curios 時完全跳過註冊）
+        // 仙劍冰魂（Curios 軟依賴飾品；未安裝 Curios 時跳過註冊）
         @org.jetbrains.annotations.Nullable
         public static final DeferredItem<Item> CRYO_SOUL = registerCuriosItem("cryo_soul");
-        // 幻夢法杖（緊接在仙劍冰魂之後註冊；無需電量，支援四大終局多方塊全息預覽與自動搭建）
+        // 幻夢法杖（無需電量，支援終局多方塊全息預覽與自動搭建）
         public static final DeferredItem<DreamwandItem> DREAMWAND = registerItem("dreamwand",
                         DreamwandItem::new);
 
@@ -265,22 +299,22 @@ public class ModItems {
         public static final DeferredItem<EnvironmentCardItem> HEIGHT_CARD = registerTypedItem("height_card",
                         () -> new EnvironmentCardItem(EnvironmentCardItem.Kind.HEIGHT, new Item.Properties()));
 
-        // 雙模塊底層架構：全局僅註冊 blank_module（空白模塊）與 filled_module（已填充模塊）
+        // 雙模塊架構：註冊 blank_module（空白模塊）與 filled_module（已填充模塊）
         public static final DeferredItem<SakuraModuleItem> BLANK_MODULE = registerItem("blank_module",
                         () -> new SakuraModuleItem(false, SakuraNameStyle.BLANK_MODULE.applyTo(new Item.Properties())));
         public static final DeferredItem<SakuraModuleItem> FILLED_MODULE = registerItem("filled_module",
                         () -> new SakuraModuleItem(true, SakuraNameStyle.FILLED_MODULE.applyTo(new Item.Properties())));
 
-        public static boolean isPlaceholder(net.minecraft.world.item.ItemStack stack) {
+        public static boolean isPlaceholder(ItemStack stack) {
                 return stack != null && !stack.isEmpty() && stack.is(SAKURA_PLACEHOLDER.get());
         }
 
         @org.jetbrains.annotations.Nullable
         public static String getRequiredCompatModId(Item item) {
-                if (item == com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_LIGHTNING_COLLAPSE_MATRIX_UNIT.get().asItem()) {
+                if (item == ModBlocks.PERMAFROST_PANTHEON_LIGHTNING_COLLAPSE_MATRIX_UNIT.get().asItem()) {
                         return "ae2lt";
                 }
-                if (item == com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_MULTIPLICATION_UNIT.get().asItem()) {
+                if (item == ModBlocks.PERMAFROST_PANTHEON_MULTIPLICATION_UNIT.get().asItem()) {
                         return "data_energistics";
                 }
                 return null;
@@ -288,7 +322,7 @@ public class ModItems {
 
         public static boolean isCompatModuleAvailable(Item item) {
                 String reqMod = getRequiredCompatModId(item);
-                return reqMod == null || net.neoforged.fml.ModList.get().isLoaded(reqMod);
+                return reqMod == null || ModList.get().isLoaded(reqMod);
         }
 
         // Sakura Memorial Cell Housing + Storage Components, Storage Cells, Portable Cells (1k ~ 256M),
@@ -370,17 +404,17 @@ public class ModItems {
                         "queen_summon_seal",
                         () -> new Item(SakuraNameStyle.WONDERLAND_CORE.applyTo(new Item.Properties().stacksTo(16))) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.WONDERLAND_CORE.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext ctx,
-                                                            java.util.List<net.minecraft.network.chat.Component> tooltip,
-                                                            net.minecraft.world.item.TooltipFlag flag) {
-                                        tooltip.add(net.minecraft.network.chat.Component
+                                public void appendHoverText(ItemStack stack, TooltipContext ctx,
+                                                            List<Component> tooltip,
+                                                            TooltipFlag flag) {
+                                        tooltip.add(Component
                                                 .translatable("tooltip.sakuramemorial.queen_summon_seal")
-                                                .withStyle(net.minecraft.ChatFormatting.GRAY));
+                                                .withStyle(ChatFormatting.GRAY));
                                 }
                         });
 
@@ -388,17 +422,17 @@ public class ModItems {
                         "heart_sovereign_core",
                         () -> new Item(SakuraNameStyle.WONDERLAND_CORE.applyTo(new Item.Properties().stacksTo(16).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.WONDERLAND_CORE.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public void appendHoverText(net.minecraft.world.item.ItemStack stack, TooltipContext ctx,
-                                                            java.util.List<net.minecraft.network.chat.Component> tooltip,
-                                                            net.minecraft.world.item.TooltipFlag flag) {
-                                        tooltip.add(net.minecraft.network.chat.Component
+                                public void appendHoverText(ItemStack stack, TooltipContext ctx,
+                                                            List<Component> tooltip,
+                                                            TooltipFlag flag) {
+                                        tooltip.add(Component
                                                 .translatable("tooltip.sakuramemorial.heart_sovereign_core")
-                                                .withStyle(net.minecraft.ChatFormatting.GRAY));
+                                                .withStyle(ChatFormatting.GRAY));
                                 }
                         });
 
@@ -460,267 +494,267 @@ public class ModItems {
         public static final DeferredItem<WonderlandDishItem> RAW_WONDERLAND_HARE = registerItem(
                         "raw_wonderland_hare",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_BARRIER, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(3).saturationModifier(0.3F).build(), null));
         public static final DeferredItem<WonderlandDishItem> RAW_DODO_MEAT = registerItem(
                         "raw_dodo_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_BARRIER, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(3).saturationModifier(0.35F).build(), null));
         public static final DeferredItem<WonderlandDishItem> RAW_MOCK_TURTLE_MEAT = registerItem(
                         "raw_mock_turtle_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.GLACIAL, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(4).saturationModifier(0.4F).build(), null));
         public static final DeferredItem<WonderlandDishItem> RAW_GRYPHON_MEAT = registerItem(
                         "raw_gryphon_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_BARRIER, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(4).saturationModifier(0.4F).build(), null));
         public static final DeferredItem<WonderlandDishItem> RAW_WONDERLAND_MORSEL = registerItem(
                         "raw_wonderland_morsel",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_BARRIER, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(2).saturationModifier(0.3F).build(), null));
         public static final DeferredItem<WonderlandDishItem> RAW_JABBERWOCK_MEAT = registerItem(
                         "raw_jabberwock_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.TIER_SUPREME, 64, true,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(5).saturationModifier(0.45F).build(), null));
 
         public static final DeferredItem<WonderlandDishItem> COOKED_WONDERLAND_HARE = registerItem(
                         "cooked_wonderland_hare",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_CORE, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(7).saturationModifier(0.75F).build(), null));
         public static final DeferredItem<WonderlandDishItem> COOKED_DODO_MEAT = registerItem(
                         "cooked_dodo_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_CORE, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(8).saturationModifier(0.8F).build(), null));
         public static final DeferredItem<WonderlandDishItem> COOKED_MOCK_TURTLE_MEAT = registerItem(
                         "cooked_mock_turtle_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.GLACIAL, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(9).saturationModifier(0.85F).build(), null));
         public static final DeferredItem<WonderlandDishItem> COOKED_GRYPHON_MEAT = registerItem(
                         "cooked_gryphon_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_CORE, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(10).saturationModifier(0.9F).build(), null));
         public static final DeferredItem<WonderlandDishItem> COOKED_WONDERLAND_MORSEL = registerItem(
                         "cooked_wonderland_morsel",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_CORE, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(6).saturationModifier(0.75F).build(), null));
         public static final DeferredItem<WonderlandDishItem> COOKED_JABBERWOCK_MEAT = registerItem(
                         "cooked_jabberwock_meat",
                         () -> new WonderlandDishItem(SakuraNameStyle.TIER_SUPREME, 64, true,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(12).saturationModifier(1.0F).build(), null));
 
         public static final DeferredItem<WonderlandDishItem> QUEEN_STOLEN_BERRY_TART = registerItem(
                         "queen_stolen_berry_tart",
                         () -> new WonderlandDishItem(SakuraNameStyle.TIER_SUPREME, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(9).saturationModifier(0.9F).alwaysEdible()
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.REGENERATION, 400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 1800, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.REGENERATION, 400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.MOVEMENT_SPEED, 1800, 1), 1.0F)
                                                         .build(),
                                         null));
 
         public static final DeferredItem<WonderlandDishItem> MAD_TEA_GLAZED_HARE = registerItem(
                         "mad_tea_glazed_hare",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_CORE, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(12).saturationModifier(0.95F).alwaysEdible()
-                                                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 3600, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.JUMP, 3600, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DIG_SPEED, 3600, 0), 1.0F)
+                                                        .usingConvertsTo(Items.BOWL)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.MOVEMENT_SPEED, 3600, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.JUMP, 3600, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DIG_SPEED, 3600, 0), 1.0F)
                                                         .build(),
                                         null));
 
         public static final DeferredItem<WonderlandDishItem> CAUCUS_HERB_ROAST_DODO = registerItem(
                         "caucus_herb_roast_dodo",
                         () -> new WonderlandDishItem(SakuraNameStyle.WONDERLAND_BARRIER, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(13).saturationModifier(0.95F)
-                                                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DOLPHINS_GRACE, 3600, 0), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 2400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.REGENERATION, 900, 0), 1.0F)
+                                                        .usingConvertsTo(Items.BOWL)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DOLPHINS_GRACE, 3600, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.MOVEMENT_SPEED, 2400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.REGENERATION, 900, 0), 1.0F)
                                                         .build(),
                                         null));
 
         public static final DeferredItem<WonderlandDishItem> TULGEY_MUSHROOM_GRYPHON_STEW = registerItem(
                         "tulgey_mushroom_gryphon_stew",
                         () -> new WonderlandDishItem(SakuraNameStyle.GLACIAL, 64, false,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(14).saturationModifier(1.0F).alwaysEdible()
-                                                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.SLOW_FALLING, 4800, 0), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 4800, 0), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 3600, 0), 1.0F)
+                                                        .usingConvertsTo(Items.BOWL)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.SLOW_FALLING, 4800, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.NIGHT_VISION, 4800, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DAMAGE_BOOST, 3600, 0), 1.0F)
                                                         .build(),
                                         null));
 
         public static final DeferredItem<WonderlandDishItem> ROYAL_JABBERWOCK_BANQUET = registerItem(
                         "royal_jabberwock_banquet",
                         () -> new WonderlandDishItem(SakuraNameStyle.TIER_SUPREME, 64, true,
-                                        new net.minecraft.world.food.FoodProperties.Builder()
+                                        new FoodProperties.Builder()
                                                         .nutrition(18).saturationModifier(1.1F).alwaysEdible()
-                                                        .usingConvertsTo(net.minecraft.world.item.Items.BOWL)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 6000, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.FIRE_RESISTANCE, 6000, 0), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DAMAGE_RESISTANCE, 3600, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.ABSORPTION, 4800, 2), 1.0F)
+                                                        .usingConvertsTo(Items.BOWL)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DAMAGE_BOOST, 6000, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.FIRE_RESISTANCE, 6000, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DAMAGE_RESISTANCE, 3600, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.ABSORPTION, 4800, 2), 1.0F)
                                                         .build(),
                                         null));
 
         // 6. All Wonderland Denizen & Boss Spawn Eggs (16)
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.CardSoldierEntity>> CARD_SOLDIER_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<CardSoldierEntity>> CARD_SOLDIER_SPAWN_EGG = registerItem(
                         "card_soldier_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.CARD_SOLDIER,
+                                        ModEntities.CARD_SOLDIER,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.card_soldier_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_IRON.value()));
+                                        SoundEvents.ARMOR_EQUIP_IRON.value()));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.CheshireCatEntity>> CHESHIRE_CAT_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<CheshireCatEntity>> CHESHIRE_CAT_SPAWN_EGG = registerItem(
                         "cheshire_cat_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.CHESHIRE_CAT,
+                                        ModEntities.CHESHIRE_CAT,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.cheshire_cat_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.CAT_PURREOW));
+                                        SoundEvents.CAT_PURREOW));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.MadHatterEntity>> MAD_HATTER_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<MadHatterEntity>> MAD_HATTER_SPAWN_EGG = registerItem(
                         "mad_hatter_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.MAD_HATTER,
+                                        ModEntities.MAD_HATTER,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.mad_hatter_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.VILLAGER_CELEBRATE));
+                                        SoundEvents.VILLAGER_CELEBRATE));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.MarchHareEntity>> MARCH_HARE_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<MarchHareEntity>> MARCH_HARE_SPAWN_EGG = registerItem(
                         "march_hare_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.MARCH_HARE,
+                                        ModEntities.MARCH_HARE,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.march_hare_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.RABBIT_AMBIENT));
+                                        SoundEvents.RABBIT_AMBIENT));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.BlueCaterpillarEntity>> BLUE_CATERPILLAR_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<BlueCaterpillarEntity>> BLUE_CATERPILLAR_SPAWN_EGG = registerItem(
                         "blue_caterpillar_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.BLUE_CATERPILLAR,
+                                        ModEntities.BLUE_CATERPILLAR,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.blue_caterpillar_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME));
+                                        SoundEvents.AMETHYST_BLOCK_CHIME));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity>> QUEEN_OF_HEARTS_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<QueenOfHeartsEntity>> QUEEN_OF_HEARTS_SPAWN_EGG = registerItem(
                         "queen_of_hearts_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.QUEEN_OF_HEARTS,
+                                        ModEntities.QUEEN_OF_HEARTS,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.queen_of_hearts_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.WITHER_SPAWN));
+                                        SoundEvents.WITHER_SPAWN));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.JabberwockEntity>> JABBERWOCK_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<JabberwockEntity>> JABBERWOCK_SPAWN_EGG = registerItem(
                         "jabberwock_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.JABBERWOCK,
+                                        ModEntities.JABBERWOCK,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         "tooltip.sakuramemorial.jabberwock_spawn_egg",
-                                        net.minecraft.sounds.SoundEvents.ENDER_DRAGON_GROWL));
+                                        SoundEvents.ENDER_DRAGON_GROWL));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.ChessPieceEntity>> CHESS_PIECE_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<ChessPieceEntity>> CHESS_PIECE_SPAWN_EGG = registerItem(
                         "chess_piece_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.CHESS_PIECE,
+                                        ModEntities.CHESS_PIECE,
                                         SakuraNameStyle.WONDERLAND_BARRIER,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.STONE_PLACE));
+                                        SoundEvents.STONE_PLACE));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.TweedleTwinEntity>> TWEEDLE_TWIN_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<TweedleTwinEntity>> TWEEDLE_TWIN_SPAWN_EGG = registerItem(
                         "tweedle_twin_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.TWEEDLE_TWIN,
+                                        ModEntities.TWEEDLE_TWIN,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.VILLAGER_AMBIENT));
+                                        SoundEvents.VILLAGER_AMBIENT));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.HumptyDumptyEntity>> HUMPTY_DUMPTY_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<HumptyDumptyEntity>> HUMPTY_DUMPTY_SPAWN_EGG = registerItem(
                         "humpty_dumpty_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.HUMPTY_DUMPTY,
+                                        ModEntities.HUMPTY_DUMPTY,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.TURTLE_EGG_CRACK));
+                                        SoundEvents.TURTLE_EGG_CRACK));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.DormouseEntity>> DORMOUSE_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<DormouseEntity>> DORMOUSE_SPAWN_EGG = registerItem(
                         "dormouse_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.DORMOUSE,
+                                        ModEntities.DORMOUSE,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.CAT_PURR));
+                                        SoundEvents.CAT_PURR));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.DodoEntity>> DODO_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<DodoEntity>> DODO_SPAWN_EGG = registerItem(
                         "dodo_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.DODO,
+                                        ModEntities.DODO,
                                         SakuraNameStyle.WONDERLAND_BARRIER,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.CHICKEN_AMBIENT));
+                                        SoundEvents.CHICKEN_AMBIENT));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.MockTurtleEntity>> MOCK_TURTLE_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<MockTurtleEntity>> MOCK_TURTLE_SPAWN_EGG = registerItem(
                         "mock_turtle_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.MOCK_TURTLE,
+                                        ModEntities.MOCK_TURTLE,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.TURTLE_AMBIENT_LAND));
+                                        SoundEvents.TURTLE_AMBIENT_LAND));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.GryphonEntity>> GRYPHON_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<GryphonEntity>> GRYPHON_SPAWN_EGG = registerItem(
                         "gryphon_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.GRYPHON,
+                                        ModEntities.GRYPHON,
                                         SakuraNameStyle.WONDERLAND_BARRIER,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.PARROT_AMBIENT));
+                                        SoundEvents.PARROT_AMBIENT));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.WhiteQueenEntity>> WHITE_QUEEN_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<WhiteQueenEntity>> WHITE_QUEEN_SPAWN_EGG = registerItem(
                         "white_queen_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_QUEEN,
+                                        ModEntities.WHITE_QUEEN,
                                         SakuraNameStyle.WONDERLAND_BARRIER,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME));
+                                        SoundEvents.AMETHYST_BLOCK_CHIME));
 
-        public static final DeferredItem<WonderlandSpawnEggItem<com.sakurarina.sakuramemorial.entity.RedQueenEntity>> RED_QUEEN_SPAWN_EGG = registerItem(
+        public static final DeferredItem<WonderlandSpawnEggItem<RedQueenEntity>> RED_QUEEN_SPAWN_EGG = registerItem(
                         "red_queen_spawn_egg",
                         () -> new WonderlandSpawnEggItem<>(
-                                        com.sakurarina.sakuramemorial.entity.ModEntities.RED_QUEEN,
+                                        ModEntities.RED_QUEEN,
                                         SakuraNameStyle.WONDERLAND_CORE,
                                         null,
-                                        net.minecraft.sounds.SoundEvents.BELL_BLOCK));
+                                        SoundEvents.BELL_BLOCK));
 
         private static <T extends Item> DeferredItem<T> registerTypedItem(String name, Supplier<T> sup) {
                 DeferredItem<T> toReturn = ITEMS.register(name, sup);
@@ -739,12 +773,12 @@ public class ModItems {
                         "the_community",
                         () -> new Item(SakuraNameStyle.GENESIS.applyTo(new Item.Properties().stacksTo(16).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.GENESIS.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -752,12 +786,12 @@ public class ModItems {
                         "hizakura_ingot",
                         () -> new Item(SakuraNameStyle.RELIC_ASTRAL.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.RELIC_ASTRAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -765,12 +799,12 @@ public class ModItems {
                         "dream_ashes",
                         () -> new Item(SakuraNameStyle.RELIC_MEMORIAL.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.RELIC_MEMORIAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -778,12 +812,12 @@ public class ModItems {
                         "exo_prism",
                         () -> new Item(SakuraNameStyle.GENESIS.applyTo(new Item.Properties().stacksTo(16).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.GENESIS.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -791,36 +825,36 @@ public class ModItems {
                         "yuzakura_ingot",
                         () -> new Item(SakuraNameStyle.PERMAFROST_TIER_GENESIS.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.PERMAFROST_TIER_GENESIS.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
         public static final DeferredItem<Item> MYRIAD_FEAST = registerItem(
                         "myriad_feast",
                         () -> new Item(SakuraNameStyle.WONDERLAND_CORE.applyTo(new Item.Properties().stacksTo(64).fireResistant()
-                                        .food(new net.minecraft.world.food.FoodProperties.Builder()
+                                        .food(new FoodProperties.Builder()
                                                         .nutrition(20).saturationModifier(1.2F).alwaysEdible()
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.REGENERATION, 400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.ABSORPTION, 2400, 2), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DAMAGE_BOOST, 2400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.WATER_BREATHING, 2400, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.REGENERATION, 400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.ABSORPTION, 2400, 2), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DAMAGE_BOOST, 2400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.WATER_BREATHING, 2400, 0), 1.0F)
                                                         .build()))) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.WONDERLAND_CORE.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -828,12 +862,12 @@ public class ModItems {
                         "hyakka_crown",
                         () -> new Item(SakuraNameStyle.RELIC_SAKURA.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.RELIC_SAKURA.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -841,36 +875,36 @@ public class ModItems {
                         "banboku_heart",
                         () -> new Item(SakuraNameStyle.WONDERLAND_UNIT.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.WONDERLAND_UNIT.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
         public static final DeferredItem<Item> BOUNTIFUL_SHEAF = registerItem(
                         "bountiful_sheaf",
                         () -> new Item(SakuraNameStyle.RELIC_ASTRAL.applyTo(new Item.Properties().stacksTo(64).fireResistant()
-                                        .food(new net.minecraft.world.food.FoodProperties.Builder()
+                                        .food(new FoodProperties.Builder()
                                                         .nutrition(20).saturationModifier(1.2F).alwaysEdible()
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.SATURATION, 200, 0), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.DIG_SPEED, 2400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.MOVEMENT_SPEED, 2400, 1), 1.0F)
-                                                        .effect(() -> new net.minecraft.world.effect.MobEffectInstance(
-                                                                        net.minecraft.world.effect.MobEffects.LUCK, 2400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.SATURATION, 200, 0), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.DIG_SPEED, 2400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.MOVEMENT_SPEED, 2400, 1), 1.0F)
+                                                        .effect(() -> new MobEffectInstance(
+                                                                        MobEffects.LUCK, 2400, 1), 1.0F)
                                                         .build()))) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.RELIC_ASTRAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -878,12 +912,12 @@ public class ModItems {
                         "evergrowing_soil",
                         () -> new Item(SakuraNameStyle.RELIC_ASTRAL.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.RELIC_ASTRAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -891,12 +925,12 @@ public class ModItems {
                         "celestial_wood",
                         () -> new Item(SakuraNameStyle.GLACIAL.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.GLACIAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -904,12 +938,12 @@ public class ModItems {
                         "calabash_vine",
                         () -> new Item(SakuraNameStyle.WONDERLAND_UNIT.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.WONDERLAND_UNIT.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -917,12 +951,12 @@ public class ModItems {
                         "elemental_core",
                         () -> new Item(SakuraNameStyle.ASTRAL.applyTo(new Item.Properties().stacksTo(64).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.ASTRAL.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -930,12 +964,12 @@ public class ModItems {
                         "shinra_essence",
                         () -> new Item(SakuraNameStyle.PERMAFROST_TIER_GENESIS.applyTo(new Item.Properties().stacksTo(16).fireResistant())) {
                                 @Override
-                                public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                                public Component getName(ItemStack stack) {
                                         return SakuraNameStyle.PERMAFROST_TIER_GENESIS.apply(super.getName(stack));
                                 }
 
                                 @Override
-                                public boolean isFoil(net.minecraft.world.item.ItemStack stack) {
+                                public boolean isFoil(ItemStack stack) {
                                         return true;
                                 }
                         });
@@ -951,22 +985,22 @@ public class ModItems {
 
         @org.jetbrains.annotations.Nullable
         private static DeferredItem<Item> registerCuriosItem(String name) {
-                if (!com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.isLoaded()) {
+                if (!CuriosBridge.isLoaded()) {
                         return null;
                 }
                 DeferredItem<Item> toReturn = ITEMS.register(name,
-                                com.sakurarina.sakuramemorial.compat.curios.CuriosBridge::createCryoSoulItem);
+                                CuriosBridge::createCryoSoulItem);
                 ALL_ITEMS.add(toReturn);
                 return toReturn;
         }
 
         @org.jetbrains.annotations.Nullable
         private static DeferredItem<Item> registerAe2WtLibTerminal() {
-                if (!com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge.isLoaded()) {
+                if (!Ae2WtLibBridge.isLoaded()) {
                         return null;
                 }
                 DeferredItem<Item> toReturn = ITEMS.register("wireless_mnemosyne_terminal",
-                                com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge::createWirelessMnemosyneTerminalItem);
+                                Ae2WtLibBridge::createWirelessMnemosyneTerminalItem);
                 ALL_ITEMS.add(toReturn);
                 return toReturn;
         }

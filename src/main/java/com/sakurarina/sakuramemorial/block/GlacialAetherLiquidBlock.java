@@ -9,6 +9,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Liquid block for Glacial Aether ({@code sakuramemorial:glacial_aether}).
@@ -32,7 +33,7 @@ public class GlacialAetherLiquidBlock extends LiquidBlock {
             RandomSource random = level.getRandom();
             boolean moved = entity.xOld != entity.getX() || entity.zOld != entity.getZ();
             if (moved && random.nextBoolean()) {
-                int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(1, random);
+                int count = SakuraClientConfig.scaleParticleCount(1, random);
                 for (int i = 0; i < count; i++) {
                     level.addParticle(
                             ParticleTypes.SNOWFLAKE,

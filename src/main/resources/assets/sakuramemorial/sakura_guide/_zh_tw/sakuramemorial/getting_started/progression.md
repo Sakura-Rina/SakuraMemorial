@@ -83,7 +83,7 @@ navigation:
 
 ---
 
-## ⛩️ 第五階段：信仰聖物與四大副產多方塊
+## ⛩ 第五階段：信仰聖物與四大副產多方塊
 **完成小型機器時代後，依序解鎖多方塊進度階梯：**
 
 1. 在 **[繁櫻織夢儀](../machines/sakura_dreamweaver.md)** 凝成 <ItemLink id="sakuramemorial:acolyte_relic" />，並搭配 <ItemLink id="sakuramemorial:energy_cell_memorial" /> 製作 <ItemLink id="sakuramemorial:sakura_fabricator" /> 與 <ItemLink id="sakuramemorial:permafrost_pantheon_core" />。

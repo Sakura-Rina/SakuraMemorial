@@ -31,6 +31,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
  * Pure-reflection Ad Astra ({@code ad_astra}) recipe adapter (zero compile-time dependency).
@@ -487,7 +488,7 @@ public final class AdAstraRecipeCompat {
             if (i > 0) {
                 sb.append(',');
             }
-            sb.append(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(items[i].getItem()));
+            sb.append(BuiltInRegistries.ITEM.getKey(items[i].getItem()));
             if (!items[i].isComponentsPatchEmpty()) {
                 sb.append(items[i].getComponentsPatch());
             }

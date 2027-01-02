@@ -23,6 +23,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
 
 /**
  * Isolated soft-dependency adapter for ExtendedAE's {@code extendedae:crystal_fixer} recipes.
@@ -79,7 +80,7 @@ public final class ExtendedAeCompat {
 
     public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.EXTENDEDAE_CRYSTAL_FIXER);
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.EXTENDEDAE_CRYSTAL_FIXER);
         for (CrystalFixerEntry entry : collectEntries(level)) {
             results.add(new SakuraJeiRecipe(
                     SakuraMachineType.SAKURA_REFLUENTOR,

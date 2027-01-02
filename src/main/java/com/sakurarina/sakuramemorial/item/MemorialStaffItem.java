@@ -57,6 +57,11 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.block.StructureProtectedBlock;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
 
 /**
  * AE-powered Memorial Staff (幻憶手杖):
@@ -136,7 +141,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
         BlockState state = level.getBlockState(pos);
         Block block = state.getBlock();
         if (state.isAir()
-                || com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper.isProtectedFromStaffAndWand(level, pos,
+                || UnbreakableBlockHelper.isProtectedFromStaffAndWand(level, pos,
                         state)) {
             return InteractionResult.PASS;
         }
@@ -168,10 +173,12 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
         }
 
         boolean creative = player.getAbilities().instabuild;
+        double perBlockCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, serverLevel, USE_COST);
         int maxAffordable = Integer.MAX_VALUE;
         if (!creative) {
             double stored = getAECurrentPower(stack);
-            maxAffordable = (int) Math.floor((stored + 1e-6) / USE_COST);
+            maxAffordable = (int) Math.floor((stored + 1e-6) / perBlockCost);
             if (maxAffordable <= 0) {
                 player.displayClientMessage(
                         Component.translatable("message.sakuramemorial.memorial_staff.no_energy")
@@ -185,7 +192,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
         boolean doChain = ChainMiningHelper.isCtrlDown(player) || data.chainEnabled();
         int desiredLimit = doChain
                 ? Mth.clamp(data.chainLimit(), MemorialStaffData.MIN_CHAIN_LIMIT,
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit())
+                        SakuraServerConfig.getToolMaxChainLimit())
                 : 1;
         int effectiveLimit = creative ? desiredLimit : Math.min(desiredLimit, maxAffordable);
 
@@ -198,7 +205,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
             }
             BlockState targetState = serverLevel.getBlockState(targetPos);
             if (targetState.getBlock() != block
-                    || com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper
+                    || UnbreakableBlockHelper
                             .isProtectedFromStaffAndWand(serverLevel, targetPos, targetState)) {
                 continue;
             }
@@ -248,7 +255,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
         }
 
         if (!creative) {
-            extractAEPower(stack, harvested * USE_COST, Actionable.MODULATE);
+            extractAEPower(stack, harvested * perBlockCost, Actionable.MODULATE);
         }
 
         player.getInventory().setChanged();
@@ -262,7 +269,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
         }
 
         serverLevel.playSound(null, pos,
-                com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
         return InteractionResult.CONSUME;
     }
 
@@ -361,7 +368,7 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
      * used for instant right-click feedback and chain-selection wireframe preview.
      */
     public static boolean isClientHarvestableTarget(BlockState state) {
-        if (state.isAir() || com.sakurarina.sakuramemorial.block.StructureProtectedBlock.isFromStructure(state)) {
+        if (state.isAir() || StructureProtectedBlock.isFromStructure(state)) {
             return false;
         }
         Block block = state.getBlock();
@@ -428,12 +435,12 @@ public class MemorialStaffItem extends Item implements IAEItemPowerStorage {
 
     public static boolean isSpecialHarvestableTarget(BlockState state) {
         if (state == null || state.isAir()
-                || com.sakurarina.sakuramemorial.block.StructureProtectedBlock.isFromStructure(state)) {
+                || StructureProtectedBlock.isFromStructure(state)) {
             return false;
         }
         Block block = state.getBlock();
         ResourceLocation id = BuiltInRegistries.BLOCK.getKey(block);
-        var whitelist = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        var whitelist = SakuraServerConfig
                 .getMemorialStaffSpecialHarvestWhitelist();
         if (whitelist.blockIds().contains(id)) {
             return true;

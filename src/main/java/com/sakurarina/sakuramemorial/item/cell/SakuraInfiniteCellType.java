@@ -150,7 +150,7 @@ public enum SakuraInfiniteCellType {
     RADIANT_GLEAM("infinite_cell_radiant_gleam", ThemeGroup.ESSENCE, 0xFFE866, false, SakuraNameStyle.ASTRAL,
             () -> List.of(SakuraMemorialKey.RADIANT_GLEAM)),
 
-    // 9. Basic Chemicals (6: soft-dep Mekanism + AppMek; Brine is FLUID!)
+    // 9. Basic Chemicals (6: soft-dep Mekanism + AppMek; Brine is a fluid)
     OXYGEN("infinite_cell_oxygen", ThemeGroup.CHEMICALS, 0x9AE0FF, true, SakuraNameStyle.STORAGE_256K,
             () -> singleChemical("mekanism:oxygen")),
     HYDROGEN("infinite_cell_hydrogen", ThemeGroup.CHEMICALS, 0xE6F6FF, true, SakuraNameStyle.STORAGE_256K,
@@ -164,7 +164,7 @@ public enum SakuraInfiniteCellType {
     SODIUM("infinite_cell_sodium", ThemeGroup.CHEMICALS, 0xEDE5CF, true, SakuraNameStyle.STORAGE_1M,
             () -> singleChemical("mekanism:sodium")),
 
-    // 10. KubeJS / DataComponent Custom Infinite Cell (supports arbitrary mixed entries!)
+    // 10. KubeJS / DataComponent Custom Infinite Cell (supports arbitrary mixed entries)
     CUSTOM("custom_infinite_cell", ThemeGroup.CUSTOM, CustomInfiniteSpec.DEFAULT_LED_COLOR, false, SakuraNameStyle.MNEMOSYNE_SPECIAL,
             List::of);
 

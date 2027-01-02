@@ -34,6 +34,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import net.minecraft.sounds.SoundSource;
 
 /**
  * The grinning Cheshire Cat of the Tulgey Mushroom Wood.
@@ -80,7 +82,7 @@ public class CheshireCatEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.85D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -157,7 +159,7 @@ public class CheshireCatEntity extends PathfinderMob {
                         this.getX(), this.getY() + 0.4, this.getZ(), 10, 0.3, 0.25, 0.3, 0.03);
                 this.teleportTo(tx + 0.5, ty + 0.05, dz + 0.5);
                 sl.playSound(null, this.blockPosition(), SoundEvents.CAT_PURREOW,
-                        net.minecraft.sounds.SoundSource.NEUTRAL, 0.7F, 1.15F);
+                        SoundSource.NEUTRAL, 0.7F, 1.15F);
                 return;
             }
         }
@@ -204,9 +206,9 @@ public class CheshireCatEntity extends PathfinderMob {
             sl.sendParticles(ParticleTypes.WITCH,
                     this.getX(), this.getY() + 0.5, this.getZ(), 18, 0.4, 0.35, 0.4, 0.04);
             sl.playSound(null, this.blockPosition(), SoundEvents.CAT_PURR,
-                    net.minecraft.sounds.SoundSource.NEUTRAL, 0.9F, 1.1F);
+                    SoundSource.NEUTRAL, 0.9F, 1.1F);
             sl.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
-                    net.minecraft.sounds.SoundSource.NEUTRAL, 0.7F, 1.35F);
+                    SoundSource.NEUTRAL, 0.7F, 1.35F);
         }
         return InteractionResult.CONSUME;
     }

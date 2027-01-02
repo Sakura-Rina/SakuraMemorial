@@ -29,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Renders a luminous wireframe &amp; translucent box preview around all blocks that will be
@@ -91,7 +92,7 @@ public final class MemorialStaffPreviewRenderer {
         int desiredLimit = Mth.clamp(
                 data.chainLimit(),
                 MemorialStaffData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
         int effectiveLimit;
         if (player.getAbilities().instabuild) {
             effectiveLimit = desiredLimit;

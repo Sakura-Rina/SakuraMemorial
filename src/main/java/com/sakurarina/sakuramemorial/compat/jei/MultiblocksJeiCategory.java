@@ -71,6 +71,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.function.Supplier;
+import java.util.Arrays;
 
 /**
  * Interactive JEI category ({@code sakuramemorial:multiblocks}) displaying exact bill-of-materials
@@ -1599,7 +1600,7 @@ public final class MultiblocksJeiCategory implements IRecipeCategory<Multiblocks
                 Component.translatable("jei.sakuramemorial.multiblock.axis.north").getString()
         };
         Integer[] order = { 0, 1, 2 };
-        java.util.Arrays.sort(order, Comparator.comparingDouble(i -> dirs[i].z));
+        Arrays.sort(order, Comparator.comparingDouble(i -> dirs[i].z));
 
         g.fill(cx - 16, cy - 16, cx + 17, cy + 17, 0x88100C1C);
         float len = 8.0F;

@@ -12,6 +12,7 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+import java.util.Locale;
 
 /**
  * Jade tooltip provider for the Sakura Memorial Pattern Provider.
@@ -63,7 +64,7 @@ public enum SakuraPatternProviderJadeProvider implements IBlockComponentProvider
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
         if (data.contains("PushDir")) {
-            String dirKey = data.getString("PushDir").toLowerCase(java.util.Locale.ROOT);
+            String dirKey = data.getString("PushDir").toLowerCase(Locale.ROOT);
             tooltip.add(Component.translatable("gui.sakuramemorial.jade.push_dir",
                             Component.translatable("gui.sakuramemorial.dir." + dirKey))
                     .withStyle(ChatFormatting.AQUA));

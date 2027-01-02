@@ -67,7 +67,7 @@ Alongside <ItemLink id="sakuramemorial:the_community" /> (forged from all 17 [Fu
 
 ### 1. Hizakura Ingot
 - **Item**: <ItemLink id="sakuramemorial:hizakura_ingot" /> *(Memorial-tier+ Permafrost Pantheon, `65,536,000 AE`)*
-- **Ingredients**: `64` each of **24 vanilla & AE2 ingots, crystals, dusts, and Silicon** (Iron, Copper, Gold & Netherite Ingots; Diamond, Emerald, Lapis Lazuli, Nether Quartz, Amethyst Shard, Prismarine Shard & Crystals, Echo Shard; Redstone, Glowstone Dust, Gunpowder, Blaze Powder, Sugar, Bone Meal; Certus Quartz, Charged Certus Quartz, Fluix Crystal, Sky Stone Dust, Ender Dust & Silicon), plus `1` <ItemLink id="sakuramemorial:heart_sovereign_core" />.
+- **Ingredients**: `64` each of **25 Sakura, vanilla & AE2 ingots, crystals, dusts, and Silicon** (Sakura, Iron, Copper, Gold & Netherite Ingots; Diamond, Emerald, Lapis Lazuli, Nether Quartz, Amethyst Shard, Prismarine Shard & Crystals, Echo Shard; Redstone, Glowstone Dust, Gunpowder, Blaze Powder, Sugar, Bone Meal; Certus Quartz, Charged Certus Quartz, Fluix Crystal, Sky Stone Dust, Ender Dust & Silicon), plus `1` <ItemLink id="sakuramemorial:heart_sovereign_core" />.
 
 ### 2. Ashes of Dream
 - **Item**: <ItemLink id="sakuramemorial:dream_ashes" /> *(Memorial-tier+ Permafrost Pantheon, `65,536,000 AE`)*
@@ -164,7 +164,7 @@ All crafted in the **Permafrost Pantheon** (no strict full-wall requirement), co
 | [Mnemosyne Athenaeum](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_fathomless" /> ×1 | ×1 | Genesis |
 | [Mnemosyne Athenaeum](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_fathomless" /> ×1 | ×1 | Genesis |
 | [Mnemosyne Athenaeum](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_fathomless" /> ×1 | ×1 | Genesis |
-| [Mnemosyne Athenaeum](../multiblocks/mnemosyne_athenaeum.md) *(with Mekanism + Applied Mekanistics)* | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_fathomless" /> ×1 | ×1 | Genesis |
+| [Mnemosyne Athenaeum](../multiblocks/mnemosyne_athenaeum.md) *(with Mekanism + Applied Mekanistics)* | **Mnemosyne Genesis Chemical Storage Unit** | **Mnemosyne Fathomless Chemical Storage Unit** ×1 | ×1 | Genesis |
 
 ### 2. Full Genesis Pantheon Recipes (8 recipes)
 All of the following require a **Genesis Full Pantheon** (Speed/Parallel/Thread all Genesis, zero Blank Units, all 288 shrine slots filled with Pattern/Module/Catalyst Units, and zero front I/O units):

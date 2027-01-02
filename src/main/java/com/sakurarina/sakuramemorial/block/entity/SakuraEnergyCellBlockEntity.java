@@ -26,6 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.nbt.Tag;
 
 /**
  * AE2 ME network energy cell BlockEntity supporting 64-bit double capacity up to 26.8435456 T AE.
@@ -267,7 +268,7 @@ public class SakuraEnergyCellBlockEntity extends BlockEntity implements IInWorld
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         mainNode.loadFromNBT(tag);
-        long raw = tag.contains("StoredPower", net.minecraft.nbt.Tag.TAG_LONG)
+        long raw = tag.contains("StoredPower", Tag.TAG_LONG)
                 ? tag.getLong("StoredPower")
                 : Math.round(tag.getDouble("StoredPower"));
         this.internalCurrentPower = Math.max(0L, Math.min(tier.getMaxPowerLong(), raw));

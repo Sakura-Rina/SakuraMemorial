@@ -4,6 +4,7 @@ import com.sakurarina.sakuramemorial.SakuraMemorial;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.WoodType;
 
 /**
  * Custom {@link BlockSetType} definitions for Sakura Memorial decorative doors and trapdoors.
@@ -80,9 +81,9 @@ public final class ModBlockSetTypes {
             SoundEvents.CHERRY_WOOD_BUTTON_CLICK_ON
     ));
 
-    public static final net.minecraft.world.level.block.state.properties.WoodType TUMTUM_WOOD =
-            net.minecraft.world.level.block.state.properties.WoodType.register(
-                    new net.minecraft.world.level.block.state.properties.WoodType(
+    public static final WoodType TUMTUM_WOOD =
+            WoodType.register(
+                    new WoodType(
                             SakuraMemorial.MOD_ID + ":tumtum",
                             TUMTUM
                     )
@@ -105,9 +106,9 @@ public final class ModBlockSetTypes {
             SoundEvents.CHERRY_WOOD_BUTTON_CLICK_ON
     ));
 
-    public static final net.minecraft.world.level.block.state.properties.WoodType TEA_BLOSSOM_WOOD =
-            net.minecraft.world.level.block.state.properties.WoodType.register(
-                    new net.minecraft.world.level.block.state.properties.WoodType(
+    public static final WoodType TEA_BLOSSOM_WOOD =
+            WoodType.register(
+                    new WoodType(
                             SakuraMemorial.MOD_ID + ":tea_blossom",
                             TEA_BLOSSOM
                     )

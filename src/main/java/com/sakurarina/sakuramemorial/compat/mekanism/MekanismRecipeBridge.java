@@ -9,6 +9,11 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe;
+import com.sakurarina.sakuramemorial.machine.DistinctGenericKeyInv;
+import com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Safe bridge guarding all calls to {@link MekanismRecipeCompat} behind ModList.get().isLoaded("mekanism").
@@ -37,7 +42,7 @@ public final class MekanismRecipeBridge {
 
     public static Optional<MachineDynamicMatch> matchPhasorModule(
             Level level,
-            @Nullable net.minecraft.resources.ResourceLocation recipeGroup,
+            @Nullable ResourceLocation recipeGroup,
             ItemStackHandler inputItems,
             FluidTank inputFluidTank1,
             FluidTank inputFluidTank2,
@@ -140,9 +145,9 @@ public final class MekanismRecipeBridge {
     public static Optional<MachineDynamicMatch> matchMekanismExtrasNaquadahReactor(
             FluidTank fluidIn1,
             FluidTank fluidIn2,
-            com.sakurarina.sakuramemorial.machine.DistinctGenericKeyInv keyIn,
+            DistinctGenericKeyInv keyIn,
             int maxParallel,
-            com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher.DreamweaverSink sink
+            DreamweaverRecipeMatcher.DreamweaverSink sink
     ) {
         if (!ModList.get().isLoaded("mekanism_extras")) {
             return Optional.empty();
@@ -150,8 +155,8 @@ public final class MekanismRecipeBridge {
         return MekanismExtrasRecipeCompat.matchNaquadahReactor(fluidIn1, fluidIn2, keyIn, maxParallel, sink);
     }
 
-    public static java.util.List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> collectJeiRecipes(Level level) {
-        java.util.List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out = new java.util.ArrayList<>();
+    public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
+        List<SakuraJeiRecipe> out = new ArrayList<>();
         if (ModList.get().isLoaded(MEKANISM_MOD_ID)) {
             out.addAll(MekanismRecipeCompat.collectJeiRecipes(level));
         }

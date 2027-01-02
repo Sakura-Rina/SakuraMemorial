@@ -17,6 +17,7 @@ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Low-overhead static AABB registry preventing hostile and aggressive-capable neutral mobs
@@ -63,7 +64,7 @@ public final class MultiblockSpawnGuard {
 
     @SubscribeEvent
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
-        if (!com.sakurarina.sakuramemorial.config.SakuraServerConfig.isEnableMultiblockSpawnGuard()) {
+        if (!SakuraServerConfig.isEnableMultiblockSpawnGuard()) {
             return;
         }
         if (!(event.getLevel() instanceof Level level) || level.isClientSide) {

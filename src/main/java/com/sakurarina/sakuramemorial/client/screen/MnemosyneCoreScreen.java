@@ -13,6 +13,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.math.BigInteger;
 import java.util.List;
+import com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn Luminous Ivory Marble, Sky-Blue &amp; Sakura-Gold telemetry GUI for the
@@ -51,7 +53,7 @@ public class MnemosyneCoreScreen extends AbstractContainerScreen<MnemosyneCoreMe
     }
 
     @org.jetbrains.annotations.Nullable
-    public net.minecraft.client.renderer.Rect2i getReservePopupRect() {
+    public Rect2i getReservePopupRect() {
         return reservePopup != null ? reservePopup.getBoundsRect() : null;
     }
 
@@ -354,7 +356,7 @@ public class MnemosyneCoreScreen extends AbstractContainerScreen<MnemosyneCoreMe
             }
             if (MultiblockGuiDraw.isInside(mx, my, tx, topPos + tabModelY(), sz, sz)) {
                 PacketDistributor.sendToServer(
-                        new com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload(menu.containerId));
+                        new ToggleMultiblockCustomModelPayload(menu.containerId));
                 return true;
             }
             if (MultiblockGuiDraw.isInside(mx, my, tx, topPos + tabReserveY(), sz, sz) && reservePopup != null) {

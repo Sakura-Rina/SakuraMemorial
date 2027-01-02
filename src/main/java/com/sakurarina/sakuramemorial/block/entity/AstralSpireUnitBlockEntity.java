@@ -42,6 +42,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Set;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * BlockEntity for non-energy Astral Convergence Spire functional wall units:
@@ -249,7 +250,7 @@ public class AstralSpireUnitBlockEntity extends BlockEntity
         return true;
     }
 
-    private boolean canAcceptCoolantChemical(net.minecraft.resources.ResourceLocation chemId) {
+    private boolean canAcceptCoolantChemical(ResourceLocation chemId) {
         if ((coolantTank != null && !coolantTank.isEmpty()) || hasSolidCoolantStored()) {
             return false;
         }
@@ -258,7 +259,7 @@ public class AstralSpireUnitBlockEntity extends BlockEntity
             return false;
         }
         if (chemicalHandler != null && !chemicalHandler.isTankEmpty(IPhasorChemicalHandler.INPUT_TANK)) {
-            net.minecraft.resources.ResourceLocation held = chemicalHandler.getChemicalId(IPhasorChemicalHandler.INPUT_TANK);
+            ResourceLocation held = chemicalHandler.getChemicalId(IPhasorChemicalHandler.INPUT_TANK);
             return chemId.equals(held);
         }
         AstralSpireControllerBlockEntity ctrl = getLinkedController();

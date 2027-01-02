@@ -36,7 +36,7 @@ All six sides of a machine start out "**Disabled** (gray)", so pipes won't conne
 ## 🧩 My Module Says "Unset"!
 That's a Filled Module with no recipe group written to it — no machine will accept it. Craft the proper module in a Sakura Forger instead.
 
-## 🗑️ I Accidentally Cleared My Tank!
+## 🗑 I Accidentally Cleared My Tank!
 The `×` button under a tank requires **two clicks within 3 seconds** (or Shift + Left-Click) to empty it, and **it cannot be undone**. Be careful next time!
 
 ## 🔍 How Do I Find Which Machine Makes an Item?

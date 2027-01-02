@@ -30,6 +30,8 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import appeng.api.stacks.AEItemKey;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandPatternHelper;
 
 /**
  * Unified configuration menu for all individual <b>Mnemosyne Athenaeum</b> functional units:
@@ -232,7 +234,7 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
                     entry.minInputStock.clear();
                     configInv.setItem(slotId, ItemStack.EMPTY);
                 } else if (!carried.isEmpty()) {
-                    if (com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandPatternHelper
+                    if (SakuraWonderlandPatternHelper
                             .decodeAndValidate(carried, player.level()) == null) {
                         return;
                     }
@@ -287,7 +289,7 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
             return;
         }
         if (key != null && kind == MnemosyneUnitKind.STORAGE_UNSTACKABLE) {
-            if (!(key instanceof appeng.api.stacks.AEItemKey ik) || ik.getItem().getDefaultMaxStackSize() != 1) {
+            if (!(key instanceof AEItemKey ik) || ik.getItem().getDefaultMaxStackSize() != 1) {
                 return;
             }
         }
@@ -358,7 +360,7 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
         if (stack.isEmpty()) return null;
         GenericStack gs = GenericStack.unwrapItemStack(stack);
         if (gs != null && gs.what() != null) return gs.what();
-        return appeng.api.stacks.AEItemKey.of(stack);
+        return AEItemKey.of(stack);
     }
 
     public void partitionFromContents() {
@@ -499,14 +501,18 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
                 data.set(0, unit.getChannelFreqId());
             } else if (kind == MnemosyneUnitKind.CABIN) {
                 data.set(0, unit.getQuantumLink().getStatus().id());
-            } else if (kind.isStorageUnit() && !kind.isInfiniteUnit() && kind != MnemosyneUnitKind.STORAGE_EVERYTHING) {
+            } else if (kind.isStorageUnit()) {
                 MnemosyneStorageSavedData.UnitRecord rec = unit.getStorageRecord();
                 if (rec != null) {
-                    data.set(0, rec.priority);
-                    data.set(1, rec.blacklistMode ? 1 : 0);
-                    data.set(2, rec.bulkCompressedView ? 1 : 0);
-                    data.set(3, (int) Math.min(Integer.MAX_VALUE, rec.overflowConvertRatio));
-                    data.set(4, rec.stacks.size());
+                    int prio = rec.priority;
+                    data.set(0, prio & 0xFFFF);
+                    data.set(5, (prio >>> 16) & 0xFFFF);
+                    if (!kind.isInfiniteUnit() && kind != MnemosyneUnitKind.STORAGE_EVERYTHING) {
+                        data.set(1, rec.blacklistMode ? 1 : 0);
+                        data.set(2, rec.bulkCompressedView ? 1 : 0);
+                        data.set(3, (int) Math.min(Integer.MAX_VALUE, rec.overflowConvertRatio));
+                        data.set(4, rec.stacks.size());
+                    }
                 }
             }
             if (player instanceof ServerPlayer sp && syncTicker-- <= 0) {
@@ -577,6 +583,10 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
         return data.get(0);
     }
 
+    public int getPriority() {
+        return ((data.get(5) & 0xFFFF) << 16) | (data.get(0) & 0xFFFF);
+    }
+
     public int getData1() {
         return data.get(1);
     }
@@ -615,7 +625,7 @@ public class MnemosyneUnitConfigMenu extends AbstractContainerMenu {
                 Slot invSlot = slots.get(index);
                 ItemStack stack = invSlot.getItem();
                 if (PatternDetailsHelper.isEncodedPattern(stack)) {
-                    if (com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandPatternHelper
+                    if (SakuraWonderlandPatternHelper
                             .decodeAndValidate(stack, player.level()) == null) {
                         return ItemStack.EMPTY;
                     }

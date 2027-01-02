@@ -96,7 +96,7 @@ public class DreamwandScreen extends Screen {
         }).bounds(innerX + halfW + 6, panelTop + 38, halfW, 17).build();
         this.addRenderableWidget(this.dismantleModeBtn);
 
-        // Card 2: Blueprint selector (NONE full-width + 5 multiblocks in 2-col grid; odd last item full-width!)
+        // Card 2: Blueprint selector (NONE full-width plus 5 multiblocks in a 2-column grid)
         DreamwandBlueprint[] all = DreamwandBlueprint.values();
         this.bpButtons = new Button[all.length];
 

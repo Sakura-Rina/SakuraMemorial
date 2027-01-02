@@ -19,6 +19,34 @@ import snownee.jade.api.IWailaPlugin;
 import snownee.jade.api.JadeIds;
 import snownee.jade.api.WailaPlugin;
 import snownee.jade.api.theme.IThemeHelper;
+import com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock;
+import com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock;
+import com.sakurarina.sakuramemorial.block.AstralSpireUnitBlock;
+import com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumCoreBlock;
+import com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumUnitBlock;
+import com.sakurarina.sakuramemorial.block.MnemosyneNodeBlock;
+import com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock;
+import com.sakurarina.sakuramemorial.block.PermafrostPantheonUnitBlock;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock;
+import com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock;
+import com.sakurarina.sakuramemorial.block.SomniumPlanisphereUnitBlock;
+import com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.AstralSpireEnergyCellBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.AstralSpireUnitBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumUnitBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneNodeBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonControllerBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SakuraMemorialInterfaceBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SakuraMemorialPatternProviderBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandCoreBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandUnitBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereControllerBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity;
 
 /**
  * Isolated Jade plugin. Only discovered and loaded by Jade when Jade is installed.
@@ -32,34 +60,34 @@ public class SakuraMemorialJadePlugin implements IWailaPlugin {
         registration.registerEnergyStorage(SakuraMachineJadeEnergyProvider.INSTANCE, SakuraMachineBlockEntity.class);
         registration.registerBlockDataProvider(SakuraDriveJadeProvider.INSTANCE, SakuraMemorialDriveBlockEntity.class);
         registration.registerBlockDataProvider(SakuraPatternProviderJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SakuraMemorialPatternProviderBlockEntity.class);
+                SakuraMemorialPatternProviderBlockEntity.class);
         registration.registerBlockDataProvider(SakuraInterfaceJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SakuraMemorialInterfaceBlockEntity.class);
+                SakuraMemorialInterfaceBlockEntity.class);
         registration.registerBlockDataProvider(SakuraEnergyCellJadeProvider.INSTANCE, SakuraEnergyCellBlockEntity.class);
         registration.registerBlockDataProvider(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity.class);
+                AstralSpireControllerBlockEntity.class);
         registration.registerBlockDataProvider(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireUnitBlockEntity.class);
+                AstralSpireUnitBlockEntity.class);
         registration.registerBlockDataProvider(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireEnergyCellBlockEntity.class);
+                AstralSpireEnergyCellBlockEntity.class);
         registration.registerBlockDataProvider(PermafrostPantheonJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonControllerBlockEntity.class);
+                PermafrostPantheonControllerBlockEntity.class);
         registration.registerBlockDataProvider(PermafrostPantheonJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity.class);
+                PermafrostPantheonUnitBlockEntity.class);
         registration.registerBlockDataProvider(SomniumPlanisphereJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereControllerBlockEntity.class);
+                SomniumPlanisphereControllerBlockEntity.class);
         registration.registerBlockDataProvider(SomniumPlanisphereJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity.class);
+                SomniumPlanisphereUnitBlockEntity.class);
         registration.registerBlockDataProvider(SakuraWonderlandJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandCoreBlockEntity.class);
+                SakuraWonderlandCoreBlockEntity.class);
         registration.registerBlockDataProvider(SakuraWonderlandJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandUnitBlockEntity.class);
+                SakuraWonderlandUnitBlockEntity.class);
         registration.registerBlockDataProvider(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity.class);
+                MnemosyneAthenaeumCoreBlockEntity.class);
         registration.registerBlockDataProvider(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumUnitBlockEntity.class);
+                MnemosyneAthenaeumUnitBlockEntity.class);
         registration.registerBlockDataProvider(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.entity.MnemosyneNodeBlockEntity.class);
+                MnemosyneNodeBlockEntity.class);
     }
 
     @Override
@@ -69,35 +97,35 @@ public class SakuraMemorialJadePlugin implements IWailaPlugin {
         registration.registerEnergyStorageClient(SakuraMachineJadeEnergyProvider.INSTANCE);
         registration.registerBlockComponent(SakuraDriveJadeProvider.INSTANCE, SakuraMemorialDriveBlock.class);
         registration.registerBlockComponent(SakuraPatternProviderJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.class);
+                SakuraMemorialPatternProviderBlock.class);
         registration.registerBlockComponent(SakuraInterfaceJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock.class);
+                SakuraMemorialInterfaceBlock.class);
         registration.registerBlockComponent(SakuraEnergyCellJadeProvider.INSTANCE, SakuraEnergyCellBlock.class);
         registration.registerBlockComponent(StructureProtectedJadeProvider.INSTANCE, StructureProtectedBlock.class);
         registration.registerBlockComponent(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock.class);
+                AstralSpireControllerBlock.class);
         registration.registerBlockComponent(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.AstralSpireUnitBlock.class);
+                AstralSpireUnitBlock.class);
         registration.registerBlockComponent(AstralSpireJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock.class);
+                AstralSpireEnergyCellBlock.class);
         registration.registerBlockComponent(PermafrostPantheonJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock.class);
+                PermafrostPantheonControllerBlock.class);
         registration.registerBlockComponent(PermafrostPantheonJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.PermafrostPantheonUnitBlock.class);
+                PermafrostPantheonUnitBlock.class);
         registration.registerBlockComponent(SomniumPlanisphereJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock.class);
+                SomniumPlanisphereControllerBlock.class);
         registration.registerBlockComponent(SomniumPlanisphereJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SomniumPlanisphereUnitBlock.class);
+                SomniumPlanisphereUnitBlock.class);
         registration.registerBlockComponent(SakuraWonderlandJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock.class);
+                SakuraWonderlandCoreBlock.class);
         registration.registerBlockComponent(SakuraWonderlandJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock.class);
+                SakuraWonderlandUnitBlock.class);
         registration.registerBlockComponent(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumCoreBlock.class);
+                MnemosyneAthenaeumCoreBlock.class);
         registration.registerBlockComponent(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumUnitBlock.class);
+                MnemosyneAthenaeumUnitBlock.class);
         registration.registerBlockComponent(MnemosyneJadeProvider.INSTANCE,
-                com.sakurarina.sakuramemorial.block.MnemosyneNodeBlock.class);
+                MnemosyneNodeBlock.class);
 
         registration.addItemModNameCallback(stack -> {
             if (!stack.isEmpty()) {

@@ -32,6 +32,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
 
 /**
  * Isolated reflection-based soft-dependency adapter for Create 6.x (NeoForge 1.21.1).
@@ -1096,7 +1097,7 @@ public final class CreateRecipeCompat {
     }
 
     private static Collection<? extends RecipeHolder<?>> getRecipes(Level level, String typeId) {
-        return com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId);
+        return GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId);
     }
 
     private static Object invokeNoArg(Object target, String methodName) {

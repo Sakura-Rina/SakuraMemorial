@@ -51,6 +51,12 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 
 /**
  * Zero-loophole enforcement for the Queen of Hearts' Royal Castle prohibition,
@@ -61,7 +67,7 @@ import java.util.UUID;
 public final class QueenCastleDomainEvents {
 
     private static final Set<String> ALLOWED_NAMESPACES = Set.of("minecraft", "ae2", "sakuramemorial");
-    private static final Set<UUID> VERIFIED_INSIDE_CASTLE = java.util.concurrent.ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> VERIFIED_INSIDE_CASTLE = ConcurrentHashMap.newKeySet();
 
     private QueenCastleDomainEvents() {
     }
@@ -83,10 +89,10 @@ public final class QueenCastleDomainEvents {
         String path = id.getPath();
 
         // Special exemption: ServerConfig-whitelisted external items (defaults to Explorer's & Nature's Compass)
-        if (com.sakurarina.sakuramemorial.config.SakuraServerConfig.isQueenCastleWhitelistedItem(stack)) {
+        if (SakuraServerConfig.isQueenCastleWhitelistedItem(stack)) {
             return true;
         }
-        // Special exemption: our Wireless Mnemosyne Terminal & ae2wtlib WUT containing it
+        // Exemption for Wireless Mnemosyne Terminal and AE2WTLib WUT containing it
         if (allowOwnTerminal && depth == 0) {
             if (ModItems.WIRELESS_MNEMOSYNE_TERMINAL != null
                     && stack.is(ModItems.WIRELESS_MNEMOSYNE_TERMINAL.get())) {
@@ -161,7 +167,7 @@ public final class QueenCastleDomainEvents {
         }
 
         // 4. Curios (allows unremovable Seven Curses while stripping positive & Apotheosis modifiers)
-        return com.sakurarina.sakuramemorial.compat.curios.CuriosBridge
+        return CuriosBridge
                 .inspectAndSuppressCastleCurios(player, s -> isPureItemStackRecursive(s, true, 0));
     }
 
@@ -362,7 +368,7 @@ public final class QueenCastleDomainEvents {
         }
 
         // Purge non-whitelist potion effects & clamp Resistance / Strength to level II max
-        List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> removeEffects = new ArrayList<>();
+        List<Holder<MobEffect>> removeEffects = new ArrayList<>();
         List<MobEffectInstance> clampedEffects = new ArrayList<>();
         for (MobEffectInstance inst : player.getActiveEffects()) {
             var key = BuiltInRegistries.MOB_EFFECT.getKey(inst.getEffect().value());
@@ -515,7 +521,7 @@ public final class QueenCastleDomainEvents {
     }
 
     @SubscribeEvent
-    public static void onLivingDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+    public static void onLivingDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer sp) {
             clearPlayerFromAllQueenBossBars(sp);
         }

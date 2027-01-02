@@ -28,6 +28,66 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.entity.ModEntities;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.worldgen.ModLootTables;
+import com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature;
+import com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor;
+import java.util.ArrayList;
+import java.util.OptionalLong;
+import java.util.function.Consumer;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.data.worldgen.placement.PlacementUtils;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.Music;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.valueproviders.ConstantInt;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.item.JukeboxSong;
+import net.minecraft.world.level.biome.AmbientParticleSettings;
+import net.minecraft.world.level.biome.BiomeGenerationSettings;
+import net.minecraft.world.level.biome.BiomeSpecialEffects;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.DensityFunctions;
+import net.minecraft.world.level.levelgen.NoiseGeneratorSettings;
+import net.minecraft.world.level.levelgen.NoiseRouter;
+import net.minecraft.world.level.levelgen.NoiseSettings;
+import net.minecraft.world.level.levelgen.Noises;
+import net.minecraft.world.level.levelgen.SurfaceRules;
+import net.minecraft.world.level.levelgen.VerticalAnchor;
+import net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate;
+import net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver;
+import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
+import net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration;
+import net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.CherryFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.foliageplacers.FancyFoliagePlacer;
+import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
+import net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.CherryTrunkPlacer;
+import net.minecraft.world.level.levelgen.feature.trunkplacers.ForkingTrunkPlacer;
+import net.minecraft.world.level.levelgen.placement.BiomeFilter;
+import net.minecraft.world.level.levelgen.placement.BlockPredicateFilter;
+import net.minecraft.world.level.levelgen.placement.CountPlacement;
+import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
+import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
+import net.minecraft.world.level.levelgen.placement.PlacedFeature;
+import net.minecraft.world.level.levelgen.placement.PlacementModifier;
+import net.minecraft.world.level.levelgen.placement.RarityFilter;
+import net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest;
 
 /**
  * Generates datapack worldgen registries ({@code processor_list},
@@ -67,48 +127,48 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 context.register(
                                 ModWorldgen.WHITE_RABBIT_HOUSE_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.WHITE_RABBIT_HOUSE_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.WHITE_RABBIT_HOUSE_CHEST))));
                 context.register(
                                 ModWorldgen.MAD_TEA_PARTY_PAVILION_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.MAD_TEA_PARTY_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.MAD_TEA_PARTY_CHEST))));
                 context.register(
                                 ModWorldgen.CATERPILLAR_MUSHROOM_SANCTUARY_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.CATERPILLAR_SANCTUARY_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.CATERPILLAR_SANCTUARY_CHEST))));
                 context.register(
                                 ModWorldgen.QUEEN_CROQUET_PALACE_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.QUEEN_CROQUET_PALACE_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.QUEEN_CROQUET_PALACE_CHEST))));
                 context.register(
                                 ModWorldgen.JABBERWOCK_TUMTUM_LAIR_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.JABBERWOCK_TUMTUM_LAIR_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.JABBERWOCK_TUMTUM_LAIR_CHEST))));
                 context.register(
                                 ModWorldgen.LOOKING_GLASS_CHESS_BOARD_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.LOOKING_GLASS_CHESS_BOARD_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.LOOKING_GLASS_CHESS_BOARD_CHEST))));
                 context.register(
                                 ModWorldgen.HUMPTY_HIGH_WALL_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.HUMPTY_HIGH_WALL_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.HUMPTY_HIGH_WALL_CHEST))));
                 context.register(
                                 ModWorldgen.POOL_OF_TEARS_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.POOL_OF_TEARS_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.POOL_OF_TEARS_CHEST))));
                 context.register(
                                 ModWorldgen.LOBSTER_QUADRILLE_COVE_PROCESSORS,
                                 new StructureProcessorList(List.of(
-                                                new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                                                                com.sakurarina.sakuramemorial.worldgen.ModLootTables.LOBSTER_QUADRILLE_COVE_CHEST))));
+                                                new AliceWonderlandStructureProcessor(
+                                                                ModLootTables.LOBSTER_QUADRILLE_COVE_CHEST))));
         }
 
         private static void bootstrapStructures(BootstrapContext<Structure> context) {
@@ -161,7 +221,7 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 processors.getOrThrow(ModWorldgen.LOST_ASTRAL_SHIP_PROCESSORS)));
 
                 // 4. Tree of Miracles (85 x 75 x 85 umbrella World Tree via vertical 2-part
-                // trunk + 8-direction canopy wings!)
+                // trunk and 8-direction canopy wings)
                 context.register(
                                 ModWorldgen.TREE_OF_MIRACLES,
                                 new SakuraTemplateStructure(
@@ -434,36 +494,36 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
         // ==================== Alice in Wonderland Worldgen ====================
 
         private static void bootstrapConfiguredFeatures(
-                        BootstrapContext<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> context) {
-                var logState = com.sakurarina.sakuramemorial.block.ModBlocks.TUMTUM_LOG.get().defaultBlockState();
-                var teaLogState = com.sakurarina.sakuramemorial.block.ModBlocks.TEA_BLOSSOM_LOG.get().defaultBlockState();
-                var tumtumLeaves = com.sakurarina.sakuramemorial.block.ModBlocks.TUMTUM_LEAVES.get()
+                        BootstrapContext<ConfiguredFeature<?, ?>> context) {
+                var logState = ModBlocks.TUMTUM_LOG.get().defaultBlockState();
+                var teaLogState = ModBlocks.TEA_BLOSSOM_LOG.get().defaultBlockState();
+                var tumtumLeaves = ModBlocks.TUMTUM_LEAVES.get()
                                 .defaultBlockState();
-                var teaLeaves = com.sakurarina.sakuramemorial.block.ModBlocks.TEA_BLOSSOM_LEAVES.get()
+                var teaLeaves = ModBlocks.TEA_BLOSSOM_LEAVES.get()
                                 .defaultBlockState();
-                var soilState = com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SOIL.get().defaultBlockState();
+                var soilState = ModBlocks.WONDERLAND_SOIL.get().defaultBlockState();
 
                 // 1. Tumtum Tree (forking fairytale plum-violet canopy)
                 context.register(
                                 ModWorldgen.TUMTUM_TREE,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.TREE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder(
-                                                                net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                new ConfiguredFeature<>(
+                                                Feature.TREE,
+                                                new TreeConfiguration.TreeConfigurationBuilder(
+                                                                BlockStateProvider
                                                                                 .simple(logState),
-                                                                new net.minecraft.world.level.levelgen.feature.trunkplacers.ForkingTrunkPlacer(
+                                                                new ForkingTrunkPlacer(
                                                                                 6, 2, 2),
-                                                                net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                                                BlockStateProvider
                                                                                 .simple(tumtumLeaves),
-                                                                new net.minecraft.world.level.levelgen.feature.foliageplacers.FancyFoliagePlacer(
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                new FancyFoliagePlacer(
+                                                                                ConstantInt
                                                                                                 .of(2),
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                                ConstantInt
                                                                                                 .of(0),
                                                                                 3),
-                                                                new net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize(
+                                                                new TwoLayersFeatureSize(
                                                                                 1, 0, 2))
-                                                                .dirt(net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                                                .dirt(BlockStateProvider
                                                                                 .simple(soilState))
                                                                 .ignoreVines()
                                                                 .build()));
@@ -472,34 +532,34 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 // leaves)
                 context.register(
                                 ModWorldgen.TEA_BLOSSOM_TREE,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.TREE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.TreeConfiguration.TreeConfigurationBuilder(
-                                                                net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                new ConfiguredFeature<>(
+                                                Feature.TREE,
+                                                new TreeConfiguration.TreeConfigurationBuilder(
+                                                                BlockStateProvider
                                                                                 .simple(teaLogState),
-                                                                new net.minecraft.world.level.levelgen.feature.trunkplacers.CherryTrunkPlacer(
+                                                                new CherryTrunkPlacer(
                                                                                 6, 2, 1,
-                                                                                net.minecraft.util.valueproviders.UniformInt
+                                                                                UniformInt
                                                                                                 .of(2, 3),
-                                                                                net.minecraft.util.valueproviders.UniformInt
+                                                                                UniformInt
                                                                                                 .of(2, 3),
-                                                                                net.minecraft.util.valueproviders.UniformInt
+                                                                                UniformInt
                                                                                                 .of(-3, -2),
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                                ConstantInt
                                                                                                 .of(1)),
-                                                                net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                                                BlockStateProvider
                                                                                 .simple(teaLeaves),
-                                                                new net.minecraft.world.level.levelgen.feature.foliageplacers.CherryFoliagePlacer(
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                new CherryFoliagePlacer(
+                                                                                ConstantInt
                                                                                                 .of(3),
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                                ConstantInt
                                                                                                 .of(0),
-                                                                                net.minecraft.util.valueproviders.ConstantInt
+                                                                                ConstantInt
                                                                                                 .of(4),
                                                                                 0.30F, 1.0F, 0.14F, 0.0F),
-                                                                new net.minecraft.world.level.levelgen.feature.featuresize.TwoLayersFeatureSize(
+                                                                new TwoLayersFeatureSize(
                                                                                 1, 0, 2))
-                                                                .dirt(net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider
+                                                                .dirt(BlockStateProvider
                                                                                 .simple(soilState))
                                                                 .ignoreVines()
                                                                 .build()));
@@ -507,383 +567,383 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                 // 3. Caterpillar Luminous Giant Mushrooms (Blue & Pink)
                 context.register(
                                 ModWorldgen.WONDERLAND_BLUE_GIANT_MUSHROOM,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_GIANT_MUSHROOM_FEATURE.get(),
-                                                new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature.Config(
+                                                new WonderlandGiantMushroomFeature.Config(
                                                                 false)));
                 context.register(
                                 ModWorldgen.WONDERLAND_PINK_GIANT_MUSHROOM,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_GIANT_MUSHROOM_FEATURE.get(),
-                                                new com.sakurarina.sakuramemorial.worldgen.feature.WonderlandGiantMushroomFeature.Config(
+                                                new WonderlandGiantMushroomFeature.Config(
                                                                 true)));
 
                 // 4. Looking-Glass, Sakura, Glacial & Astral Ores (replacing wonderland_stone)
-                var wonderlandStoneTarget = new net.minecraft.world.level.levelgen.structure.templatesystem.BlockMatchTest(
-                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_STONE.get());
+                var wonderlandStoneTarget = new BlockMatchTest(
+                                ModBlocks.WONDERLAND_STONE.get());
                 context.register(
                                 ModWorldgen.LOOKING_GLASS_ORE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.ORE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration(
-                                                                List.of(net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration
+                                new ConfiguredFeature<>(
+                                                Feature.ORE,
+                                                new OreConfiguration(
+                                                                List.of(OreConfiguration
                                                                                 .target(
                                                                                                 wonderlandStoneTarget,
-                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.LOOKING_GLASS_ORE
+                                                                                                ModBlocks.LOOKING_GLASS_ORE
                                                                                                                 .get()
                                                                                                                 .defaultBlockState())),
                                                                 7)));
                 context.register(
                                 ModWorldgen.SAKURA_ORE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.ORE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration(
-                                                                List.of(net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration
+                                new ConfiguredFeature<>(
+                                                Feature.ORE,
+                                                new OreConfiguration(
+                                                                List.of(OreConfiguration
                                                                                 .target(
                                                                                                 wonderlandStoneTarget,
-                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.SAKURA_ORE
+                                                                                                ModBlocks.SAKURA_ORE
                                                                                                                 .get()
                                                                                                                 .defaultBlockState())),
                                                                 8)));
                 context.register(
                                 ModWorldgen.GLACIAL_ORE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.ORE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration(
-                                                                List.of(net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration
+                                new ConfiguredFeature<>(
+                                                Feature.ORE,
+                                                new OreConfiguration(
+                                                                List.of(OreConfiguration
                                                                                 .target(
                                                                                                 wonderlandStoneTarget,
-                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.GLACIAL_ORE
+                                                                                                ModBlocks.GLACIAL_ORE
                                                                                                                 .get()
                                                                                                                 .defaultBlockState())),
                                                                 7)));
                 context.register(
                                 ModWorldgen.ASTRAL_ORE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.ORE,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration(
-                                                                List.of(net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration
+                                new ConfiguredFeature<>(
+                                                Feature.ORE,
+                                                new OreConfiguration(
+                                                                List.of(OreConfiguration
                                                                                 .target(
                                                                                                 wonderlandStoneTarget,
-                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.ASTRAL_ORE
+                                                                                                ModBlocks.ASTRAL_ORE
                                                                                                                 .get()
                                                                                                                 .defaultBlockState())),
                                                                 5,
                                                                 0.25F)));
                 context.register(
                                 ModWorldgen.GLACIAL_PRISM_SPIRE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_GLACIAL_PRISM_SPIRE_FEATURE.get(),
-                                                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+                                                NoneFeatureConfiguration.INSTANCE));
                 context.register(
                                 ModWorldgen.LIQUID_MEMORY_SPRING_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_LIQUID_MEMORY_SPRING_FEATURE.get(),
-                                                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+                                                NoneFeatureConfiguration.INSTANCE));
 
                 // 5. Wonderland Rose Patch (white / painted / red roses)
-                var roseStates = new net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider(
-                                net.minecraft.util.random.SimpleWeightedRandomList.<net.minecraft.world.level.block.state.BlockState>builder()
-                                                .add(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_WHITE_ROSE
+                var roseStates = new WeightedStateProvider(
+                                SimpleWeightedRandomList.<BlockState>builder()
+                                                .add(ModBlocks.WONDERLAND_WHITE_ROSE
                                                                 .get().defaultBlockState(), 2)
-                                                .add(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PAINTED_ROSE
+                                                .add(ModBlocks.WONDERLAND_PAINTED_ROSE
                                                                 .get().defaultBlockState(), 2)
-                                                .add(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_RED_ROSE
+                                                .add(ModBlocks.WONDERLAND_RED_ROSE
                                                                 .get().defaultBlockState(), 3)
                                                 .build());
                 context.register(
                                 ModWorldgen.WONDERLAND_ROSES_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.FLOWER,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration(
+                                new ConfiguredFeature<>(
+                                                Feature.FLOWER,
+                                                new RandomPatchConfiguration(
                                                                 42, 6, 3,
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils
+                                                                PlacementUtils
                                                                                 .onlyWhenEmpty(
-                                                                                                net.minecraft.world.level.levelgen.feature.Feature.SIMPLE_BLOCK,
-                                                                                                new net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration(
+                                                                                                Feature.SIMPLE_BLOCK,
+                                                                                                new SimpleBlockConfiguration(
                                                                                                                 roseStates)))));
 
                 // 6. Small Glowing Mushrooms Patch
-                var mushStates = new net.minecraft.world.level.levelgen.feature.stateproviders.WeightedStateProvider(
-                                net.minecraft.util.random.SimpleWeightedRandomList.<net.minecraft.world.level.block.state.BlockState>builder()
-                                                .add(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_BLUE_MUSHROOM
+                var mushStates = new WeightedStateProvider(
+                                SimpleWeightedRandomList.<BlockState>builder()
+                                                .add(ModBlocks.WONDERLAND_BLUE_MUSHROOM
                                                                 .get().defaultBlockState(), 3)
-                                                .add(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PINK_MUSHROOM
+                                                .add(ModBlocks.WONDERLAND_PINK_MUSHROOM
                                                                 .get().defaultBlockState(), 2)
                                                 .build());
                 context.register(
                                 ModWorldgen.WONDERLAND_SMALL_MUSHROOMS_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
-                                                net.minecraft.world.level.levelgen.feature.Feature.RANDOM_PATCH,
-                                                new net.minecraft.world.level.levelgen.feature.configurations.RandomPatchConfiguration(
+                                new ConfiguredFeature<>(
+                                                Feature.RANDOM_PATCH,
+                                                new RandomPatchConfiguration(
                                                                 28, 6, 3,
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils
+                                                                PlacementUtils
                                                                                 .onlyWhenEmpty(
-                                                                                                net.minecraft.world.level.levelgen.feature.Feature.SIMPLE_BLOCK,
-                                                                                                new net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration(
+                                                                                                Feature.SIMPLE_BLOCK,
+                                                                                                new SimpleBlockConfiguration(
                                                                                                                 mushStates)))));
 
                 // 7. Rose Parterre & Card-Suit Obelisk
                 context.register(
                                 ModWorldgen.ROSE_PARTERRE_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_ROSE_PARTERRE_FEATURE.get(),
-                                                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+                                                NoneFeatureConfiguration.INSTANCE));
                 context.register(
                                 ModWorldgen.CARD_OBELISK_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_CARD_OBELISK_FEATURE.get(),
-                                                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+                                                NoneFeatureConfiguration.INSTANCE));
                 context.register(
                                 ModWorldgen.CHESSBOARD_PAINT_CF,
-                                new net.minecraft.world.level.levelgen.feature.ConfiguredFeature<>(
+                                new ConfiguredFeature<>(
                                                 ModWorldgen.WONDERLAND_CHESSBOARD_PAINT_FEATURE.get(),
-                                                net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration.INSTANCE));
+                                                NoneFeatureConfiguration.INSTANCE));
         }
 
         private static void bootstrapPlacedFeatures(
-                        BootstrapContext<net.minecraft.world.level.levelgen.placement.PlacedFeature> context) {
+                        BootstrapContext<PlacedFeature> context) {
                 var cf = context.lookup(Registries.CONFIGURED_FEATURE);
 
                 var treeSurface = List.of(
-                                net.minecraft.world.level.levelgen.placement.InSquarePlacement.spread(),
-                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                net.minecraft.world.level.levelgen.placement.BiomeFilter.biome());
+                                InSquarePlacement.spread(),
+                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                BiomeFilter.biome());
 
                 context.register(ModWorldgen.TUMTUM_TREE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.TUMTUM_TREE),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(2),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BlockPredicateFilter
                                                                                 .forPredicate(
-                                                                                                net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
+                                                                                                BlockPredicate
                                                                                                                 .matchesBlocks(
-                                                                                                                                net.minecraft.core.Direction.DOWN
+                                                                                                                                Direction.DOWN
                                                                                                                                                 .getNormal(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_GRASS_BLOCK
+                                                                                                                                ModBlocks.WONDERLAND_GRASS_BLOCK
                                                                                                                                                 .get(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SOIL
+                                                                                                                                ModBlocks.WONDERLAND_SOIL
                                                                                                                                                 .get())),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.TEA_BLOSSOM_TREE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.TEA_BLOSSOM_TREE),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(2),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BlockPredicateFilter
                                                                                 .forPredicate(
-                                                                                                net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
+                                                                                                BlockPredicate
                                                                                                                 .matchesBlocks(
-                                                                                                                                net.minecraft.core.Direction.DOWN
+                                                                                                                                Direction.DOWN
                                                                                                                                                 .getNormal(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_GRASS_BLOCK
+                                                                                                                                ModBlocks.WONDERLAND_GRASS_BLOCK
                                                                                                                                                 .get(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SOIL
+                                                                                                                                ModBlocks.WONDERLAND_SOIL
                                                                                                                                                 .get())),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.TEA_BLOSSOM_GROVE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.TEA_BLOSSOM_TREE),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(4),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BlockPredicateFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BlockPredicateFilter
                                                                                 .forPredicate(
-                                                                                                net.minecraft.world.level.levelgen.blockpredicates.BlockPredicate
+                                                                                                BlockPredicate
                                                                                                                 .matchesBlocks(
-                                                                                                                                net.minecraft.core.Direction.DOWN
+                                                                                                                                Direction.DOWN
                                                                                                                                                 .getNormal(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_GRASS_BLOCK
+                                                                                                                                ModBlocks.WONDERLAND_GRASS_BLOCK
                                                                                                                                                 .get(),
-                                                                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SOIL
+                                                                                                                                ModBlocks.WONDERLAND_SOIL
                                                                                                                                                 .get())),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.WONDERLAND_BLUE_GIANT_MUSHROOM_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.WONDERLAND_BLUE_GIANT_MUSHROOM),
                                                 prependCount(2, treeSurface)));
 
                 context.register(ModWorldgen.WONDERLAND_PINK_GIANT_MUSHROOM_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.WONDERLAND_PINK_GIANT_MUSHROOM),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(2),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.LOOKING_GLASS_ORE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.LOOKING_GLASS_ORE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(10),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.world.level.levelgen.placement.HeightRangePlacement
+                                                                HeightRangePlacement
                                                                                 .uniform(
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(-32),
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(64)),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.SAKURA_ORE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.SAKURA_ORE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(10),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.world.level.levelgen.placement.HeightRangePlacement
+                                                                HeightRangePlacement
                                                                                 .triangle(
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(-24),
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(68)),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.GLACIAL_ORE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.GLACIAL_ORE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(8),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.world.level.levelgen.placement.HeightRangePlacement
+                                                                HeightRangePlacement
                                                                                 .triangle(
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(-48),
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(48)),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.ASTRAL_ORE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.ASTRAL_ORE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(6),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.world.level.levelgen.placement.HeightRangePlacement
+                                                                HeightRangePlacement
                                                                                 .triangle(
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(-64),
-                                                                                                net.minecraft.world.level.levelgen.VerticalAnchor
+                                                                                                VerticalAnchor
                                                                                                                 .absolute(20)),
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.GLACIAL_PRISM_SPIRE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.GLACIAL_PRISM_SPIRE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(24),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.LIQUID_MEMORY_SPRING_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.LIQUID_MEMORY_SPRING_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(26),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.WONDERLAND_ROSES_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.WONDERLAND_ROSES_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(2),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.WONDERLAND_SMALL_MUSHROOMS_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.WONDERLAND_SMALL_MUSHROOMS_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.CountPlacement
+                                                                CountPlacement
                                                                                 .of(2),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_WORLD_SURFACE,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.ROSE_PARTERRE_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.ROSE_PARTERRE_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(10),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.CARD_OBELISK_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.CARD_OBELISK_CF),
                                                 List.of(
-                                                                net.minecraft.world.level.levelgen.placement.RarityFilter
+                                                                RarityFilter
                                                                                 .onAverageOnceEvery(5),
-                                                                net.minecraft.world.level.levelgen.placement.InSquarePlacement
+                                                                InSquarePlacement
                                                                                 .spread(),
-                                                                net.minecraft.data.worldgen.placement.PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
-                                                                net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                                PlacementUtils.HEIGHTMAP_OCEAN_FLOOR,
+                                                                BiomeFilter
                                                                                 .biome())));
 
                 context.register(ModWorldgen.CHESSBOARD_PAINT_PLACED,
-                                new net.minecraft.world.level.levelgen.placement.PlacedFeature(
+                                new PlacedFeature(
                                                 cf.getOrThrow(ModWorldgen.CHESSBOARD_PAINT_CF),
-                                                List.of(net.minecraft.world.level.levelgen.placement.BiomeFilter
+                                                List.of(BiomeFilter
                                                                 .biome())));
         }
 
-        private static List<net.minecraft.world.level.levelgen.placement.PlacementModifier> prependCount(
-                        int count, List<net.minecraft.world.level.levelgen.placement.PlacementModifier> base) {
-                java.util.ArrayList<net.minecraft.world.level.levelgen.placement.PlacementModifier> out = new java.util.ArrayList<>();
-                out.add(net.minecraft.world.level.levelgen.placement.CountPlacement.of(count));
+        private static List<PlacementModifier> prependCount(
+                        int count, List<PlacementModifier> base) {
+                ArrayList<PlacementModifier> out = new ArrayList<>();
+                out.add(CountPlacement.of(count));
                 out.addAll(base);
                 return out;
         }
@@ -898,8 +958,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 0.75F, 0.55F,
                                                 0xF8B8E6, 0xFFB8E2, 0x7FE3FF, 0x2F9CE8,
                                                 0x6FE6A4, 0x7FF0B0,
-                                                new net.minecraft.world.level.biome.AmbientParticleSettings(
-                                                                net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES,
+                                                new AmbientParticleSettings(
+                                                                ParticleTypes.CHERRY_LEAVES,
                                                                 0.002F),
                                                 gen -> {
                                                         gen.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -928,55 +988,55 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                                                         ModWorldgen.WONDERLAND_ROSES_PLACED));
                                                 },
                                                 spawns -> {
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_RABBIT
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.WHITE_RABBIT
                                                                                                         .get(),
                                                                                         6, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.MARCH_HARE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.MARCH_HARE
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.DODO
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.DODO
                                                                                                         .get(),
                                                                                         5, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.TWEEDLE_TWIN
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.TWEEDLE_TWIN
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.MOCK_TURTLE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.MOCK_TURTLE
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.GRYPHON
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.GRYPHON
                                                                                                         .get(),
                                                                                         3, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.RABBIT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.RABBIT,
                                                                                         8, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.SHEEP,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.SHEEP,
                                                                                         8, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.HORSE,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.HORSE,
                                                                                         5, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.CHICKEN,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.CHICKEN,
                                                                                         6, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.PIG,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.PIG,
                                                                                         5, 2, 3));
                                                 }));
 
@@ -986,8 +1046,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 0.45F, 0.85F,
                                                 0xC8A8FF, 0xA888FF, 0x5CE8F5, 0x2B72D6,
                                                 0x4EC4A8, 0x7E8FF5,
-                                                new net.minecraft.world.level.biome.AmbientParticleSettings(
-                                                                net.minecraft.core.particles.ParticleTypes.SPORE_BLOSSOM_AIR,
+                                                new AmbientParticleSettings(
+                                                                ParticleTypes.SPORE_BLOSSOM_AIR,
                                                                 0.008F),
                                                 gen -> {
                                                         gen.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -1022,35 +1082,35 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                                                         ModWorldgen.WONDERLAND_SMALL_MUSHROOMS_PLACED));
                                                 },
                                                 spawns -> {
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CHESHIRE_CAT
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CHESHIRE_CAT
                                                                                                         .get(),
                                                                                         6, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.BLUE_CATERPILLAR
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.BLUE_CATERPILLAR
                                                                                                         .get(),
                                                                                         5, 1, 1));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.MOOSHROOM,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.MOOSHROOM,
                                                                                         6, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.FROG,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.FROG,
                                                                                         7, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.FOX,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.FOX,
                                                                                         6, 1, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.RABBIT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.RABBIT,
                                                                                         6, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.SNIFFER,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.SNIFFER,
                                                                                         2, 1, 2));
                                                 }));
 
@@ -1060,8 +1120,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 0.85F, 0.45F,
                                                 0xFFD4E8, 0xFFC2DC, 0x9EF0E8, 0x45A8E0,
                                                 0x8CE89A, 0xFF9ED4,
-                                                new net.minecraft.world.level.biome.AmbientParticleSettings(
-                                                                net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES,
+                                                new AmbientParticleSettings(
+                                                                ParticleTypes.CHERRY_LEAVES,
                                                                 0.006F),
                                                 gen -> {
                                                         gen.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -1087,60 +1147,60 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                                                         ModWorldgen.WONDERLAND_ROSES_PLACED));
                                                 },
                                                 spawns -> {
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.MARCH_HARE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.MARCH_HARE
                                                                                                         .get(),
                                                                                         7, 1, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.MAD_HATTER
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.MAD_HATTER
                                                                                                         .get(),
                                                                                         3, 1, 1));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_RABBIT
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.WHITE_RABBIT
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.DORMOUSE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.DORMOUSE
                                                                                                         .get(),
                                                                                         6, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.TWEEDLE_TWIN
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.TWEEDLE_TWIN
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.MOCK_TURTLE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.MOCK_TURTLE
                                                                                                         .get(),
                                                                                         4, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.GRYPHON
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.GRYPHON
                                                                                                         .get(),
                                                                                         3, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.RABBIT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.RABBIT,
                                                                                         8, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.FOX,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.FOX,
                                                                                         6, 1, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.CAT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.CAT,
                                                                                         5, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.SHEEP,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.SHEEP,
                                                                                         6, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.CHICKEN,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.CHICKEN,
                                                                                         6, 2, 4));
                                                 }));
 
@@ -1150,8 +1210,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 0.80F, 0.70F,
                                                 0xFFAED0, 0xFF94BE, 0x86D8F5, 0x357CD9,
                                                 0x58D68D, 0x52BE80,
-                                                new net.minecraft.world.level.biome.AmbientParticleSettings(
-                                                                net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                                new AmbientParticleSettings(
+                                                                ParticleTypes.END_ROD,
                                                                 0.002F),
                                                 gen -> {
                                                         gen.addFeature(GenerationStep.Decoration.LOCAL_MODIFICATIONS,
@@ -1177,36 +1237,36 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                                                         ModWorldgen.WONDERLAND_ROSES_PLACED));
                                                 },
                                                 spawns -> {
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CARD_SOLDIER
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CARD_SOLDIER
                                                                                                         .get(),
                                                                                         10, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_RABBIT
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.WHITE_RABBIT
                                                                                                         .get(),
                                                                                         3, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CROQUET_HEDGEHOG
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CROQUET_HEDGEHOG
                                                                                                         .get(),
                                                                                         6, 1, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.RABBIT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.RABBIT,
                                                                                         8, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.CAT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.CAT,
                                                                                         6, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.SHEEP,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.SHEEP,
                                                                                         6, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.HORSE,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.HORSE,
                                                                                         4, 1, 2));
                                                 }));
 
@@ -1216,8 +1276,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                 0.50F, 0.25F,
                                                 0xE8D8FF, 0xD8B8FF, 0xB8E8FF, 0x6AA8F0,
                                                 0xD4B8FF, 0xC8D4FF,
-                                                new net.minecraft.world.level.biome.AmbientParticleSettings(
-                                                                net.minecraft.core.particles.ParticleTypes.END_ROD,
+                                                new AmbientParticleSettings(
+                                                                ParticleTypes.END_ROD,
                                                                 0.003F),
                                                 gen -> {
                                                         gen.addFeature(GenerationStep.Decoration.TOP_LAYER_MODIFICATION,
@@ -1243,53 +1303,53 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                                                                         ModWorldgen.CARD_OBELISK_PLACED));
                                                 },
                                                 spawns -> {
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CARD_SOLDIER
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CARD_SOLDIER
                                                                                                         .get(),
                                                                                         10, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CHESHIRE_CAT
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CHESHIRE_CAT
                                                                                                         .get(),
                                                                                         3, 1, 1));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.CHESS_PIECE
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.CHESS_PIECE
                                                                                                         .get(),
                                                                                         5, 1, 2));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_QUEEN
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.WHITE_QUEEN
                                                                                                         .get(),
                                                                                         2, 1, 1));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        com.sakurarina.sakuramemorial.entity.ModEntities.RED_QUEEN
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        ModEntities.RED_QUEEN
                                                                                                         .get(),
                                                                                         2, 1, 1));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.HORSE,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.HORSE,
                                                                                         7, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.SHEEP,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.SHEEP,
                                                                                         7, 2, 4));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.RABBIT,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.RABBIT,
                                                                                         6, 2, 3));
-                                                        spawns.addSpawn(net.minecraft.world.entity.MobCategory.CREATURE,
-                                                                        new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(
-                                                                                        net.minecraft.world.entity.EntityType.COW,
+                                                        spawns.addSpawn(MobCategory.CREATURE,
+                                                                        new MobSpawnSettings.SpawnerData(
+                                                                                        EntityType.COW,
                                                                                         5, 2, 3));
                                                 }));
         }
 
         private static Biome buildWonderlandBiome(
-                        HolderGetter<net.minecraft.world.level.levelgen.placement.PlacedFeature> placed,
-                        HolderGetter<net.minecraft.world.level.levelgen.carver.ConfiguredWorldCarver<?>> carvers,
+                        HolderGetter<PlacedFeature> placed,
+                        HolderGetter<ConfiguredWorldCarver<?>> carvers,
                         float temperature,
                         float downfall,
                         int fogColor,
@@ -1298,14 +1358,14 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                         int waterFogColor,
                         int grassColor,
                         int foliageColor,
-                        net.minecraft.world.level.biome.AmbientParticleSettings particle,
-                        java.util.function.Consumer<net.minecraft.world.level.biome.BiomeGenerationSettings.Builder> features,
-                        java.util.function.Consumer<net.minecraft.world.level.biome.MobSpawnSettings.Builder> spawns) {
-                var gen = new net.minecraft.world.level.biome.BiomeGenerationSettings.Builder(placed, carvers);
+                        AmbientParticleSettings particle,
+                        Consumer<BiomeGenerationSettings.Builder> features,
+                        Consumer<MobSpawnSettings.Builder> spawns) {
+                var gen = new BiomeGenerationSettings.Builder(placed, carvers);
                 features.accept(gen);
-                var mobSpawns = new net.minecraft.world.level.biome.MobSpawnSettings.Builder();
+                var mobSpawns = new MobSpawnSettings.Builder();
                 spawns.accept(mobSpawns);
-                var effects = new net.minecraft.world.level.biome.BiomeSpecialEffects.Builder()
+                var effects = new BiomeSpecialEffects.Builder()
                                 .fogColor(fogColor)
                                 .skyColor(skyColor)
                                 .waterColor(waterColor)
@@ -1313,8 +1373,8 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                 .grassColorOverride(grassColor)
                                 .foliageColorOverride(foliageColor)
                                 .ambientParticle(particle)
-                                .backgroundMusic(new net.minecraft.sounds.Music(
-                                                com.sakurarina.sakuramemorial.sound.ModSounds.WONDERLAND_BGM,
+                                .backgroundMusic(new Music(
+                                                ModSounds.WONDERLAND_BGM,
                                                 6000, 14000, false))
                                 .build();
                 return new Biome.BiomeBuilder()
@@ -1328,74 +1388,74 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
         }
 
         private static void bootstrapDimensionTypes(
-                        BootstrapContext<net.minecraft.world.level.dimension.DimensionType> context) {
+                        BootstrapContext<DimensionType> context) {
                 context.register(
                                 ModWorldgen.ALICE_IN_WONDERLAND_TYPE,
-                                new net.minecraft.world.level.dimension.DimensionType(
-                                                java.util.OptionalLong.of(11500L), // Eternal golden-rose 6-o'clock
+                                new DimensionType(
+                                                OptionalLong.of(11500L), // Eternal golden-rose 6-o'clock
                                                                                    // tea-party twilight
                                                 true, // hasSkyLight
                                                 false, // hasCeiling
                                                 false, // ultraWarm
                                                 true, // natural
                                                 1.0, // coordinateScale
-                                                true, // bedWorks (never explode!)
+                                                true, // bedWorks (beds do not explode)
                                                 true, // respawnAnchorWorks
                                                 -64, // minY
                                                 384, // height
                                                 384, // logicalHeight
-                                                net.minecraft.tags.BlockTags.INFINIBURN_OVERWORLD,
+                                                BlockTags.INFINIBURN_OVERWORLD,
                                                 ModWorldgen.id("alice_in_wonderland"),
                                                 0.12F, // gentle ambient light
-                                                new net.minecraft.world.level.dimension.DimensionType.MonsterSettings(
+                                                new DimensionType.MonsterSettings(
                                                                 false, false,
-                                                                net.minecraft.util.valueproviders.UniformInt.of(0, 7),
+                                                                UniformInt.of(0, 7),
                                                                 0)));
         }
 
         private static void bootstrapNoiseSettings(
-                        BootstrapContext<net.minecraft.world.level.levelgen.NoiseGeneratorSettings> context) {
+                        BootstrapContext<NoiseGeneratorSettings> context) {
                 var noises = context.lookup(Registries.NOISE);
 
-                var yGrad = net.minecraft.world.level.levelgen.DensityFunctions.yClampedGradient(56, 112, 1.0, -1.0);
-                var hills = net.minecraft.world.level.levelgen.DensityFunctions.add(
-                                net.minecraft.world.level.levelgen.DensityFunctions.mul(
-                                                net.minecraft.world.level.levelgen.DensityFunctions.noise(
+                var yGrad = DensityFunctions.yClampedGradient(56, 112, 1.0, -1.0);
+                var hills = DensityFunctions.add(
+                                DensityFunctions.mul(
+                                                DensityFunctions.noise(
                                                                 noises.getOrThrow(
-                                                                                net.minecraft.world.level.levelgen.Noises.CONTINENTALNESS),
+                                                                                Noises.CONTINENTALNESS),
                                                                 0.25, 0.0),
-                                                net.minecraft.world.level.levelgen.DensityFunctions.constant(0.55)),
-                                net.minecraft.world.level.levelgen.DensityFunctions.mul(
-                                                net.minecraft.world.level.levelgen.DensityFunctions.noise(
+                                                DensityFunctions.constant(0.55)),
+                                DensityFunctions.mul(
+                                                DensityFunctions.noise(
                                                                 noises.getOrThrow(
-                                                                                net.minecraft.world.level.levelgen.Noises.EROSION),
+                                                                                Noises.EROSION),
                                                                 0.5, 0.0),
-                                                net.minecraft.world.level.levelgen.DensityFunctions.constant(0.28)));
-                var detail = net.minecraft.world.level.levelgen.DensityFunctions.mul(
-                                net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.RIDGE),
+                                                DensityFunctions.constant(0.28)));
+                var detail = DensityFunctions.mul(
+                                DensityFunctions.noise(
+                                                noises.getOrThrow(Noises.RIDGE),
                                                 0.85, 0.35),
-                                net.minecraft.world.level.levelgen.DensityFunctions.constant(0.16));
-                var initialDensity = net.minecraft.world.level.levelgen.DensityFunctions.add(yGrad, hills);
-                var finalDensity = net.minecraft.world.level.levelgen.DensityFunctions.add(initialDensity, detail);
+                                DensityFunctions.constant(0.16));
+                var initialDensity = DensityFunctions.add(yGrad, hills);
+                var finalDensity = DensityFunctions.add(initialDensity, detail);
 
-                var tempNoise = net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.TEMPERATURE), 0.25, 0.0);
-                var humidNoise = net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.VEGETATION), 0.25, 0.0);
-                var contNoise = net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.CONTINENTALNESS), 0.25,
+                var tempNoise = DensityFunctions.noise(
+                                noises.getOrThrow(Noises.TEMPERATURE), 0.25, 0.0);
+                var humidNoise = DensityFunctions.noise(
+                                noises.getOrThrow(Noises.VEGETATION), 0.25, 0.0);
+                var contNoise = DensityFunctions.noise(
+                                noises.getOrThrow(Noises.CONTINENTALNESS), 0.25,
                                 0.0);
-                var erosNoise = net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.EROSION), 0.25, 0.0);
-                var ridgeNoise = net.minecraft.world.level.levelgen.DensityFunctions.noise(
-                                noises.getOrThrow(net.minecraft.world.level.levelgen.Noises.RIDGE), 0.25, 0.0);
+                var erosNoise = DensityFunctions.noise(
+                                noises.getOrThrow(Noises.EROSION), 0.25, 0.0);
+                var ridgeNoise = DensityFunctions.noise(
+                                noises.getOrThrow(Noises.RIDGE), 0.25, 0.0);
 
-                var router = new net.minecraft.world.level.levelgen.NoiseRouter(
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
+                var router = new NoiseRouter(
+                                DensityFunctions.zero(),
+                                DensityFunctions.zero(),
+                                DensityFunctions.zero(),
+                                DensityFunctions.zero(),
                                 tempNoise,
                                 humidNoise,
                                 contNoise,
@@ -1404,58 +1464,58 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                 ridgeNoise,
                                 initialDensity,
                                 finalDensity,
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero(),
-                                net.minecraft.world.level.levelgen.DensityFunctions.zero());
+                                DensityFunctions.zero(),
+                                DensityFunctions.zero(),
+                                DensityFunctions.zero());
 
-                var bedrockRule = net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                net.minecraft.world.level.levelgen.SurfaceRules.verticalGradient(
+                var bedrockRule = SurfaceRules.ifTrue(
+                                SurfaceRules.verticalGradient(
                                                 "bedrock_floor",
-                                                net.minecraft.world.level.levelgen.VerticalAnchor.bottom(),
-                                                net.minecraft.world.level.levelgen.VerticalAnchor.aboveBottom(5)),
-                                net.minecraft.world.level.levelgen.SurfaceRules.state(
-                                                net.minecraft.world.level.block.Blocks.BEDROCK.defaultBlockState()));
+                                                VerticalAnchor.bottom(),
+                                                VerticalAnchor.aboveBottom(5)),
+                                SurfaceRules.state(
+                                                Blocks.BEDROCK.defaultBlockState()));
 
-                var chessboardTop = net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                net.minecraft.world.level.levelgen.SurfaceRules.isBiome(ModWorldgen.CHESSBOARD_FIELDS),
-                                net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                                net.minecraft.world.level.levelgen.SurfaceRules.ON_FLOOR,
-                                                net.minecraft.world.level.levelgen.SurfaceRules.state(
-                                                                com.sakurarina.sakuramemorial.block.ModBlocks.IVORY_CHESS_TILE
+                var chessboardTop = SurfaceRules.ifTrue(
+                                SurfaceRules.isBiome(ModWorldgen.CHESSBOARD_FIELDS),
+                                SurfaceRules.ifTrue(
+                                                SurfaceRules.ON_FLOOR,
+                                                SurfaceRules.state(
+                                                                ModBlocks.IVORY_CHESS_TILE
                                                                                 .get().defaultBlockState())));
 
-                var grassAndSoil = net.minecraft.world.level.levelgen.SurfaceRules.sequence(
-                                net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                                net.minecraft.world.level.levelgen.SurfaceRules.ON_FLOOR,
-                                                net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                                                net.minecraft.world.level.levelgen.SurfaceRules
+                var grassAndSoil = SurfaceRules.sequence(
+                                SurfaceRules.ifTrue(
+                                                SurfaceRules.ON_FLOOR,
+                                                SurfaceRules.ifTrue(
+                                                                SurfaceRules
                                                                                 .waterBlockCheck(-1, 0),
-                                                                net.minecraft.world.level.levelgen.SurfaceRules.state(
-                                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_GRASS_BLOCK
+                                                                SurfaceRules.state(
+                                                                                ModBlocks.WONDERLAND_GRASS_BLOCK
                                                                                                 .get()
                                                                                                 .defaultBlockState()))),
-                                net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                                net.minecraft.world.level.levelgen.SurfaceRules.UNDER_FLOOR,
-                                                net.minecraft.world.level.levelgen.SurfaceRules.state(
-                                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SOIL
+                                SurfaceRules.ifTrue(
+                                                SurfaceRules.UNDER_FLOOR,
+                                                SurfaceRules.state(
+                                                                ModBlocks.WONDERLAND_SOIL
                                                                                 .get().defaultBlockState())));
 
-                var surfaceRules = net.minecraft.world.level.levelgen.SurfaceRules.sequence(
+                var surfaceRules = SurfaceRules.sequence(
                                 bedrockRule,
-                                net.minecraft.world.level.levelgen.SurfaceRules.ifTrue(
-                                                net.minecraft.world.level.levelgen.SurfaceRules
+                                SurfaceRules.ifTrue(
+                                                SurfaceRules
                                                                 .abovePreliminarySurface(),
-                                                net.minecraft.world.level.levelgen.SurfaceRules.sequence(
+                                                SurfaceRules.sequence(
                                                                 chessboardTop,
                                                                 grassAndSoil)));
 
                 context.register(
                                 ModWorldgen.ALICE_IN_WONDERLAND_NOISE,
-                                new net.minecraft.world.level.levelgen.NoiseGeneratorSettings(
-                                                net.minecraft.world.level.levelgen.NoiseSettings.create(-64, 384, 1, 2),
-                                                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_STONE.get()
+                                new NoiseGeneratorSettings(
+                                                NoiseSettings.create(-64, 384, 1, 2),
+                                                ModBlocks.WONDERLAND_STONE.get()
                                                                 .defaultBlockState(),
-                                                net.minecraft.world.level.block.Blocks.WATER.defaultBlockState(),
+                                                Blocks.WATER.defaultBlockState(),
                                                 router,
                                                 surfaceRules,
                                                 List.of(),
@@ -1467,12 +1527,12 @@ public final class ModWorldgenProvider extends DatapackBuiltinEntriesProvider {
                                 ));
         }
 
-        private static void bootstrapJukeboxSongs(BootstrapContext<net.minecraft.world.item.JukeboxSong> context) {
+        private static void bootstrapJukeboxSongs(BootstrapContext<JukeboxSong> context) {
                 context.register(
-                                com.sakurarina.sakuramemorial.sound.ModSounds.GOLDEN_SIX_OCLOCK_WALTZ_KEY,
-                                new net.minecraft.world.item.JukeboxSong(
-                                                com.sakurarina.sakuramemorial.sound.ModSounds.GOLDEN_SIX_OCLOCK_WALTZ,
-                                                net.minecraft.network.chat.Component.translatable(
+                                ModSounds.GOLDEN_SIX_OCLOCK_WALTZ_KEY,
+                                new JukeboxSong(
+                                                ModSounds.GOLDEN_SIX_OCLOCK_WALTZ,
+                                                Component.translatable(
                                                                 "jukebox_song.sakuramemorial.golden_six_oclock_waltz"),
                                                 64.0F,
                                                 13));

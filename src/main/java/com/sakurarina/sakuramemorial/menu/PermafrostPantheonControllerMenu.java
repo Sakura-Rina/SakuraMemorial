@@ -16,6 +16,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.math.BigInteger;
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe;
 
 /**
  * Pure telemetry, AE reserve threshold, and VFX-toggle menu for the Permafrost Pantheon Controller.
@@ -120,15 +122,15 @@ public class PermafrostPantheonControllerMenu extends AbstractContainerMenu {
                 blockEntity.getMinReservedAeEnergy().toString(),
                 blockEntity.isShowVfx(),
                 blockEntity.meetsRequirement(
-                        com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT,
+                        PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT,
                         PermafrostPantheonTier.FATHOMLESS),
                 blockEntity.meetsRequirement(
-                        com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT,
+                        PermafrostPantheonRecipe.Requirement.GENESIS_STRICT,
                         PermafrostPantheonTier.GENESIS),
                 failStr,
                 blockEntity.buildGuiTaskEntries(),
                 blockEntity.getCompletedCraftByproductAccumulator().toString(),
-                Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductCraftInterval()),
+                Math.max(1, SakuraServerConfig.getPantheonByproductCraftInterval()),
                 blockEntity.hasEffectiveMultiplicationUnit(),
                 blockEntity.hasEffectiveLightningMatrixUnit()
         );

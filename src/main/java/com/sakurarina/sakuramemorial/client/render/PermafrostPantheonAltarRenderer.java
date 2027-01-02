@@ -40,7 +40,7 @@ import java.util.List;
 
 /**
  * Formed-state 3D {@code neoforge:obj} BlockEntityRenderer for <b>Permafrost Pantheon</b>
- * (永凍聖殿, {@code 47 × 46 × 47} — B+C Fusion: Glacial Monolith Cathedral + Snowflake Floor &amp; Sky Halo).
+ * (永凍聖殿, {@code 47 × 46 × 47}).
  * <p>
  * Batches ALL cutout draws on {@link Sheets#cutoutBlockSheet()} before ALL translucent draws on
  * {@link Sheets#translucentCullBlockSheet()} to avoid synchronous mid-frame buffer flushes.
@@ -149,7 +149,7 @@ public final class PermafrostPantheonAltarRenderer implements BlockEntityRendere
         VisualState state = be.getVisualState();
         float time = (be.getLevel() != null ? (be.getLevel().getGameTime() % 240000L) : 0L) + partialTick;
 
-        // Transform to exact ground-aligned structure space: (0, 0, 0) = (cx=0, ty=0, cz=0) for ALL 4 facings!
+        // Transform into ground-aligned structure space: (0, 0, 0) = (cx=0, ty=0, cz=0) across all 4 facings
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(facingRotationDegrees(be.getFacing())));
@@ -231,7 +231,7 @@ public final class PermafrostPantheonAltarRenderer implements BlockEntityRendere
         }
 
         if (showVfx) {
-            // 6 Orbiting B3 Ice-Crystal Rune Shields
+            // 6 Orbiting Ice-Crystal Rune Shields
             BakedModel shieldModel = mm.getModel(MODEL_RUNE_SHIELD);
             if (shieldModel != missing) {
                 for (int i = 0; i < 6; i++) {
@@ -250,7 +250,7 @@ public final class PermafrostPantheonAltarRenderer implements BlockEntityRendere
                 }
             }
 
-            // Dual Counter-Rotating C3 3D Crystalline Snowflake Sky Halos
+            // Dual Counter-Rotating 3D Crystalline Snowflake Sky Halos
             BakedModel haloModel = mm.getModel(MODEL_SNOWFLAKE_HALO);
             if (haloModel != missing) {
                 ps.pushPose();
@@ -397,7 +397,7 @@ public final class PermafrostPantheonAltarRenderer implements BlockEntityRendere
             }
         }
 
-        // 3. 6 Interchangeable Core Performance Slots (distinct 3D shapes per category!)
+        // 3. 6 Interchangeable Core Performance Slots (distinct 3D geometry per category)
         BakedModel perfParallelModel = mm.getModel(MODEL_PERF_PARALLEL);
         BakedModel perfThreadModel = mm.getModel(MODEL_PERF_THREAD);
         for (int[] off : PermafrostPantheonBlueprint.PERF_SLOT_OFFSETS) {

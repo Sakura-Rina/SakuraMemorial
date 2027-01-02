@@ -42,7 +42,7 @@ Install <ModuleLink group="sakuramemorial:melting" /> in a [Sakura Phasor](../ma
 - 1× Glacial Prism or 1× Glacial Dust → **1,000 mB** Glacial Aether
 - 1× Glacial Prism Block → **9,000 mB** Glacial Aether
 
-> ⚠️ **Irreversible**: Once melted into Glacial Aether, it **cannot** be cast or solidified back into Glacial Prism or Glacial Prism Block!
+> ⚠ **Irreversible**: Once melted into Glacial Aether, it **cannot** be cast or solidified back into Glacial Prism or Glacial Prism Block!
 
 ### Special Properties
 - **Powder Snow Freezing**: Any entity standing in placed Glacial Aether continuously accumulates freeze ticks just like vanilla **Powder Snow**, receiving frost slowness, the freezing overlay, and freeze damage.

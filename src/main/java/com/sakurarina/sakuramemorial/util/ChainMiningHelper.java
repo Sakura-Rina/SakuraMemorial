@@ -28,6 +28,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Shared chain-action / vein-mining adapter used by {@code SakuraMemoryCardItem},
@@ -43,7 +44,7 @@ public final class ChainMiningHelper {
     public static final int DEFAULT_CHAIN_LIMIT = 64;
 
     public static int getEffectiveMaxChainLimit() {
-        return com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+        return SakuraServerConfig.getToolMaxChainLimit();
     }
 
     private static final Map<UUID, Boolean> SERVER_CTRL_STATE = new ConcurrentHashMap<>();

@@ -13,6 +13,10 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.server.ServerStartedEvent;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
 
 /**
  * Listens for {@link TagsUpdatedEvent}, {@link ServerStartedEvent}, and {@link OnDatapackSyncEvent}
@@ -61,8 +65,8 @@ public final class DynamicTagRecipeEvents {
             ResourceLocation id = recipe.resolveEffectiveMoldId();
             if (!ModItems.BLANK_MODULE.getId().equals(id)
                     && ModuleRecipeGroups.getInfo(id) == null
-                    && net.minecraft.core.registries.BuiltInRegistries.ITEM.get(id) == net.minecraft.world.item.Items.AIR
-                    && net.minecraft.core.registries.BuiltInRegistries.FLUID.get(id) == net.minecraft.world.level.material.Fluids.EMPTY) {
+                    && BuiltInRegistries.ITEM.get(id) == Items.AIR
+                    && BuiltInRegistries.FLUID.get(id) == Fluids.EMPTY) {
                 ModuleRecipeGroups.registerDynamicGroup(recipe.machine(), id);
             }
         }
@@ -74,7 +78,7 @@ public final class DynamicTagRecipeEvents {
         }
 
         @SubscribeEvent
-        public static void onClientRecipesUpdated(net.neoforged.neoforge.client.event.RecipesUpdatedEvent event) {
+        public static void onClientRecipesUpdated(RecipesUpdatedEvent event) {
             GlobalRecipeSortCache.onRecipesReloaded(event.getRecipeManager());
         }
     }

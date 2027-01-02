@@ -33,6 +33,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * <b>Dreamwand</b> (幻夢法杖): zero-energy multiblock blueprint preview &amp; automated construction wand.
@@ -132,7 +133,7 @@ public class DreamwandItem extends Item {
                             true
                     );
                     level.playSound(null, clickedPos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -182,7 +183,7 @@ public class DreamwandItem extends Item {
                             true
                     );
                     level.playSound(null, clickedPos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 1.08F);
+                        ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 1.08F);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -200,7 +201,7 @@ public class DreamwandItem extends Item {
                             true
                     );
                     level.playSound(null, anchor,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 0.95F);
+                        ModSounds.DREAMWAND_CAST.get(), SoundSource.PLAYERS, 0.85F, 0.95F);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }

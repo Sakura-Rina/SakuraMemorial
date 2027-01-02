@@ -73,6 +73,140 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 import org.slf4j.Logger;
+import appeng.client.gui.style.ScreenStyle;
+import appeng.client.gui.style.StyleManager;
+import com.sakurarina.sakuramemorial.ae2.strategy.SakuraMemorialBusStrategies;
+import com.sakurarina.sakuramemorial.block.MnemosyneNodeBlock;
+import com.sakurarina.sakuramemorial.client.ClientConfigScreenRegistrar;
+import com.sakurarina.sakuramemorial.client.model.BlueCaterpillarModel;
+import com.sakurarina.sakuramemorial.client.model.CardSoldierModel;
+import com.sakurarina.sakuramemorial.client.model.CheshireCatModel;
+import com.sakurarina.sakuramemorial.client.model.ChessPieceModel;
+import com.sakurarina.sakuramemorial.client.model.ChessQueenModel;
+import com.sakurarina.sakuramemorial.client.model.CroquetHedgehogModel;
+import com.sakurarina.sakuramemorial.client.model.DodoModel;
+import com.sakurarina.sakuramemorial.client.model.DormouseModel;
+import com.sakurarina.sakuramemorial.client.model.GryphonModel;
+import com.sakurarina.sakuramemorial.client.model.HumptyDumptyModel;
+import com.sakurarina.sakuramemorial.client.model.JabberwockModel;
+import com.sakurarina.sakuramemorial.client.model.MadHatterModel;
+import com.sakurarina.sakuramemorial.client.model.MarchHareModel;
+import com.sakurarina.sakuramemorial.client.model.MockTurtleModel;
+import com.sakurarina.sakuramemorial.client.model.QueenOfHeartsModel;
+import com.sakurarina.sakuramemorial.client.model.TweedleTwinModel;
+import com.sakurarina.sakuramemorial.client.model.WhiteRabbitModel;
+import com.sakurarina.sakuramemorial.client.render.AstralSpireCoreRenderer;
+import com.sakurarina.sakuramemorial.client.render.AstralSpireUnitConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.AuthorFumoRenderer;
+import com.sakurarina.sakuramemorial.client.render.MnemosyneAthenaeumCoreRenderer;
+import com.sakurarina.sakuramemorial.client.render.MnemosyneLecternRenderer;
+import com.sakurarina.sakuramemorial.client.render.MnemosyneStainedGlassConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.MnemosyneUnitConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.MultiblockPreviewSceneRenderer;
+import com.sakurarina.sakuramemorial.client.render.PermafrostIridescentGlassConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.PermafrostPantheonAltarRenderer;
+import com.sakurarina.sakuramemorial.client.render.PermafrostPantheonUnitConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.SakuraWonderlandCoreRenderer;
+import com.sakurarina.sakuramemorial.client.render.SakuraWonderlandUnitConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereCoreRenderer;
+import com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereUnitConnectedBakedModel;
+import com.sakurarina.sakuramemorial.client.render.WonderlandDimensionEffects;
+import com.sakurarina.sakuramemorial.client.render.entity.BlueCaterpillarRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.CardSoldierRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.CheshireCatRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.ChessPieceRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.CroquetHedgehogRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.DodoRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.DormouseRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.GryphonRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.HumptyDumptyRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.JabberwockRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.MadHatterRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.MarchHareRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.MockTurtleRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.QueenCardProjectileRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.QueenOfHeartsRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.RedQueenRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.TweedleTwinRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.WhiteQueenRenderer;
+import com.sakurarina.sakuramemorial.client.render.entity.WhiteRabbitRenderer;
+import com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen;
+import com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen;
+import com.sakurarina.sakuramemorial.client.screen.ChronoWatchAcceleratorScreen;
+import com.sakurarina.sakuramemorial.client.screen.FourSuitCelestialAnchorScreen;
+import com.sakurarina.sakuramemorial.client.screen.LookingGlassPatternProviderScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneCoreScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneIoPortScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneNodeScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen;
+import com.sakurarina.sakuramemorial.client.screen.MultiblockLinkScreen;
+import com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen;
+import com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraMemorialPatternProviderScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandCoreScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandPatternUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen;
+import com.sakurarina.sakuramemorial.client.screen.WonderlandReceivingLevelScreen;
+import com.sakurarina.sakuramemorial.client.tooltip.ClientInfiniteResourceTooltipComponent;
+import com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge;
+import com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibClientCompat;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.compat.guideme.GuideMeBridge;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraCommonConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.event.CosmiliteOmniToolWrenchCompat;
+import com.sakurarina.sakuramemorial.item.AuroraBowItem;
+import com.sakurarina.sakuramemorial.item.ChronoWeatherStaffItem;
+import com.sakurarina.sakuramemorial.item.CosmiliteOmniToolItem;
+import com.sakurarina.sakuramemorial.item.CryoSaberItem;
+import com.sakurarina.sakuramemorial.item.DreamwandItem;
+import com.sakurarina.sakuramemorial.item.EnvironmentCardItem;
+import com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem;
+import com.sakurarina.sakuramemorial.item.ModArmorMaterials;
+import com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem;
+import com.sakurarina.sakuramemorial.item.WhiteRabbitEggItem;
+import com.sakurarina.sakuramemorial.item.tooltip.InfiniteResourceTooltipComponent;
+import com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu;
+import com.sakurarina.sakuramemorial.menu.MnemosyneSlotSemantics;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireBlueprint;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageUnitCellHandler;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MultiblockChunkLoadingService;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonBlueprint;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandBlueprint;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import java.util.List;
+import java.util.Set;
+import net.minecraft.client.renderer.ItemBlockRenderTypes;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.gameevent.GameEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.fml.loading.FMLEnvironment;
+import net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent;
+import net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent;
+import net.neoforged.neoforge.common.NeoForgeMod;
 
 @Mod(SakuraMemorial.MOD_ID)
 public class SakuraMemorial {
@@ -81,13 +215,13 @@ public class SakuraMemorial {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public SakuraMemorial(IEventBus modEventBus, ModContainer modContainer) {
-        net.neoforged.neoforge.common.NeoForgeMod.enableMilkFluid();
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.COMMON,
-                com.sakurarina.sakuramemorial.config.SakuraCommonConfig.SPEC);
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.SERVER,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.SPEC);
-        modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT,
-                com.sakurarina.sakuramemorial.config.SakuraClientConfig.SPEC);
+        NeoForgeMod.enableMilkFluid();
+        modContainer.registerConfig(ModConfig.Type.COMMON,
+                SakuraCommonConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.SERVER,
+                SakuraServerConfig.SPEC);
+        modContainer.registerConfig(ModConfig.Type.CLIENT,
+                SakuraClientConfig.SPEC);
         modEventBus.addListener(this::onConfigLoading);
         modEventBus.addListener(this::onConfigReloading);
         modEventBus.addListener(this::commonSetup);
@@ -95,53 +229,53 @@ public class SakuraMemorial {
 
         ModCreativeModeTabs.register(modEventBus);
         ModDataComponents.register(modEventBus);
-        com.sakurarina.sakuramemorial.sound.ModSounds.register(modEventBus);
-        com.sakurarina.sakuramemorial.item.ModArmorMaterials.register(modEventBus);
+        ModSounds.register(modEventBus);
+        ModArmorMaterials.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModFluids.register(modEventBus);
         ModEntities.register(modEventBus);
         ModBlockEntities.register(modEventBus);
-        com.sakurarina.sakuramemorial.menu.MnemosyneSlotSemantics.init();
+        MnemosyneSlotSemantics.init();
         ModMenus.register(modEventBus);
         ModRecipes.register(modEventBus);
         ModLootModifiers.register(modEventBus);
         ModWorldgen.register(modEventBus);
 
         // Must register AE2WTLib AddTerminalEvent handler before RegisterEvent(ITEM) fires.
-        com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge.registerTerminalHandler();
+        Ae2WtLibBridge.registerTerminalHandler();
 
         modEventBus.addListener(this::addCreative);
         modEventBus.addListener(ModEntities::registerAttributes);
         modEventBus.addListener(ModEntities::registerSpawnPlacements);
         modEventBus.addListener(ModAEKeyTypes::register);
         modEventBus.addListener(ModBlockEntities::registerCapabilities);
-        modEventBus.addListener(com.sakurarina.sakuramemorial.multiblock.MultiblockChunkLoadingService::registerTicketControllers);
+        modEventBus.addListener(MultiblockChunkLoadingService::registerTicketControllers);
         modEventBus.addListener(ModNetwork::register);
 
-        if (net.neoforged.fml.loading.FMLEnvironment.dist == Dist.CLIENT) {
-            com.sakurarina.sakuramemorial.client.ClientConfigScreenRegistrar.register(modContainer);
-            com.sakurarina.sakuramemorial.compat.guideme.GuideMeBridge.initClient();
+        if (FMLEnvironment.dist == Dist.CLIENT) {
+            ClientConfigScreenRegistrar.register(modContainer);
+            GuideMeBridge.initClient();
         }
     }
 
-    private void onConfigLoading(net.neoforged.fml.event.config.ModConfigEvent.Loading event) {
-        if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraCommonConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraCommonConfig.bake();
-        } else if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraServerConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraServerConfig.bake();
-        } else if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraClientConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraClientConfig.bake();
+    private void onConfigLoading(ModConfigEvent.Loading event) {
+        if (event.getConfig().getSpec() == SakuraCommonConfig.SPEC) {
+            SakuraCommonConfig.bake();
+        } else if (event.getConfig().getSpec() == SakuraServerConfig.SPEC) {
+            SakuraServerConfig.bake();
+        } else if (event.getConfig().getSpec() == SakuraClientConfig.SPEC) {
+            SakuraClientConfig.bake();
         }
     }
 
-    private void onConfigReloading(net.neoforged.fml.event.config.ModConfigEvent.Reloading event) {
-        if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraCommonConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraCommonConfig.bake();
-        } else if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraServerConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraServerConfig.bake();
-        } else if (event.getConfig().getSpec() == com.sakurarina.sakuramemorial.config.SakuraClientConfig.SPEC) {
-            com.sakurarina.sakuramemorial.config.SakuraClientConfig.bake();
+    private void onConfigReloading(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == SakuraCommonConfig.SPEC) {
+            SakuraCommonConfig.bake();
+        } else if (event.getConfig().getSpec() == SakuraServerConfig.SPEC) {
+            SakuraServerConfig.bake();
+        } else if (event.getConfig().getSpec() == SakuraClientConfig.SPEC) {
+            SakuraClientConfig.bake();
         }
     }
 
@@ -153,80 +287,80 @@ public class SakuraMemorial {
             ModAEKeyTypes.registerSlotCapacities();
             StorageCells.addCellHandler(CreativeSakuraMemorialCellItem.CELL_HANDLER);
             StorageCells.addCellHandler(SakuraInfiniteCellItem.CELL_HANDLER);
-            StorageCells.addCellHandler(com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageUnitCellHandler.INSTANCE);
+            StorageCells.addCellHandler(MnemosyneStorageUnitCellHandler.INSTANCE);
             SakuraDriveCellModels.register();
-            com.sakurarina.sakuramemorial.ae2.strategy.SakuraMemorialBusStrategies.register();
-            com.sakurarina.sakuramemorial.event.CosmiliteOmniToolWrenchCompat.registerCreateGogglesCompat();
+            SakuraMemorialBusStrategies.register();
+            CosmiliteOmniToolWrenchCompat.registerCreateGogglesCompat();
             GridLinkables.register(
                     ModItems.SAKURA_MEMORIAL_CARD.get(),
-                    com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem.LINKABLE_HANDLER
+                    SakuraMemoryCardItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.CRYO_SABER.get(),
-                    com.sakurarina.sakuramemorial.item.CryoSaberItem.LINKABLE_HANDLER
+                    CryoSaberItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.AURORA_BOW.get(),
-                    com.sakurarina.sakuramemorial.item.AuroraBowItem.LINKABLE_HANDLER
+                    AuroraBowItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.COSMILITE_OMNI_TOOL.get(),
-                    com.sakurarina.sakuramemorial.item.CosmiliteOmniToolItem.LINKABLE_HANDLER
+                    CosmiliteOmniToolItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.MEMORIAL_RIURI_VEIL.get(),
-                    com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.LINKABLE_HANDLER
+                    MemorialRiuriArmorItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.MEMORIAL_RIURI_PLUME.get(),
-                    com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.LINKABLE_HANDLER
+                    MemorialRiuriArmorItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.MEMORIAL_RIURI_SILKS.get(),
-                    com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.LINKABLE_HANDLER
+                    MemorialRiuriArmorItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.MEMORIAL_RIURI_CHIMES.get(),
-                    com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.LINKABLE_HANDLER
+                    MemorialRiuriArmorItem.LINKABLE_HANDLER
             );
-            com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.registerCurioPredicates();
-            com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.registerGridLinkable();
+            CuriosBridge.registerCurioPredicates();
+            CuriosBridge.registerGridLinkable();
             GridLinkables.register(
                     ModItems.DREAMWAND.get(),
-                    com.sakurarina.sakuramemorial.item.DreamwandItem.LINKABLE_HANDLER
+                    DreamwandItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModItems.CHRONO_WEATHER_STAFF.get(),
-                    com.sakurarina.sakuramemorial.item.ChronoWeatherStaffItem.LINKABLE_HANDLER
+                    ChronoWeatherStaffItem.LINKABLE_HANDLER
             );
             GridLinkables.register(
                     ModBlocks.MNEMOSYNE_NODE.asItem(),
-                    com.sakurarina.sakuramemorial.block.MnemosyneNodeBlock.LINKABLE_HANDLER
+                    MnemosyneNodeBlock.LINKABLE_HANDLER
             );
             if (ModItems.WIRELESS_MNEMOSYNE_TERMINAL != null) {
-                com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge
+                Ae2WtLibBridge
                         .registerGridLinkable(ModItems.WIRELESS_MNEMOSYNE_TERMINAL.get());
             }
-            net.minecraft.world.level.block.DispenserBlock.registerBehavior(
+            DispenserBlock.registerBehavior(
                     ModItems.WHITE_RABBIT_EGG.get(),
-                    new net.minecraft.core.dispenser.DefaultDispenseItemBehavior() {
+                    new DefaultDispenseItemBehavior() {
                         @Override
-                        protected net.minecraft.world.item.ItemStack execute(
-                                net.minecraft.core.dispenser.BlockSource source,
-                                net.minecraft.world.item.ItemStack stack) {
-                            net.minecraft.core.Direction dir = source.state()
-                                    .getValue(net.minecraft.world.level.block.DispenserBlock.FACING);
-                            net.minecraft.core.BlockPos pos = source.pos().relative(dir);
-                            if (com.sakurarina.sakuramemorial.item.WhiteRabbitEggItem
-                                    .spawnRabbit(source.level(), stack, null, pos, dir != net.minecraft.core.Direction.DOWN)) {
+                        protected ItemStack execute(
+                                BlockSource source,
+                                ItemStack stack) {
+                            Direction dir = source.state()
+                                    .getValue(DispenserBlock.FACING);
+                            BlockPos pos = source.pos().relative(dir);
+                            if (WhiteRabbitEggItem
+                                    .spawnRabbit(source.level(), stack, null, pos, dir != Direction.DOWN)) {
                                 stack.shrink(1);
-                                source.level().gameEvent(null, net.minecraft.world.level.gameevent.GameEvent.ENTITY_PLACE, pos);
+                                source.level().gameEvent(null, GameEvent.ENTITY_PLACE, pos);
                             }
                             return stack;
                         }
                     }
             );
-            for (var eggHolder : java.util.List.of(
+            for (var eggHolder : List.of(
                     ModItems.CARD_SOLDIER_SPAWN_EGG,
                     ModItems.CHESHIRE_CAT_SPAWN_EGG,
                     ModItems.MAD_HATTER_SPAWN_EGG,
@@ -245,19 +379,19 @@ public class SakuraMemorial {
                     ModItems.RED_QUEEN_SPAWN_EGG
             )) {
                 var eggItem = eggHolder.get();
-                net.minecraft.world.level.block.DispenserBlock.registerBehavior(
+                DispenserBlock.registerBehavior(
                         eggItem,
-                        new net.minecraft.core.dispenser.DefaultDispenseItemBehavior() {
+                        new DefaultDispenseItemBehavior() {
                             @Override
-                            protected net.minecraft.world.item.ItemStack execute(
-                                    net.minecraft.core.dispenser.BlockSource source,
-                                    net.minecraft.world.item.ItemStack stack) {
-                                net.minecraft.core.Direction dir = source.state()
-                                        .getValue(net.minecraft.world.level.block.DispenserBlock.FACING);
-                                net.minecraft.core.BlockPos pos = source.pos().relative(dir);
-                                if (eggItem.spawnMob(source.level(), stack, null, pos, dir != net.minecraft.core.Direction.DOWN)) {
+                            protected ItemStack execute(
+                                    BlockSource source,
+                                    ItemStack stack) {
+                                Direction dir = source.state()
+                                        .getValue(DispenserBlock.FACING);
+                                BlockPos pos = source.pos().relative(dir);
+                                if (eggItem.spawnMob(source.level(), stack, null, pos, dir != Direction.DOWN)) {
                                     stack.shrink(1);
-                                    source.level().gameEvent(null, net.minecraft.world.level.gameevent.GameEvent.ENTITY_PLACE, pos);
+                                    source.level().gameEvent(null, GameEvent.ENTITY_PLACE, pos);
                                 }
                                 return stack;
                             }
@@ -284,77 +418,77 @@ public class SakuraMemorial {
     public static class ClientModEvents {
         @SubscribeEvent
         public static void onClientSetup(FMLClientSetupEvent event) {
-            com.sakurarina.sakuramemorial.compat.guideme.GuideMeBridge.initClient();
+            GuideMeBridge.initClient();
             event.enqueueWork(() -> {
                 AEKeyRendering.register(
                         SakuraMemorialKeyType.INSTANCE,
                         SakuraMemorialKey.class,
                         SakuraMemorialKeyRenderHandler.INSTANCE
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.SLIME.source().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.SLIME.flowing().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.POWDER_SNOW.source().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.POWDER_SNOW.flowing().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.GLACIAL_AETHER.source().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.GLACIAL_AETHER.flowing().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.LIQUID_MEMORY.source().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.LIQUID_MEMORY.flowing().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.STELLAR_PERMAFROST.source().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.ItemBlockRenderTypes.setRenderLayer(
+                ItemBlockRenderTypes.setRenderLayer(
                         ModFluids.STELLAR_PERMAFROST.flowing().get(),
-                        net.minecraft.client.renderer.RenderType.translucent()
+                        RenderType.translucent()
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.CRYO_SABER.get(),
                         ResourceLocation.fromNamespaceAndPath(MOD_ID, "blade_state"),
                         (stack, level, entity, seed) -> {
-                            if (!com.sakurarina.sakuramemorial.item.CryoSaberItem.hasPowerForAttack(stack)) {
+                            if (!CryoSaberItem.hasPowerForAttack(stack)) {
                                 return 2.0F;
                             }
-                            if (!com.sakurarina.sakuramemorial.item.CryoSaberItem.hasFluid(stack)) {
+                            if (!CryoSaberItem.hasFluid(stack)) {
                                 return 1.0F;
                             }
                             return 0.0F;
                         }
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.AURORA_BOW.get(),
                         ResourceLocation.fromNamespaceAndPath(MOD_ID, "offline"),
-                        (stack, level, entity, seed) -> com.sakurarina.sakuramemorial.item.AuroraBowItem.hasPowerForNormalAttack(stack) ? 0.0F : 1.0F
+                        (stack, level, entity, seed) -> AuroraBowItem.hasPowerForNormalAttack(stack) ? 0.0F : 1.0F
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.AURORA_BOW.get(),
                         ResourceLocation.withDefaultNamespace("pulling"),
                         (stack, level, entity, seed) -> entity != null && entity.isUsingItem() && entity.getUseItem() == stack ? 1.0F : 0.0F
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.AURORA_BOW.get(),
                         ResourceLocation.withDefaultNamespace("pull"),
                         (stack, level, entity, seed) -> {
@@ -362,33 +496,33 @@ public class SakuraMemorial {
                                 return 0.0F;
                             }
                             return (float) (stack.getUseDuration(entity) - entity.getUseItemRemainingTicks())
-                                    / (float) com.sakurarina.sakuramemorial.item.AuroraBowItem.SKY_FULL_CHARGE_TICKS;
+                                    / (float) AuroraBowItem.SKY_FULL_CHARGE_TICKS;
                         }
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.COSMILITE_OMNI_TOOL.get(),
                         ResourceLocation.fromNamespaceAndPath(MOD_ID, "offline"),
                         (stack, level, entity, seed) -> ModItems.COSMILITE_OMNI_TOOL.get().hasPowerForStandardAction(stack) ? 0.0F : 1.0F
                 );
-                net.minecraft.client.renderer.item.ItemProperties.register(
+                ItemProperties.register(
                         ModItems.CHRONO_WEATHER_STAFF.get(),
                         ResourceLocation.fromNamespaceAndPath(MOD_ID, "offline"),
-                        (stack, level, entity, seed) -> com.sakurarina.sakuramemorial.item.ChronoWeatherStaffItem.isPowered(stack) ? 0.0F : 1.0F
+                        (stack, level, entity, seed) -> ChronoWeatherStaffItem.isPowered(stack) ? 0.0F : 1.0F
                 );
-                for (var armorItem : java.util.List.of(
+                for (var armorItem : List.of(
                         ModItems.MEMORIAL_RIURI_VEIL.get(),
                         ModItems.MEMORIAL_RIURI_PLUME.get(),
                         ModItems.MEMORIAL_RIURI_SILKS.get(),
                         ModItems.MEMORIAL_RIURI_CHIMES.get()
                 )) {
-                    net.minecraft.client.renderer.item.ItemProperties.register(
+                    ItemProperties.register(
                             armorItem,
                             ResourceLocation.fromNamespaceAndPath(MOD_ID, "offline"),
-                            (stack, level, entity, seed) -> com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.isPowered(stack) ? 0.0F : 1.0F
+                            (stack, level, entity, seed) -> MemorialRiuriArmorItem.isPowered(stack) ? 0.0F : 1.0F
                     );
                 }
-                com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.registerClientItemProperties();
-                com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.registerClientRenderers();
+                CuriosBridge.registerClientItemProperties();
+                CuriosBridge.registerClientRenderers();
             });
         }
 
@@ -400,7 +534,7 @@ public class SakuraMemorial {
         @SubscribeEvent
         public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
             // AE2's BasicStorageCell::getColor and PortableCellItem::getColor return 24-bit RGB (alpha = 0).
-            // Minecraft 1.21.1 requires ARGB (0xAARRGGBB), so we must wrap with FastColor.ARGB32.opaque.
+            // Convert RGB to opaque ARGB (0xAARRGGBB) as required by Minecraft 1.21.1.
             for (var portable : ModItems.PORTABLE_CELLS.values()) {
                 event.register(
                         (stack, tintIndex) -> FastColor.ARGB32.opaque(PortableCellItem.getColor(stack, tintIndex)),
@@ -425,7 +559,7 @@ public class SakuraMemorial {
             );
             event.register(
                     (stack, tintIndex) -> FastColor.ARGB32.opaque(
-                            com.sakurarina.sakuramemorial.item.EnvironmentCardItem.getColor(stack, tintIndex)),
+                            EnvironmentCardItem.getColor(stack, tintIndex)),
                     ModItems.BIOME_CARD.get(),
                     ModItems.DIMENSION_CARD.get(),
                     ModItems.HEIGHT_CARD.get()
@@ -441,23 +575,23 @@ public class SakuraMemorial {
         }
 
         @SubscribeEvent
-        public static void registerDimensionEffects(net.neoforged.neoforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
+        public static void registerDimensionEffects(RegisterDimensionSpecialEffectsEvent event) {
             event.register(
                     ModWorldgen.id("alice_in_wonderland"),
-                    new com.sakurarina.sakuramemorial.client.render.WonderlandDimensionEffects()
+                    new WonderlandDimensionEffects()
             );
         }
 
         @SubscribeEvent
         public static void registerDimensionTransitionScreens(
-                net.neoforged.neoforge.client.event.RegisterDimensionTransitionScreenEvent event) {
+                RegisterDimensionTransitionScreenEvent event) {
             event.registerIncomingEffect(
                     ModWorldgen.ALICE_IN_WONDERLAND_LEVEL,
-                    (supplier, reason) -> new com.sakurarina.sakuramemorial.client.screen.WonderlandReceivingLevelScreen(supplier, reason, true)
+                    (supplier, reason) -> new WonderlandReceivingLevelScreen(supplier, reason, true)
             );
             event.registerOutgoingEffect(
                     ModWorldgen.ALICE_IN_WONDERLAND_LEVEL,
-                    (supplier, reason) -> new com.sakurarina.sakuramemorial.client.screen.WonderlandReceivingLevelScreen(supplier, reason, false)
+                    (supplier, reason) -> new WonderlandReceivingLevelScreen(supplier, reason, false)
             );
         }
 
@@ -465,59 +599,59 @@ public class SakuraMemorial {
         public static void registerLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
             event.registerLayerDefinition(IcyModel.LAYER_LOCATION, IcyModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.WhiteRabbitModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.WhiteRabbitModel::createBodyLayer);
+                    WhiteRabbitModel.LAYER_LOCATION,
+                    WhiteRabbitModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.CardSoldierModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.CardSoldierModel::createBodyLayer);
+                    CardSoldierModel.LAYER_LOCATION,
+                    CardSoldierModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.CheshireCatModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.CheshireCatModel::createBodyLayer);
+                    CheshireCatModel.LAYER_LOCATION,
+                    CheshireCatModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.MadHatterModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.MadHatterModel::createBodyLayer);
+                    MadHatterModel.LAYER_LOCATION,
+                    MadHatterModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.MarchHareModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.MarchHareModel::createBodyLayer);
+                    MarchHareModel.LAYER_LOCATION,
+                    MarchHareModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.BlueCaterpillarModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.BlueCaterpillarModel::createBodyLayer);
+                    BlueCaterpillarModel.LAYER_LOCATION,
+                    BlueCaterpillarModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.QueenOfHeartsModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.QueenOfHeartsModel::createBodyLayer);
+                    QueenOfHeartsModel.LAYER_LOCATION,
+                    QueenOfHeartsModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.JabberwockModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.JabberwockModel::createBodyLayer);
+                    JabberwockModel.LAYER_LOCATION,
+                    JabberwockModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.ChessPieceModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.ChessPieceModel::createBodyLayer);
+                    ChessPieceModel.LAYER_LOCATION,
+                    ChessPieceModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.TweedleTwinModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.TweedleTwinModel::createBodyLayer);
+                    TweedleTwinModel.LAYER_LOCATION,
+                    TweedleTwinModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.HumptyDumptyModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.HumptyDumptyModel::createBodyLayer);
+                    HumptyDumptyModel.LAYER_LOCATION,
+                    HumptyDumptyModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.DormouseModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.DormouseModel::createBodyLayer);
+                    DormouseModel.LAYER_LOCATION,
+                    DormouseModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.CroquetHedgehogModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.CroquetHedgehogModel::createBodyLayer);
+                    CroquetHedgehogModel.LAYER_LOCATION,
+                    CroquetHedgehogModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.DodoModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.DodoModel::createBodyLayer);
+                    DodoModel.LAYER_LOCATION,
+                    DodoModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.MockTurtleModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.MockTurtleModel::createBodyLayer);
+                    MockTurtleModel.LAYER_LOCATION,
+                    MockTurtleModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.GryphonModel.LAYER_LOCATION,
-                    com.sakurarina.sakuramemorial.client.model.GryphonModel::createBodyLayer);
+                    GryphonModel.LAYER_LOCATION,
+                    GryphonModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.ChessQueenModel.WHITE_LAYER,
-                    com.sakurarina.sakuramemorial.client.model.ChessQueenModel::createBodyLayer);
+                    ChessQueenModel.WHITE_LAYER,
+                    ChessQueenModel::createBodyLayer);
             event.registerLayerDefinition(
-                    com.sakurarina.sakuramemorial.client.model.ChessQueenModel.RED_LAYER,
-                    com.sakurarina.sakuramemorial.client.model.ChessQueenModel::createBodyLayer);
+                    ChessQueenModel.RED_LAYER,
+                    ChessQueenModel::createBodyLayer);
         }
 
         @SubscribeEvent
@@ -532,71 +666,71 @@ public class SakuraMemorial {
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.ASTRAL_SPIRE_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.render.AstralSpireCoreRenderer::new
+                    AstralSpireCoreRenderer::new
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.PERMAFROST_PANTHEON_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.render.PermafrostPantheonAltarRenderer::new
+                    PermafrostPantheonAltarRenderer::new
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.SOMNIUM_PLANISPHERE_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereCoreRenderer::new
+                    SomniumPlanisphereCoreRenderer::new
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.SAKURA_WONDERLAND_CORE.get(),
-                    com.sakurarina.sakuramemorial.client.render.SakuraWonderlandCoreRenderer::new
+                    SakuraWonderlandCoreRenderer::new
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.MNEMOSYNE_ATHENAEUM_CORE.get(),
-                    com.sakurarina.sakuramemorial.client.render.MnemosyneAthenaeumCoreRenderer::new
+                    MnemosyneAthenaeumCoreRenderer::new
             );
             event.registerBlockEntityRenderer(
-                    ModBlockEntities.getMnemosyneUnitType(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.LECTERN),
-                    com.sakurarina.sakuramemorial.client.render.MnemosyneLecternRenderer::new
+                    ModBlockEntities.getMnemosyneUnitType(MnemosyneUnitKind.LECTERN),
+                    MnemosyneLecternRenderer::new
             );
             event.registerBlockEntityRenderer(
                     ModBlockEntities.AUTHOR_FUMO.get(),
-                    com.sakurarina.sakuramemorial.client.render.AuthorFumoRenderer::new
+                    AuthorFumoRenderer::new
             );
             event.registerEntityRenderer(ModEntities.ICY.get(), IcyRenderer::new);
             event.registerEntityRenderer(ModEntities.WHITE_RABBIT.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.WhiteRabbitRenderer::new);
+                    WhiteRabbitRenderer::new);
             event.registerEntityRenderer(ModEntities.CARD_SOLDIER.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.CardSoldierRenderer::new);
+                    CardSoldierRenderer::new);
             event.registerEntityRenderer(ModEntities.CHESHIRE_CAT.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.CheshireCatRenderer::new);
+                    CheshireCatRenderer::new);
             event.registerEntityRenderer(ModEntities.MAD_HATTER.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.MadHatterRenderer::new);
+                    MadHatterRenderer::new);
             event.registerEntityRenderer(ModEntities.MARCH_HARE.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.MarchHareRenderer::new);
+                    MarchHareRenderer::new);
             event.registerEntityRenderer(ModEntities.BLUE_CATERPILLAR.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.BlueCaterpillarRenderer::new);
+                    BlueCaterpillarRenderer::new);
             event.registerEntityRenderer(ModEntities.QUEEN_OF_HEARTS.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.QueenOfHeartsRenderer::new);
+                    QueenOfHeartsRenderer::new);
             event.registerEntityRenderer(ModEntities.QUEEN_CARD_PROJECTILE.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.QueenCardProjectileRenderer::new);
+                    QueenCardProjectileRenderer::new);
             event.registerEntityRenderer(ModEntities.JABBERWOCK.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.JabberwockRenderer::new);
+                    JabberwockRenderer::new);
             event.registerEntityRenderer(ModEntities.CHESS_PIECE.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.ChessPieceRenderer::new);
+                    ChessPieceRenderer::new);
             event.registerEntityRenderer(ModEntities.TWEEDLE_TWIN.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.TweedleTwinRenderer::new);
+                    TweedleTwinRenderer::new);
             event.registerEntityRenderer(ModEntities.HUMPTY_DUMPTY.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.HumptyDumptyRenderer::new);
+                    HumptyDumptyRenderer::new);
             event.registerEntityRenderer(ModEntities.DORMOUSE.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.DormouseRenderer::new);
+                    DormouseRenderer::new);
             event.registerEntityRenderer(ModEntities.CROQUET_HEDGEHOG.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.CroquetHedgehogRenderer::new);
+                    CroquetHedgehogRenderer::new);
             event.registerEntityRenderer(ModEntities.DODO.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.DodoRenderer::new);
+                    DodoRenderer::new);
             event.registerEntityRenderer(ModEntities.MOCK_TURTLE.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.MockTurtleRenderer::new);
+                    MockTurtleRenderer::new);
             event.registerEntityRenderer(ModEntities.GRYPHON.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.GryphonRenderer::new);
+                    GryphonRenderer::new);
             event.registerEntityRenderer(ModEntities.WHITE_QUEEN.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.WhiteQueenRenderer::new);
+                    WhiteQueenRenderer::new);
             event.registerEntityRenderer(ModEntities.RED_QUEEN.get(),
-                    com.sakurarina.sakuramemorial.client.render.entity.RedQueenRenderer::new);
+                    RedQueenRenderer::new);
             event.registerEntityRenderer(ModEntities.ICY_BOLT.get(), IcyBoltRenderer::new);
             event.registerEntityRenderer(ModEntities.CRYSTAL_ARROW.get(),
                     ctx -> new AuroraArrowRenderer<>(ctx, AuroraArrowRenderer.CRYSTAL_ARROW_TEXTURE));
@@ -617,23 +751,23 @@ public class SakuraMemorial {
                 event.register(ModelResourceLocation.standalone(driveModel));
             }
             for (ModelResourceLocation mnemosyneObj :
-                    com.sakurarina.sakuramemorial.client.render.MnemosyneAthenaeumCoreRenderer.allObjModels()) {
+                    MnemosyneAthenaeumCoreRenderer.allObjModels()) {
                 event.register(mnemosyneObj);
             }
             for (ModelResourceLocation wonderlandObj :
-                    com.sakurarina.sakuramemorial.client.render.SakuraWonderlandCoreRenderer.allObjModels()) {
+                    SakuraWonderlandCoreRenderer.allObjModels()) {
                 event.register(wonderlandObj);
             }
             for (ModelResourceLocation somniumObj :
-                    com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereCoreRenderer.allObjModels()) {
+                    SomniumPlanisphereCoreRenderer.allObjModels()) {
                 event.register(somniumObj);
             }
             for (ModelResourceLocation permafrostObj :
-                    com.sakurarina.sakuramemorial.client.render.PermafrostPantheonAltarRenderer.allObjModels()) {
+                    PermafrostPantheonAltarRenderer.allObjModels()) {
                 event.register(permafrostObj);
             }
             for (ModelResourceLocation astralObj :
-                    com.sakurarina.sakuramemorial.client.render.AstralSpireCoreRenderer.allObjModels()) {
+                    AstralSpireCoreRenderer.allObjModels()) {
                 event.register(astralObj);
             }
         }
@@ -641,7 +775,7 @@ public class SakuraMemorial {
         @SubscribeEvent
         public static void onModifyBakingResult(ModelEvent.ModifyBakingResult event) {
             ClientModuleIconResolver.clearCache();
-            com.sakurarina.sakuramemorial.client.render.MultiblockPreviewSceneRenderer.invalidateAll();
+            MultiblockPreviewSceneRenderer.invalidateAll();
             ModelResourceLocation filledLoc = ModelResourceLocation.inventory(ModItems.FILLED_MODULE.getId());
             BakedModel existing = event.getModels().get(filledLoc);
             if (existing != null) {
@@ -654,15 +788,15 @@ public class SakuraMemorial {
             wrapConnectedRiuriPaneModel(event, ModBlocks.SAKURA_MEMORIAL_RIURI_PANE.get());
 
             // Standard 5-tile CTM blocks (base blocks without no-CTM flag, tiles/cracked tiles, chiseled blocks)
-            java.util.Set<net.minecraft.world.level.block.Block> astralTilesGroup = java.util.Set.of(
+            Set<Block> astralTilesGroup = Set.of(
                     ModBlocks.ASTRAL_TILES.get(),
                     ModBlocks.CRACKED_ASTRAL_TILES.get()
             );
-            java.util.Set<net.minecraft.world.level.block.Block> sakuraTilesGroup = java.util.Set.of(
+            Set<Block> sakuraTilesGroup = Set.of(
                     ModBlocks.SAKURA_TILES.get(),
                     ModBlocks.CRACKED_SAKURA_TILES.get()
             );
-            for (var ctmBlock : java.util.List.of(
+            for (var ctmBlock : List.of(
                     ModBlocks.SAKURA_CRYSTAL_BLOCK,
                     ModBlocks.SAKURA_CRYSTAL_TILES,
                     ModBlocks.CHISELED_SAKURA_CRYSTAL_BLOCK,
@@ -683,7 +817,7 @@ public class SakuraMemorial {
                     ModBlocks.IVORY_CHESS_TILE,
                     ModBlocks.ONYX_CHESS_TILE
             )) {
-                java.util.Set<net.minecraft.world.level.block.Block> group = java.util.Set.of();
+                Set<Block> group = Set.of();
                 if (astralTilesGroup.contains(ctmBlock.get())) {
                     group = astralTilesGroup;
                 } else if (sakuraTilesGroup.contains(ctmBlock.get())) {
@@ -693,7 +827,7 @@ public class SakuraMemorial {
             }
 
             // Axial CTM pillars
-            for (var pillarBlock : java.util.List.of(
+            for (var pillarBlock : List.of(
                     ModBlocks.SAKURA_CRYSTAL_PILLAR,
                     ModBlocks.SAKURA_PEARL_PILLAR,
                     ModBlocks.GLACIAL_PRISM_PILLAR,
@@ -709,20 +843,20 @@ public class SakuraMemorial {
             wrapStandardCtmModel(event,
                     ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(),
                     "astral_convergence_spire_casing",
-                    java.util.Set.of());
+                    Set.of());
 
             // Astral Convergence Spire unified cross-block CTM across Controller & ALL functional wall units
-            java.util.Set<net.minecraft.world.level.block.Block> spireWallGroup =
-                    com.sakurarina.sakuramemorial.multiblock.AstralSpireBlueprint.getWallCtmBlockSet();
+            Set<Block> spireWallGroup =
+                    AstralSpireBlueprint.getWallCtmBlockSet();
             wrapSpireWallCtmModel(event, ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get(),
                     "astral_convergence_spire_core", true, spireWallGroup);
-            for (var kind : com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.values()) {
-                net.minecraft.world.level.block.Block blk = kind.getBlockOrNull();
+            for (var kind : AstralSpireUnitKind.values()) {
+                Block blk = kind.getBlockOrNull();
                 if (blk != null) {
                     wrapSpireWallCtmModel(event, blk, kind.getId(), false, spireWallGroup);
                 }
             }
-            for (var tier : com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.values()) {
+            for (var tier : AstralSpireCellTier.values()) {
                 wrapSpireWallCtmModel(event, tier.getBlock(), tier.getId(), false, spireWallGroup);
             }
 
@@ -730,30 +864,30 @@ public class SakuraMemorial {
             wrapStandardCtmModel(event,
                     ModBlocks.PERMAFROST_PANTHEON_CASING.get(),
                     "permafrost_pantheon_casing",
-                    java.util.Set.of());
+                    Set.of());
             wrapPermafrostIridescentGlassModel(event, ModBlocks.PERMAFROST_PANTHEON_IRIDESCENT_GLASS.get());
 
             // Permafrost Pantheon unified cross-block 32x32 CTM across Controller & ALL functional units
-            java.util.Set<net.minecraft.world.level.block.Block> pantheonWallGroup =
-                    com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonBlueprint.getWallCtmBlockSet();
+            Set<Block> pantheonWallGroup =
+                    PermafrostPantheonBlueprint.getWallCtmBlockSet();
             wrapPantheonWallCtmModel(event, ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get(),
                     "permafrost_pantheon_core", true, pantheonWallGroup);
-            for (var kind : com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.values()) {
-                net.minecraft.world.level.block.Block blk = kind.getBlockOrNull();
+            for (var kind : PermafrostPantheonUnitKind.values()) {
+                Block blk = kind.getBlockOrNull();
                 if (blk != null) {
                     wrapPantheonWallCtmModel(event, blk, kind.getId(), false, pantheonWallGroup);
                 }
             }
 
             // Somnium Planisphere unified cross-block 32x32 CTM across Casing, Controller & ALL functional units
-            java.util.Set<net.minecraft.world.level.block.Block> planisphereWallGroup =
-                    com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereBlueprint.getWallCtmBlockSet();
+            Set<Block> planisphereWallGroup =
+                    SomniumPlanisphereBlueprint.getWallCtmBlockSet();
             wrapPlanisphereWallCtmModel(event, ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(),
                     "somnium_planisphere_casing", false, false, planisphereWallGroup);
             wrapPlanisphereWallCtmModel(event, ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get(),
                     "somnium_planisphere_core", true, true, planisphereWallGroup);
-            for (var kind : com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.values()) {
-                net.minecraft.world.level.block.Block blk = kind.getBlockOrNull();
+            for (var kind : SomniumPlanisphereUnitKind.values()) {
+                Block blk = kind.getBlockOrNull();
                 if (blk != null) {
                     wrapPlanisphereWallCtmModel(event, blk, kind.getId(), false, true, planisphereWallGroup);
                 }
@@ -763,13 +897,13 @@ public class SakuraMemorial {
             wrapStandardCtmModel(event,
                     ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(),
                     "sakura_wonderland_border_block",
-                    java.util.Set.of());
-            java.util.Set<net.minecraft.world.level.block.Block> wonderlandWallGroup =
-                    com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandBlueprint.getWallCtmBlockSet();
+                    Set.of());
+            Set<Block> wonderlandWallGroup =
+                    SakuraWonderlandBlueprint.getWallCtmBlockSet();
             wrapWonderlandWallCtmModel(event, ModBlocks.SAKURA_WONDERLAND_CORE.get(),
                     "sakura_wonderland_core", true, wonderlandWallGroup);
-            for (var kind : com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.values()) {
-                net.minecraft.world.level.block.Block blk = kind.getBlockOrNull();
+            for (var kind : SakuraWonderlandUnitKind.values()) {
+                Block blk = kind.getBlockOrNull();
                 if (blk != null) {
                     wrapWonderlandWallCtmModel(event, blk, kind.getId(), false, wonderlandWallGroup);
                 }
@@ -779,17 +913,17 @@ public class SakuraMemorial {
             wrapStandardCtmModel(event,
                     ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(),
                     "mnemosyne_athenaeum_casing",
-                    java.util.Set.of());
+                    Set.of());
             wrapMnemosyneStainedGlassModel(event, ModBlocks.MNEMOSYNE_ATHENAEUM_STAINED_GLASS.get());
-            java.util.Set<net.minecraft.world.level.block.Block> mnemosyneWallGroup =
-                    com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint.getWallCtmBlockSet();
+            Set<Block> mnemosyneWallGroup =
+                    MnemosyneAthenaeumBlueprint.getWallCtmBlockSet();
             wrapMnemosyneUnitCtmModel(event, ModBlocks.MNEMOSYNE_ATHENAEUM_CORE.get(), mnemosyneWallGroup);
-            for (var kind : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.values()) {
-                if (kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.LECTERN
+            for (var kind : MnemosyneUnitKind.values()) {
+                if (kind == MnemosyneUnitKind.LECTERN
                         || !kind.isRegistered()) {
                     continue;
                 }
-                net.minecraft.world.level.block.Block blk = kind.getBlockOrNull();
+                Block blk = kind.getBlockOrNull();
                 if (blk != null) {
                     wrapMnemosyneUnitCtmModel(event, blk, mnemosyneWallGroup);
                 }
@@ -798,46 +932,46 @@ public class SakuraMemorial {
 
         private static void wrapMnemosyneStainedGlassModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block
+                Block block
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.MnemosyneStainedGlassConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof MnemosyneStainedGlassConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.MnemosyneStainedGlassConnectedBakedModel(existing));
+                            new MnemosyneStainedGlassConnectedBakedModel(existing));
                 }
             }
         }
 
         private static void wrapMnemosyneUnitCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
-                java.util.Set<net.minecraft.world.level.block.Block> wallGroup
+                Block block,
+                Set<Block> wallGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.MnemosyneUnitConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof MnemosyneUnitConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.MnemosyneUnitConnectedBakedModel(existing, wallGroup));
+                            new MnemosyneUnitConnectedBakedModel(existing, wallGroup));
                 }
             }
         }
 
         private static void wrapWonderlandWallCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
+                Block block,
                 String texName,
                 boolean coreMode,
-                java.util.Set<net.minecraft.world.level.block.Block> wallGroup
+                Set<Block> wallGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.SakuraWonderlandUnitConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof SakuraWonderlandUnitConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.SakuraWonderlandUnitConnectedBakedModel(
+                            new SakuraWonderlandUnitConnectedBakedModel(
                                     existing, texName, coreMode, wallGroup));
                 }
             }
@@ -845,18 +979,18 @@ public class SakuraMemorial {
 
         private static void wrapPlanisphereWallCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
+                Block block,
                 String texName,
                 boolean controllerMode,
                 boolean supportsOnline,
-                java.util.Set<net.minecraft.world.level.block.Block> wallGroup
+                Set<Block> wallGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereUnitConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof SomniumPlanisphereUnitConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.SomniumPlanisphereUnitConnectedBakedModel(
+                            new SomniumPlanisphereUnitConnectedBakedModel(
                                     existing, texName, controllerMode, supportsOnline, wallGroup));
                 }
             }
@@ -864,17 +998,17 @@ public class SakuraMemorial {
 
         private static void wrapPantheonWallCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
+                Block block,
                 String texName,
                 boolean controllerMode,
-                java.util.Set<net.minecraft.world.level.block.Block> wallGroup
+                Set<Block> wallGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.PermafrostPantheonUnitConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof PermafrostPantheonUnitConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.PermafrostPantheonUnitConnectedBakedModel(
+                            new PermafrostPantheonUnitConnectedBakedModel(
                                     existing, texName, controllerMode, wallGroup));
                 }
             }
@@ -882,39 +1016,39 @@ public class SakuraMemorial {
 
         private static void wrapPermafrostIridescentGlassModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block
+                Block block
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.PermafrostIridescentGlassConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof PermafrostIridescentGlassConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.PermafrostIridescentGlassConnectedBakedModel(existing));
+                            new PermafrostIridescentGlassConnectedBakedModel(existing));
                 }
             }
         }
 
         private static void wrapSpireWallCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
+                Block block,
                 String texName,
                 boolean controllerMode,
-                java.util.Set<net.minecraft.world.level.block.Block> wallGroup
+                Set<Block> wallGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
-                if (existing != null && !(existing instanceof com.sakurarina.sakuramemorial.client.render.AstralSpireUnitConnectedBakedModel)) {
+                if (existing != null && !(existing instanceof AstralSpireUnitConnectedBakedModel)) {
                     event.getModels().put(loc,
-                            new com.sakurarina.sakuramemorial.client.render.AstralSpireUnitConnectedBakedModel(
+                            new AstralSpireUnitConnectedBakedModel(
                                     existing, texName, controllerMode, wallGroup));
                 }
             }
         }
 
-        private static void wrapConnectedRiuriModel(ModelEvent.ModifyBakingResult event, net.minecraft.world.level.block.Block block) {
+        private static void wrapConnectedRiuriModel(ModelEvent.ModifyBakingResult event, Block block) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
                 if (existing != null && !(existing instanceof SakuraRiuriConnectedBakedModel)) {
                     event.getModels().put(loc, new SakuraRiuriConnectedBakedModel(existing));
@@ -922,9 +1056,9 @@ public class SakuraMemorial {
             }
         }
 
-        private static void wrapConnectedRiuriPaneModel(ModelEvent.ModifyBakingResult event, net.minecraft.world.level.block.Block block) {
+        private static void wrapConnectedRiuriPaneModel(ModelEvent.ModifyBakingResult event, Block block) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
                 if (existing != null && !(existing instanceof SakuraRiuriPaneConnectedBakedModel)) {
                     event.getModels().put(loc, new SakuraRiuriPaneConnectedBakedModel(existing));
@@ -934,12 +1068,12 @@ public class SakuraMemorial {
 
         private static void wrapStandardCtmModel(
                 ModelEvent.ModifyBakingResult event,
-                net.minecraft.world.level.block.Block block,
+                Block block,
                 String texName,
-                java.util.Set<net.minecraft.world.level.block.Block> compatibleGroup
+                Set<Block> compatibleGroup
         ) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
                 if (existing != null && !(existing instanceof SakuraStandardConnectedBakedModel)) {
                     event.getModels().put(loc, new SakuraStandardConnectedBakedModel(existing, texName, compatibleGroup));
@@ -947,9 +1081,9 @@ public class SakuraMemorial {
             }
         }
 
-        private static void wrapPillarCtmModel(ModelEvent.ModifyBakingResult event, net.minecraft.world.level.block.Block block, String pillarName) {
+        private static void wrapPillarCtmModel(ModelEvent.ModifyBakingResult event, Block block, String pillarName) {
             for (var state : block.getStateDefinition().getPossibleStates()) {
-                ModelResourceLocation loc = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+                ModelResourceLocation loc = BlockModelShaper.stateToModelLocation(state);
                 BakedModel existing = event.getModels().get(loc);
                 if (existing != null && !(existing instanceof SakuraPillarConnectedBakedModel)) {
                     event.getModels().put(loc, new SakuraPillarConnectedBakedModel(existing, pillarName));
@@ -960,8 +1094,8 @@ public class SakuraMemorial {
         @SubscribeEvent
         public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event) {
             event.register(
-                    com.sakurarina.sakuramemorial.item.tooltip.InfiniteResourceTooltipComponent.class,
-                    com.sakurarina.sakuramemorial.client.tooltip.ClientInfiniteResourceTooltipComponent::new
+                    InfiniteResourceTooltipComponent.class,
+                    ClientInfiniteResourceTooltipComponent::new
             );
         }
 
@@ -972,52 +1106,52 @@ public class SakuraMemorial {
             }
             event.register(ModMenus.SAKURA_MEMORIAL_DRIVE.get(), SakuraMemorialDriveScreen::new);
             event.register(ModMenus.SAKURA_MEMORIAL_PATTERN_PROVIDER.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SakuraMemorialPatternProviderScreen::new);
+                    SakuraMemorialPatternProviderScreen::new);
             event.register(ModMenus.LOOKING_GLASS_PATTERN_PROVIDER.get(),
-                    com.sakurarina.sakuramemorial.client.screen.LookingGlassPatternProviderScreen::new);
+                    LookingGlassPatternProviderScreen::new);
             event.register(ModMenus.CHRONO_WATCH_ACCELERATOR.get(),
-                    com.sakurarina.sakuramemorial.client.screen.ChronoWatchAcceleratorScreen::new);
+                    ChronoWatchAcceleratorScreen::new);
             event.register(ModMenus.FOUR_SUIT_CELESTIAL_ANCHOR.get(),
-                    com.sakurarina.sakuramemorial.client.screen.FourSuitCelestialAnchorScreen::new);
+                    FourSuitCelestialAnchorScreen::new);
             event.register(ModMenus.SAKURA_MEMORIAL_INTERFACE.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen::new);
+                    SakuraMemorialInterfaceScreen::new);
             event.register(ModMenus.ASTRAL_SPIRE_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen::new);
+                    AstralSpireControllerScreen::new);
             event.register(ModMenus.ASTRAL_SPIRE_DOWNLOAD.get(),
-                    com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen::new);
+                    AstralSpireDownloadScreen::new);
             event.register(ModMenus.PERMAFROST_PANTHEON_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen::new);
+                    PermafrostPantheonControllerScreen::new);
             event.register(ModMenus.PERMAFROST_PANTHEON_UNIT.get(),
-                    com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonUnitScreen::new);
+                    PermafrostPantheonUnitScreen::new);
             event.register(ModMenus.SOMNIUM_PLANISPHERE_CONTROLLER.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen::new);
+                    SomniumPlanisphereControllerScreen::new);
             event.register(ModMenus.SOMNIUM_CRAFT_CONFIRM.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen::new);
+                    SomniumCraftConfirmScreen::new);
             event.register(ModMenus.SOMNIUM_IGNORE_COMPONENT_UNIT.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen::new);
+                    SomniumIgnoreComponentUnitScreen::new);
             event.register(ModMenus.SAKURA_WONDERLAND_CORE.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandCoreScreen::new);
+                    SakuraWonderlandCoreScreen::new);
             event.register(ModMenus.SAKURA_WONDERLAND_PATTERN_UNIT.get(),
-                    com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandPatternUnitScreen::new);
+                    SakuraWonderlandPatternUnitScreen::new);
             event.register(ModMenus.MULTIBLOCK_LINK_UNIT.get(),
-                    com.sakurarina.sakuramemorial.client.screen.MultiblockLinkScreen::new);
+                    MultiblockLinkScreen::new);
             event.register(ModMenus.MNEMOSYNE_CORE.get(),
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneCoreScreen::new);
+                    MnemosyneCoreScreen::new);
             event.register(ModMenus.MNEMOSYNE_NODE.get(),
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneNodeScreen::new);
+                    MnemosyneNodeScreen::new);
             event.register(ModMenus.MNEMOSYNE_IO_PORT.get(),
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneIoPortScreen::new);
+                    MnemosyneIoPortScreen::new);
             event.register(ModMenus.MNEMOSYNE_UNIT_CONFIG.get(),
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen::new);
-            event.<com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu, com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen>register(
+                    MnemosyneUnitConfigScreen::new);
+            event.<MnemosyneLecternMenu, MnemosyneLecternScreen>register(
                     ModMenus.MNEMOSYNE_LECTERN.get(), (menu, inv, title) -> {
-                        appeng.client.gui.style.ScreenStyle style =
-                                appeng.client.gui.style.StyleManager.loadStyleDoc("/screens/sakuramemorial/mnemosyne_lectern.json");
-                        if (com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge.isLoaded()) {
-                            return com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibClientCompat
+                        ScreenStyle style =
+                                StyleManager.loadStyleDoc("/screens/sakuramemorial/mnemosyne_lectern.json");
+                        if (Ae2WtLibBridge.isLoaded()) {
+                            return Ae2WtLibClientCompat
                                     .createWutLecternScreen(menu, inv, title, style);
                         }
-                        return new com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen(menu, inv, title, style);
+                        return new MnemosyneLecternScreen(menu, inv, title, style);
                     });
         }
 
@@ -1038,7 +1172,7 @@ public class SakuraMemorial {
             event.registerItem(new IClientItemExtensions() {
                 @Override
                 public BlockEntityWithoutLevelRenderer getCustomRenderer() {
-                    return com.sakurarina.sakuramemorial.client.render.AuthorFumoRenderer.getItemRenderer();
+                    return AuthorFumoRenderer.getItemRenderer();
                 }
             }, ModBlocks.AUTHOR_FUMO.asItem(),
                     ModBlocks.RIURI_FUMO.asItem(),
@@ -1061,12 +1195,12 @@ public class SakuraMemorial {
             for (ModFluids.FluidEntry entry : ModFluids.ALL_FLUIDS) {
                 event.registerFluidType(new IClientFluidTypeExtensions() {
                     @Override
-                    public net.minecraft.resources.ResourceLocation getStillTexture() {
+                    public ResourceLocation getStillTexture() {
                         return entry.stillTexture();
                     }
 
                     @Override
-                    public net.minecraft.resources.ResourceLocation getFlowingTexture() {
+                    public ResourceLocation getFlowingTexture() {
                         return entry.flowTexture();
                     }
 

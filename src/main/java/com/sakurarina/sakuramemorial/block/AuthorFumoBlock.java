@@ -39,6 +39,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Interactive sitting 3D Author Fumo plushie inspired by AE2LT/ECOP Fumos.
@@ -166,7 +167,7 @@ public class AuthorFumoBlock extends BaseEntityBlock implements SimpleWaterlogge
                     be.toggleSpinning();
                 }
                 sl.playSound(null, pos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.AUTHOR_FUMO_PAT.get(), SoundSource.BLOCKS, 0.95F,
+                        ModSounds.AUTHOR_FUMO_PAT.get(), SoundSource.BLOCKS, 0.95F,
                         1.0F);
                 sl.sendParticles(ParticleTypes.HEART,
                         pos.getX() + 0.5, pos.getY() + 0.95, pos.getZ() + 0.5, 4, 0.25, 0.2, 0.25, 0.02);

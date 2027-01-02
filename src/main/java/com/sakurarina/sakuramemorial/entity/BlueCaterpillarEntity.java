@@ -28,6 +28,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * The philosophical Blue Caterpillar of the Tulgey Mushroom Wood.
@@ -68,7 +70,7 @@ public class BlueCaterpillarEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.8D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 0.8D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.5D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -153,6 +155,6 @@ public class BlueCaterpillarEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.BLUE_CATERPILLAR_DEATH.get();
+        return ModSounds.BLUE_CATERPILLAR_DEATH.get();
     }
 }

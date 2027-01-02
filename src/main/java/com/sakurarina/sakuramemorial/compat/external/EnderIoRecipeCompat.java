@@ -24,6 +24,10 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /**
  * Isolated soft-dependency adapter for EnderIO recipes:
@@ -45,7 +49,7 @@ public final class EnderIoRecipeCompat {
             MachineDynamicMatch.OutputSink sink
     ) {
         // 強化 SAG Mill 副產物與機率處理（先以全部可能輸出檢查空間，執行時逐批擲骰副產物機率）
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SAG_MILL_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SAG_MILL_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "input", Ingredient.class);
@@ -154,7 +158,7 @@ public final class EnderIoRecipeCompat {
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<Ingredient> ingredients = new ArrayList<>();
@@ -235,7 +239,7 @@ public final class EnderIoRecipeCompat {
     ) {
         record SingleRecipeEntry(Ingredient ingredient, int reqCount, ItemStack output, double energy) {}
         List<SingleRecipeEntry> singleRecipes = new ArrayList<>();
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<Ingredient> ingredients = new ArrayList<>();
@@ -352,7 +356,7 @@ public final class EnderIoRecipeCompat {
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SLICING_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SLICING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<Ingredient> ingredients = new ArrayList<>();
@@ -430,10 +434,10 @@ public final class EnderIoRecipeCompat {
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
-        net.minecraft.world.item.Item filledVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:filled_soul_vial"));
-        net.minecraft.world.item.Item emptyVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:empty_soul_vial"));
+        Item filledVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:filled_soul_vial"));
+        Item emptyVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:empty_soul_vial"));
         int vialSlot = -1;
-        if (filledVial != net.minecraft.world.item.Items.AIR) {
+        if (filledVial != Items.AIR) {
             for (int s = 0; s < inputItems.getSlots(); s++) {
                 if (inputItems.getStackInSlot(s).is(filledVial)) {
                     vialSlot = s;
@@ -442,7 +446,7 @@ public final class EnderIoRecipeCompat {
             }
         }
 
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SOUL_BINDING_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SOUL_BINDING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "input", Ingredient.class);
@@ -489,7 +493,7 @@ public final class EnderIoRecipeCompat {
                 for (int b = maxBatch; b >= 1; b--) {
                     List<ItemStack> outs = new ArrayList<>();
                     outs.addAll(MachineDynamicMatch.scaleOutputs(List.of(result), b));
-                    if (emptyVial != net.minecraft.world.item.Items.AIR) {
+                    if (emptyVial != Items.AIR) {
                         outs.addAll(MachineDynamicMatch.scaleOutputs(List.of(new ItemStack(emptyVial, 1)), b));
                     }
                     if (sink.canFit(outs, Optional.empty())) {
@@ -505,7 +509,7 @@ public final class EnderIoRecipeCompat {
                                     xpPlan.consume().accept(finalBatch);
                                     List<ItemStack> delivered = new ArrayList<>();
                                     delivered.addAll(MachineDynamicMatch.scaleOutputs(List.of(outCopy), finalBatch));
-                                    if (emptyVial != net.minecraft.world.item.Items.AIR) {
+                                    if (emptyVial != Items.AIR) {
                                         delivered.addAll(MachineDynamicMatch.scaleOutputs(List.of(new ItemStack(emptyVial, 1)), finalBatch));
                                     }
                                     sink.deliver(delivered, Optional.empty());
@@ -593,8 +597,8 @@ public final class EnderIoRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectSagMillJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ENDERIO_CRUSHING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SAG_MILL_TYPE_ID.toString())) {
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ENDERIO_CRUSHING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SAG_MILL_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "input", Ingredient.class);
@@ -635,8 +639,8 @@ public final class EnderIoRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectSlicingAndSoulBindingJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient sliceMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ENDERIO_SLICING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SLICING_TYPE_ID.toString())) {
+        Ingredient sliceMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ENDERIO_SLICING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SLICING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<SizedIngredient> inputs = new ArrayList<>();
@@ -682,10 +686,10 @@ public final class EnderIoRecipeCompat {
             }
         }
 
-        Ingredient soulMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ENDERIO_SOUL_BINDING);
-        net.minecraft.world.item.Item filledVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:filled_soul_vial"));
-        net.minecraft.world.item.Item emptyVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:empty_soul_vial"));
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SOUL_BINDING_TYPE_ID.toString())) {
+        Ingredient soulMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ENDERIO_SOUL_BINDING);
+        Item filledVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:filled_soul_vial"));
+        Item emptyVial = BuiltInRegistries.ITEM.get(ResourceLocation.parse("enderio:empty_soul_vial"));
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SOUL_BINDING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "input", Ingredient.class);
@@ -707,12 +711,12 @@ public final class EnderIoRecipeCompat {
                 }
                 List<SizedIngredient> inputs = new ArrayList<>();
                 inputs.add(new SizedIngredient(input, 1));
-                if (filledVial != net.minecraft.world.item.Items.AIR) {
+                if (filledVial != Items.AIR) {
                     inputs.add(SizedIngredient.of(filledVial, 1));
                 }
                 List<ItemStack> outs = new ArrayList<>();
                 outs.add(out);
-                if (emptyVial != net.minecraft.world.item.Items.AIR) {
+                if (emptyVial != Items.AIR) {
                     outs.add(new ItemStack(emptyVial, 1));
                 }
                 int xpLevels = extractExperienceLevels(recipe);
@@ -745,9 +749,9 @@ public final class EnderIoRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectAlloySmelterJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient mod2x = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ALLOYING_2X);
-        Ingredient mod3x = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ALLOYING_3X);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
+        Ingredient mod2x = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ALLOYING_2X);
+        Ingredient mod3x = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ALLOYING_3X);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<SizedIngredient> inputs = new ArrayList<>();
@@ -802,8 +806,8 @@ public final class EnderIoRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectSingleItemSmeltingJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ENDERIO_SMELTING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ENDERIO_SMELTING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ALLOY_SMELTER_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<SizedIngredient> inputs = new ArrayList<>();

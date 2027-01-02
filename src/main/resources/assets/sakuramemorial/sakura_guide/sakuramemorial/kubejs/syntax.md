@@ -35,7 +35,7 @@ The `.xxx()` calls attached to the end are **chained methods**—you can put the
 - **Generic singleblock serializer**: `machine_processing(machine_id, outputs, inputs)`
 - **Endgame multiblock**: `permafrost_pantheon(outputs, inputs)`
 
-> ⚠️ The Sakura Generator and Sakura Galvanizer do **not** have recipe schemas. Check the [Machine Support Table](machines.md) to see which machines support fluids, AE Keys, chemicals, and custom recipes.
+> ⚠ The Sakura Generator and Sakura Galvanizer do **not** have recipe schemas. Check the [Machine Support Table](machines.md) to see which machines support fluids, AE Keys, chemicals, and custom recipes.
 
 ## Singleblock Parameter Reference
 - **Outputs**：Syntax：1st argument ｜ Type：Item array ｜ Default：`[]` ｜ Description：Items produced when done
@@ -70,7 +70,7 @@ The `.xxx()` calls attached to the end are **chained methods**—you can put the
 - `Fluid.of('minecraft:water', 1000)`：Alternative syntax
 
 
-> ⚠️ Leaving out the amount (e.g., `'minecraft:water'`) defaults to **1,000 mB**.
+> ⚠ Leaving out the amount (e.g., `'minecraft:water'`) defaults to **1,000 mB**.
 
 ## AE2 Generic Key Syntax (`generic_key_inputs` / `generic_key_outputs`)
 Supported by the **Sakura Dreamweaver** and the **Permafrost Pantheon**. Each entry can be written in four ways:

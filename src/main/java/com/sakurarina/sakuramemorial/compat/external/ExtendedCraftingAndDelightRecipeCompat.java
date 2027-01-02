@@ -23,6 +23,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
+import net.neoforged.neoforge.common.crafting.CompoundIngredient;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 /**
  * Isolated reflection-based soft-dependency compat for:
@@ -426,7 +429,7 @@ public final class ExtendedCraftingAndDelightRecipeCompat {
     }
 
     private static Collection<? extends RecipeHolder<?>> getRecipes(Level level, String typeId) {
-        return com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId);
+        return GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId);
     }
 
     private static Object invokeNoArg(Object target, String methodName) {
@@ -575,14 +578,14 @@ public final class ExtendedCraftingAndDelightRecipeCompat {
             }
             // Build count-agnostic ingredient that preserves DataComponents/NBT if present
             if (matchingStacks.length == 1 && !probe.isComponentsPatchEmpty()) {
-                return net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, probe);
+                return DataComponentIngredient.of(false, probe);
             }
             List<Ingredient> parts = new ArrayList<>(matchingStacks.length);
             for (ItemStack ms : matchingStacks) {
                 if (!ms.isEmpty()) {
                     ItemStack one = ms.copyWithCount(1);
                     if (!one.isComponentsPatchEmpty()) {
-                        parts.add(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, one));
+                        parts.add(DataComponentIngredient.of(false, one));
                     } else {
                         parts.add(Ingredient.of(one));
                     }
@@ -592,7 +595,7 @@ public final class ExtendedCraftingAndDelightRecipeCompat {
                 return parts.getFirst();
             }
             if (!parts.isEmpty()) {
-                return net.neoforged.neoforge.common.crafting.CompoundIngredient.of(parts.toArray(new Ingredient[0]));
+                return CompoundIngredient.of(parts.toArray(new Ingredient[0]));
             }
         }
         return raw;

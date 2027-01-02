@@ -23,6 +23,7 @@ import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import java.math.BigInteger;
 
 /**
  * {@link ICellHandler} adapter allowing <b>Mnemosyne Athenaeum</b> finite/tiered/bulk/unstackable/overflow/omniverse
@@ -229,9 +230,9 @@ public final class MnemosyneStorageUnitCellHandler implements ICellHandler {
         }
 
         @Override
-        public java.math.BigInteger insertBig(AEKey what, java.math.BigInteger amount, Actionable mode, IActionSource source) {
+        public BigInteger insertBig(AEKey what, BigInteger amount, Actionable mode, IActionSource source) {
             if (amount == null || amount.signum() <= 0) {
-                return java.math.BigInteger.ZERO;
+                return BigInteger.ZERO;
             }
             if (delegate == null) {
                 if (mode == Actionable.SIMULATE) {
@@ -242,7 +243,7 @@ public final class MnemosyneStorageUnitCellHandler implements ICellHandler {
                 }
                 ensureDelegateForWrite();
             }
-            java.math.BigInteger inserted = delegate.insertBig(what, amount, mode, source);
+            BigInteger inserted = delegate.insertBig(what, amount, mode, source);
             if (mode == Actionable.MODULATE && inserted.signum() > 0) {
                 onChanged();
             }
@@ -250,12 +251,12 @@ public final class MnemosyneStorageUnitCellHandler implements ICellHandler {
         }
 
         @Override
-        public java.math.BigInteger extractBig(AEKey what, java.math.BigInteger amount, Actionable mode, IActionSource source) {
+        public BigInteger extractBig(AEKey what, BigInteger amount, Actionable mode, IActionSource source) {
             MnemosyneUnitStorage del = resolveDelegate();
             if (del == null || amount == null || amount.signum() <= 0) {
-                return java.math.BigInteger.ZERO;
+                return BigInteger.ZERO;
             }
-            java.math.BigInteger extracted = del.extractBig(what, amount, mode, source);
+            BigInteger extracted = del.extractBig(what, amount, mode, source);
             if (mode == Actionable.MODULATE && extracted.signum() > 0) {
                 onChanged();
             }
@@ -263,9 +264,9 @@ public final class MnemosyneStorageUnitCellHandler implements ICellHandler {
         }
 
         @Override
-        public java.math.BigInteger getBigAmount(AEKey what) {
+        public BigInteger getBigAmount(AEKey what) {
             MnemosyneUnitStorage del = resolveDelegate();
-            return del != null ? del.getBigAmount(what) : java.math.BigInteger.ZERO;
+            return del != null ? del.getBigAmount(what) : BigInteger.ZERO;
         }
 
         @Override

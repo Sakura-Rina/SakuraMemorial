@@ -46,6 +46,15 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
 import java.util.List;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey;
+import com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity;
+import com.sakurarina.sakuramemorial.client.ClientModuleNameResolver;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import java.util.Locale;
+import net.neoforged.fml.ModList;
 
 /**
  * AE2-styled screen for all 8 Sakura Memorial machines.
@@ -246,7 +255,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
 
     public void setWhitelistSlotFromClient(int slotIndex, ItemStack stack) {
         if (slotIndex < 0
-                || slotIndex >= com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.WHITELIST_SLOTS) {
+                || slotIndex >= SakuraMachineBlockEntity.WHITELIST_SLOTS) {
             return;
         }
         ItemStack ghost = (stack == null || stack.isEmpty()) ? ItemStack.EMPTY : stack.copyWithCount(1);
@@ -656,12 +665,12 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
         int multTenths = menu.getGeneratorCoolantMultiplierTenths();
         double mult = Math.max(1.0, multTenths / 10.0);
         long passiveAe = Math.round(
-                (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getGeneratorPassiveAePerTick()
+                (double) SakuraServerConfig.getGeneratorPassiveAePerTick()
                         * mult);
         String multSuffix = multTenths > 10
                 ? (multTenths % 10 == 0
                         ? " (x" + (multTenths / 10) + ")"
-                        : String.format(java.util.Locale.ROOT, " (x%.1f)", mult))
+                        : String.format(Locale.ROOT, " (x%.1f)", mult))
                 : "";
         if (totalAe <= 0L) {
             return "0 AE/t";
@@ -678,7 +687,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
         int multTenths = menu.getGeneratorCoolantMultiplierTenths();
         double mult = Math.max(1.0, multTenths / 10.0);
         long passiveAe = Math.round(
-                (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getGeneratorPassiveAePerTick()
+                (double) SakuraServerConfig.getGeneratorPassiveAePerTick()
                         * mult);
         String powerStr = buildGeneratorPowerText();
         int color;
@@ -849,7 +858,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
         guiGraphics.fill(px + 1, py + 1, px + 2, py + WHITELIST_PANEL_H - 1, 0xFFEDDCE4);
 
         var be = menu.getBlockEntity();
-        for (int i = 0; i < com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
+        for (int i = 0; i < SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
             int sx = getWhitelistSlotX(i);
             int sy = getWhitelistSlotY(i);
             boolean hovered = isInside(mouseX, mouseY, sx, sy, 18, 18);
@@ -1429,7 +1438,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
                         menu.containerId, ConfigureMachineIoPayload.ACTION_TOGGLE_WHITELIST_MATCH_COMPONENTS, 0));
                 return true;
             }
-            for (int i = 0; i < com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
+            for (int i = 0; i < SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
                 int sx = getWhitelistSlotX(i);
                 int sy = getWhitelistSlotY(i);
                 if (isInside(mouseX, mouseY, sx, sy, 18, 18)) {
@@ -1659,8 +1668,8 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
         return -1;
     }
 
-    private static boolean isMbGenericKey(appeng.api.stacks.AEKey key) {
-        if (key instanceof appeng.api.stacks.AEFluidKey) {
+    private static boolean isMbGenericKey(AEKey key) {
+        if (key instanceof AEFluidKey) {
             return true;
         }
         String clsName = key.getClass().getName();
@@ -1671,14 +1680,14 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
         if (amount >= 1_000_000L) {
             double kb = amount / 1_000_000.0;
             return (kb == Math.floor(kb)
-                    ? String.format(java.util.Locale.ROOT, "%.0fKB", kb)
-                    : String.format(java.util.Locale.ROOT, "%.1fKB", kb));
+                    ? String.format(Locale.ROOT, "%.0fKB", kb)
+                    : String.format(Locale.ROOT, "%.1fKB", kb));
         }
         if (amount >= 1_000L && amount % 100L == 0L) {
             double b = amount / 1_000.0;
             return (b == Math.floor(b)
-                    ? String.format(java.util.Locale.ROOT, "%.0fB", b)
-                    : String.format(java.util.Locale.ROOT, "%.1fB", b));
+                    ? String.format(Locale.ROOT, "%.0fB", b)
+                    : String.format(Locale.ROOT, "%.1fB", b));
         }
         return amount + "mB";
     }
@@ -1699,7 +1708,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
             String label;
             if (isMbGenericKey(stack.what())) {
                 label = formatMbSlotAmount(stack.amount());
-            } else if (stack.what() instanceof com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey
+            } else if (stack.what() instanceof SakuraMemorialKey
                     && stack.amount() < 10_000L) {
                 label = Long.toString(stack.amount());
             } else {
@@ -1739,9 +1748,9 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
                     lines.add(stack.what().getDisplayName().copy().withStyle(ChatFormatting.WHITE));
                     String amountText;
                     if (isMbGenericKey(stack.what())) {
-                        amountText = String.format(java.util.Locale.ROOT, "%,d mB", stack.amount());
-                    } else if (stack.what() instanceof com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey) {
-                        amountText = String.format(java.util.Locale.ROOT, "%,d", stack.amount());
+                        amountText = String.format(Locale.ROOT, "%,d mB", stack.amount());
+                    } else if (stack.what() instanceof SakuraMemorialKey) {
+                        amountText = String.format(Locale.ROOT, "%,d", stack.amount());
                     } else {
                         amountText = stack.what().formatAmount(stack.amount(), AmountFormat.FULL);
                     }
@@ -1815,7 +1824,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
     protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
         List<Component> lines = super.getTooltipFromContainerItem(stack);
         if (this.hoveredSlot != null && this.hoveredSlot.hasItem() && menu.isInputOrOutputSlot(this.hoveredSlot)) {
-            String exact = String.format(java.util.Locale.ROOT, "%,d", stack.getCount());
+            String exact = String.format(Locale.ROOT, "%,d", stack.getCount());
             lines.add(Component.translatable("gui.sakuramemorial.exact_count", exact)
                     .withStyle(ChatFormatting.YELLOW));
         }
@@ -1989,7 +1998,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
                 guiGraphics.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
             }
-            for (int i = 0; i < com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
+            for (int i = 0; i < SakuraMachineBlockEntity.WHITELIST_SLOTS; i++) {
                 int sx = getWhitelistSlotX(i);
                 int sy = getWhitelistSlotY(i);
                 if (isInside(mouseX, mouseY, sx, sy, 18, 18)) {
@@ -2150,7 +2159,7 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
 
         // Progress bar tooltip (when JEI is loaded, progress is merged into JEI's
         // clickable area tooltip to avoid overlap)
-        if (!net.neoforged.fml.ModList.get().isLoaded("jei") && isInside(mouseX, mouseY,
+        if (!ModList.get().isLoaded("jei") && isInside(mouseX, mouseY,
                 leftPos + machineType.getProgressX(),
                 topPos + machineType.getProgressY(),
                 18, 18)) {
@@ -2293,16 +2302,16 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
                 moduleNames.add(deferredItem.get().getDescription());
             }
         }
-        for (var group : com.sakurarina.sakuramemorial.module.ModuleRecipeGroups
+        for (var group : ModuleRecipeGroups
                 .getBuiltinGroupsForMachine(machineType)) {
-            if (!com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.isGroupAllowedInMachine(machineType,
+            if (!ModuleRecipeGroups.isGroupAllowedInMachine(machineType,
                     group)) {
                 continue;
             }
-            if (com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.isMoldGroup(group)) {
+            if (ModuleRecipeGroups.isMoldGroup(group)) {
                 acceptsMolds = true;
             } else {
-                moduleNames.add(com.sakurarina.sakuramemorial.client.ClientModuleNameResolver
+                moduleNames.add(ClientModuleNameResolver
                         .resolveGroupDisplayName(group));
             }
         }
@@ -2414,11 +2423,11 @@ public class SakuraMachineScreen extends AbstractContainerScreen<SakuraMachineMe
             lines.add(Component.literal(MachineUpgradeStats.formatCompactNumber(fluid.getAmount())
                     + " / " + MachineUpgradeStats.formatCompactNumber(capacity) + " mB")
                     .withStyle(ChatFormatting.AQUA));
-            double mult = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.getCoolantMultiplier(fluid);
+            double mult = GeneratorFuelHelper.getCoolantMultiplier(fluid);
             if (mult > 1.0) {
                 String multStr = (mult == Math.floor(mult))
                         ? Integer.toString((int) mult)
-                        : String.format(java.util.Locale.ROOT, "%.1f", mult);
+                        : String.format(Locale.ROOT, "%.1f", mult);
                 lines.add(Component.translatable("gui.sakuramemorial.fluid_coolant_mult", multStr)
                         .withStyle(ChatFormatting.GREEN));
             }

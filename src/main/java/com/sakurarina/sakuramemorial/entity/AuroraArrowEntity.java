@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Shared base class for all four Aurora Bow projectile entities.
@@ -134,7 +135,7 @@ public abstract class AuroraArrowEntity extends AbstractArrow {
         if (this.level().isClientSide) {
             ParticleOptions trail = getTrailParticle();
             if (trail != null && shouldSpawnTrail()) {
-                int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+                int count = SakuraClientConfig
                         .scaleParticleCount(2, this.random);
                 if (count > 0) {
                     Vec3 vel = this.getDeltaMovement();

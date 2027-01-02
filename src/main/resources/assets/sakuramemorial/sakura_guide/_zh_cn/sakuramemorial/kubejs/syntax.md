@@ -35,7 +35,7 @@ navigation:
 - **通用单方块序列化器**：`machine_processing(机器ID, 产物数组, 原料数组)`
 - **终局多方块**：`permafrost_pantheon(产物数组, 原料数组)`
 
-> ⚠️ 繁樱聚能仪与繁樱凝能仪 **没有** 配方 Schema。各机器是否支持流体、AE 键与化学品，请参阅 [各机器支持表](machines.md)。
+> ⚠ 繁樱聚能仪与繁樱凝能仪 **没有** 配方 Schema。各机器是否支持流体、AE 键与化学品，请参阅 [各机器支持表](machines.md)。
 
 ## 单方块参数一览
 - **产物**：写法：第 1 个参数 ｜ 类型：物品数组 ｜ 默认值：`[]` ｜ 说明：完成后产出的物品
@@ -70,7 +70,7 @@ navigation:
 - `Fluid.of('minecraft:water', 1000)`：另一种写法
 
 
-> ⚠️ 不写数量（例如只写 `'minecraft:water'`）时，默认是 **1000 mB**。
+> ⚠ 不写数量（例如只写 `'minecraft:water'`）时，默认是 **1000 mB**。
 
 ## AE2 Generic Key 写法（`generic_key_inputs`／`generic_key_outputs`）
 支持 **繁樱织梦仪** 与 **永冻圣殿**，每个元素可使用以下四种格式：

@@ -19,6 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.Arrays;
 
 /**
  * Client-side resolver for {@code sakuramemorial:filled} module visuals:
@@ -369,7 +370,7 @@ public final class ClientModuleIconResolver {
     }
 
     private static void icon(ResourceLocation group, String... candidateItemIds) {
-        List<ResourceLocation> ids = java.util.Arrays.stream(candidateItemIds)
+        List<ResourceLocation> ids = Arrays.stream(candidateItemIds)
                 .map(ResourceLocation::parse)
                 .toList();
         EXPLICIT_ICON_CANDIDATES.put(group, ids);

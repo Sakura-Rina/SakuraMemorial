@@ -21,6 +21,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 import java.util.Objects;
+import com.sakurarina.sakuramemorial.item.ModItems;
 
 /**
  * Unified container menu for all 8 Sakura Memorial AE2 machines.
@@ -498,7 +499,7 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
-            if (com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack)) {
+            if (ModItems.isPlaceholder(stack)) {
                 return 1;
             }
             if (getItemHandler() == blockEntity.getInputItems() || getItemHandler() == blockEntity.getOutputItems()) {
@@ -515,7 +516,7 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
             super.setByPlayer(newStack, oldStack);
             if (blockEntity.isAutoBalance()
                     && !newStack.isEmpty()
-                    && !com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(newStack)
+                    && !ModItems.isPlaceholder(newStack)
                     && (oldStack.isEmpty() || newStack.getCount() > oldStack.getCount())) {
                 if (getItemHandler() == blockEntity.getInputItems()
                         && blockEntity.getMachineType().supportsInputGridAutoBalance()) {
@@ -544,7 +545,7 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack) || mixerBe.isMixerReagentValidForSlot(stack);
+            return ModItems.isPlaceholder(stack) || mixerBe.isMixerReagentValidForSlot(stack);
         }
     }
 
@@ -558,12 +559,12 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack) || mixerBe.isMixerBottleValidForSlot(stack);
+            return ModItems.isPlaceholder(stack) || mixerBe.isMixerBottleValidForSlot(stack);
         }
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
-            if (com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack)) {
+            if (ModItems.isPlaceholder(stack)) {
                 return 1;
             }
             return mixerBe.getMixerBottleStackLimit(stack);
@@ -574,7 +575,7 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
             super.setByPlayer(newStack, oldStack);
             if (mixerBe.isAutoBalance()
                     && !newStack.isEmpty()
-                    && !com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(newStack)
+                    && !ModItems.isPlaceholder(newStack)
                     && (oldStack.isEmpty() || newStack.getCount() > oldStack.getCount())) {
                 mixerBe.rebalanceMixerBottleSlots();
             }
@@ -591,12 +592,12 @@ public class SakuraMachineMenu extends AbstractContainerMenu {
 
         @Override
         public boolean mayPlace(ItemStack stack) {
-            return com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack);
+            return ModItems.isPlaceholder(stack);
         }
 
         @Override
         public int getMaxStackSize(ItemStack stack) {
-            if (com.sakurarina.sakuramemorial.item.ModItems.isPlaceholder(stack)) {
+            if (ModItems.isPlaceholder(stack)) {
                 return 1;
             }
             if (outBe.getMachineType() == SakuraMachineType.SAKURA_MIXER) {

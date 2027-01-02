@@ -43,6 +43,8 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Sakura Memorial Card (繁櫻幻憶卡) — Mod-specific advanced configuration card.
@@ -188,7 +190,7 @@ public class SakuraMemoryCardItem extends Item {
                         true
                 );
                 level.playSound(null, pos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -304,7 +306,7 @@ public class SakuraMemoryCardItem extends Item {
                 );
             }
             level.playSound(null, originPos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 0.96F);
+                    ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 0.96F);
         } else if (!doChain) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.memory_card.applied_single")
@@ -312,7 +314,7 @@ public class SakuraMemoryCardItem extends Item {
                     true
             );
             level.playSound(null, originPos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.8F, 1.04F);
+                    ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.8F, 1.04F);
         } else {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.memory_card.applied_chain", targets.size())
@@ -320,7 +322,7 @@ public class SakuraMemoryCardItem extends Item {
                     true
             );
             level.playSound(null, originPos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.9F, 1.10F);
+                    ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.9F, 1.10F);
         }
     }
 
@@ -519,7 +521,7 @@ public class SakuraMemoryCardItem extends Item {
         int maxTargets = Mth.clamp(
                 data.chainLimit(),
                 SakuraMemoryCardData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
 
         return ChainMiningHelper.collectBfs(level, start, maxTargets, true, pos -> {
             BlockEntity be = level.getBlockEntity(pos);

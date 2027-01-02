@@ -24,6 +24,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * The sleepy Dormouse of the Mad Tea-Party!
@@ -57,7 +61,7 @@ public class DormouseEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.9D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 0.9D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 6.0F));
     }
 
@@ -93,7 +97,7 @@ public class DormouseEntity extends PathfinderMob {
             ItemStack gift = this.random.nextBoolean()
                     ? new ItemStack(Items.HONEYCOMB)
                     : new ItemStack(ModItems.LOOKING_GLASS_CRYSTAL.get());
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             sl.playSound(null, this.blockPosition(), SoundEvents.CAT_PURR, SoundSource.NEUTRAL, 0.85F, 1.4F);
             sl.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + 0.6, this.getZ(), 5, 0.25, 0.2, 0.25, 0.02);
@@ -111,8 +115,8 @@ public class DormouseEntity extends PathfinderMob {
     }
 
     @Override
-    protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.DORMOUSE_DEATH.get();
+    protected SoundEvent getDeathSound() {
+        return ModSounds.DORMOUSE_DEATH.get();
     }
 
     @Override

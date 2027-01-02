@@ -38,6 +38,8 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.SakuraMemorial;
+import java.math.BigInteger;
 
 /**
  * Integrates <b>Somnium Planisphere</b> dynamic-splitting Crafting CPUs cleanly
@@ -97,7 +99,7 @@ public abstract class CraftingServiceMixin {
     private static final Comparator<ICraftingCPU> SAKURAMEMORIAL$FAST_FIRST = Comparator
             .comparing((ICraftingCPU c) -> c instanceof ISomniumCraftingCpu s
                     ? s.getCoProcessorsBig()
-                    : java.math.BigInteger.valueOf(Math.max(0, c.getCoProcessors())))
+                    : BigInteger.valueOf(Math.max(0, c.getCoProcessors())))
             .reversed()
             .thenComparingLong(ICraftingCPU::getAvailableStorage);
 
@@ -105,7 +107,7 @@ public abstract class CraftingServiceMixin {
     private static final Comparator<ICraftingCPU> SAKURAMEMORIAL$FAST_LAST = Comparator
             .comparing((ICraftingCPU c) -> c instanceof ISomniumCraftingCpu s
                     ? s.getCoProcessorsBig()
-                    : java.math.BigInteger.valueOf(Math.max(0, c.getCoProcessors())))
+                    : BigInteger.valueOf(Math.max(0, c.getCoProcessors())))
             .thenComparingLong(ICraftingCPU::getAvailableStorage);
 
     @Unique
@@ -232,7 +234,7 @@ public abstract class CraftingServiceMixin {
                 long before = accepted;
                 accepted += sub.insert(what, amount - accepted, type);
                 if (accepted > before && type == Actionable.MODULATE) {
-                    com.sakurarina.sakuramemorial.SakuraMemorial.LOGGER.debug(
+                    SakuraMemorial.LOGGER.debug(
                             "[SomniumCPU] insertIntoCpus ACCEPTED {}x {} into sub-CPU {} (remaining={})",
                             accepted - before, what, sub.getSubId(), amount - accepted);
                 }

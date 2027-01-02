@@ -13,6 +13,15 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind;
+import com.sakurarina.sakuramemorial.util.ModTags;
+import net.minecraft.resources.ResourceLocation;
 
 public class ModBlockTagsProvider extends BlockTagsProvider {
 
@@ -220,7 +229,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
             }
         }
 
-        for (com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier tier : com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier.values()) {
+        for (SakuraEnergyCellTier tier : SakuraEnergyCellTier.values()) {
             tag(BlockTags.MINEABLE_WITH_PICKAXE).add(tier.getBlock());
             tag(BlockTags.NEEDS_IRON_TOOL).add(tier.getBlock());
         }
@@ -244,18 +253,18 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         spireNeth.add(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get());
         spirePick.add(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get());
         spireNeth.add(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get());
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.values()) {
+        for (var kind : AstralSpireUnitKind.values()) {
             Block b = kind.getBlockOrNull();
             if (b != null) {
                 spirePick.add(b);
                 spireNeth.add(b);
             } else {
-                var optId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
+                var optId = ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
                 spirePick.addOptional(optId);
                 spireNeth.addOptional(optId);
             }
         }
-        for (var tier : com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.values()) {
+        for (var tier : AstralSpireCellTier.values()) {
             spirePick.add(tier.getBlock());
             spireNeth.add(tier.getBlock());
         }
@@ -265,13 +274,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         spireNeth.add(ModBlocks.PERMAFROST_PANTHEON_CASING.get());
         spirePick.add(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get());
         spireNeth.add(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get());
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.values()) {
+        for (var kind : PermafrostPantheonUnitKind.values()) {
             Block b = kind.getBlockOrNull();
             if (b != null) {
                 spirePick.add(b);
                 spireNeth.add(b);
             } else {
-                var optId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
+                var optId = ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
                 spirePick.addOptional(optId);
                 spireNeth.addOptional(optId);
             }
@@ -282,7 +291,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         spireNeth.add(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get());
         spirePick.add(ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get());
         spireNeth.add(ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get());
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.values()) {
+        for (var kind : SomniumPlanisphereUnitKind.values()) {
             Block b = kind.getBlock();
             spirePick.add(b);
             spireNeth.add(b);
@@ -299,7 +308,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         spirePick.add(ModBlocks.SAKURA_WONDERLAND_CORE.get());
         spireNeth.add(ModBlocks.SAKURA_WONDERLAND_CORE.get());
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.values()) {
+        for (var kind : SakuraWonderlandUnitKind.values()) {
             Block b = kind.getBlock();
             spirePick.add(b);
             spireNeth.add(b);
@@ -314,13 +323,13 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
         spireNeth.add(ModBlocks.MNEMOSYNE_ATHENAEUM_CHANDELIER.get());
         spirePick.add(ModBlocks.MNEMOSYNE_NODE.get());
         spireNeth.add(ModBlocks.MNEMOSYNE_NODE.get());
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.values()) {
+        for (var kind : MnemosyneUnitKind.values()) {
             Block b = kind.getBlockOrNull();
             if (b != null) {
                 spirePick.add(b);
                 spireNeth.add(b);
             } else {
-                var optId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
+                var optId = ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, kind.getId());
                 spirePick.addOptional(optId);
                 spireNeth.addOptional(optId);
             }
@@ -442,7 +451,7 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
 
         diamondTag.add(ModBlocks.ASTRAL_ORE.get());
 
-        // Top-level ORES tag only (no c:ores/<material> subtags so external mods never auto-generate 3x-5x chains!)
+        // Top-level ORES tag only (omits c:ores/<material> subtags to prevent external multi-output ore processing chains)
         tag(Tags.Blocks.ORES)
                 .add(ModBlocks.LOOKING_GLASS_ORE.get())
                 .add(ModBlocks.SAKURA_ORE.get())
@@ -493,6 +502,6 @@ public class ModBlockTagsProvider extends BlockTagsProvider {
                 .add(ModBlocks.FOUR_SUIT_CELESTIAL_ANCHOR.get());
 
         // Empty tag for Cosmilite Omni-Tool (highest possible harvest tier)
-        tag(com.sakurarina.sakuramemorial.util.ModTags.Blocks.INCORRECT_FOR_COSMILITE_OMNI_TOOL);
+        tag(ModTags.Blocks.INCORRECT_FOR_COSMILITE_OMNI_TOOL);
     }
 }

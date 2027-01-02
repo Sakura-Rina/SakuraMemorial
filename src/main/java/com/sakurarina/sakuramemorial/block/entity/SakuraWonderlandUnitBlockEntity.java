@@ -34,6 +34,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Set;
+import java.util.Objects;
 
 /**
  * Unified BlockEntity for all <b>Sakura Wonderland</b> functional units:
@@ -273,7 +274,7 @@ public class SakuraWonderlandUnitBlockEntity extends BlockEntity
 
     public void setCorePos(@Nullable BlockPos pos) {
         BlockPos next = pos == null ? null : pos.immutable();
-        if (!java.util.Objects.equals(this.corePos, next)) {
+        if (!Objects.equals(this.corePos, next)) {
             this.corePos = next;
             setChanged();
         }

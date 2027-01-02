@@ -37,6 +37,8 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import org.joml.Vector3f;
 
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.entity.AuroraArrowEntity;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Global NeoForge event handlers for {@link IcyEntity}:
@@ -165,7 +167,7 @@ public final class IcyEvents {
         }
 
         // Aurora Bow arrows fired by Icy's owner completely ignore Icy
-        if (projectile instanceof com.sakurarina.sakuramemorial.entity.AuroraArrowEntity
+        if (projectile instanceof AuroraArrowEntity
                 && projectile.getOwner() != null
                 && icy.isOwnedBy(projectile.getOwner())) {
             event.setCanceled(true);
@@ -233,7 +235,7 @@ public final class IcyEvents {
         persistent.putUUID(ICY_DEFLECTED_BY_KEY, icy.getUUID());
 
         serverLevel.playSound(null, projectile.getX(), projectile.getY(), projectile.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_PARRY.get(), SoundSource.NEUTRAL, 0.8F, 1.08F);
+                ModSounds.CRYO_SABER_PARRY.get(), SoundSource.NEUTRAL, 0.8F, 1.08F);
         serverLevel.sendParticles(ICY_DEFLECT_SPARK,
                 projectile.getX(), projectile.getY(), projectile.getZ(), 8, 0.15, 0.15, 0.15, 0.0);
         serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,

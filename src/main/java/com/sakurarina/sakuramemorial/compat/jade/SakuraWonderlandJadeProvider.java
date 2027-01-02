@@ -16,6 +16,9 @@ import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import java.math.BigInteger;
+import java.util.Locale;
 
 /**
  * Jade tooltip provider for <b>Sakura Wonderland Core</b> and all Wonderland functional units.
@@ -57,7 +60,7 @@ public enum SakuraWonderlandJadeProvider implements IBlockComponentProvider, ISe
                 data.putBoolean("CatEnabled", core.isCatalysisEnabled());
                 data.putBoolean("CatActive", core.isCatalysisCurrentlyActive());
                 data.putBoolean("CatDisabled",
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L);
+                        SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L);
                 data.putInt("PatternUnits", core.getPatternUnitCount());
                 data.putInt("StoredPatterns", core.getTotalStoredPatternCount());
                 data.putInt("ValidPatterns", core.getValidPatternCount());
@@ -66,9 +69,9 @@ public enum SakuraWonderlandJadeProvider implements IBlockComponentProvider, ISe
                 data.putInt("ActiveThreads", core.getActiveThreadCount());
                 data.putInt("ByproductAcc", core.getCompletedCraftAccumulator());
                 data.putInt("ByproductCraftInterval",
-                        Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductCraftInterval()));
+                        Math.max(1, SakuraServerConfig.getWonderlandByproductCraftInterval()));
                 data.putLong("ByproductSakuraAmt",
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductSakuraAmount());
+                        SakuraServerConfig.getWonderlandByproductSakuraAmount());
                 data.putBoolean("TransferActive", core.isTransferInProgress());
                 if (core.isTransferInProgress()) {
                     data.putInt("TransferDone", core.getTransferDoneCount());
@@ -158,7 +161,7 @@ public enum SakuraWonderlandJadeProvider implements IBlockComponentProvider, ISe
         if (data.getBoolean("TransferActive")) {
             int done = data.getInt("TransferDone");
             int total = Math.max(1, data.getInt("TransferTotal"));
-            String pct = String.format(java.util.Locale.ROOT, "%.2f", Math.min(100.0, done * 100.0 / total));
+            String pct = String.format(Locale.ROOT, "%.2f", Math.min(100.0, done * 100.0 / total));
             tooltip.add(Component.translatable("gui.sakuramemorial.wonderland.transfer.progress",
                     done, total, pct).withStyle(ChatFormatting.AQUA));
         }
@@ -177,9 +180,9 @@ public enum SakuraWonderlandJadeProvider implements IBlockComponentProvider, ISe
         }
 
         if (data.contains("NetEnergyStored")) {
-            java.math.BigInteger stored = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyStored"));
-            java.math.BigInteger max = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyMax"));
-            java.math.BigInteger reserve = AstralSpireEnergyFormat.parseSafe(data.getString("MinReserveAe"));
+            BigInteger stored = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyStored"));
+            BigInteger max = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyMax"));
+            BigInteger reserve = AstralSpireEnergyFormat.parseSafe(data.getString("MinReserveAe"));
             MultiblockJadeHelper.addNetworkEnergyBar(
                     tooltip, snownee.jade.api.ui.IElementHelper.get(), stored, max, reserve);
         }

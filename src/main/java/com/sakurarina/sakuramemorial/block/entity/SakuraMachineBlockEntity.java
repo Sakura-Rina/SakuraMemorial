@@ -95,6 +95,66 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import appeng.api.networking.energy.IAEPowerStorage;
+import appeng.blockentity.networking.CreativeEnergyCellBlockEntity;
+import appeng.me.service.CraftingService;
+import com.sakurarina.sakuramemorial.SakuraMemorial;
+import com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.block.TwinStarQuantumBridgeBlock;
+import com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.DraconicEvolutionCompat;
+import com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.FluxDustRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.item.EnvironmentCardItem;
+import com.sakurarina.sakuramemorial.item.SakuraEnergyCellBlockItem;
+import com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem;
+import com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper;
+import com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter;
+import com.sakurarina.sakuramemorial.recipe.SakuraBottlingRecipeHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraHarmonizerRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper;
+import com.sakurarina.sakuramemorial.recipe.WireMoldRecipeHelper;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import java.util.Locale;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Shared BlockEntity implementation for all 8 Sakura Memorial AE2-networked
@@ -224,16 +284,16 @@ public class SakuraMachineBlockEntity extends BlockEntity
     private int genCoolantTicks = 0;
     private int genCoolantMultiplierTenths = 10;
 
-    // Task 5: Sakura Collapsor cumulative singularity compression buffer (persisted
+    // Sakura Collapsor cumulative singularity compression buffer (persisted
     // in NBT for >64 large counts)
     @Nullable
-    private net.minecraft.resources.ResourceLocation singularityRecipeId = null;
+    private ResourceLocation singularityRecipeId = null;
     private long singularityAccumulated = 0L;
 
     // Sakura Starbreaker per-slot independent breaking timers (16 parallel input slots)
     private final int[] starbreakerProgress = new int[16];
     private final int[] starbreakerMaxProgress = new int[16];
-    private final net.minecraft.world.item.Item[] starbreakerLastItem = new net.minecraft.world.item.Item[16];
+    private final Item[] starbreakerLastItem = new Item[16];
 
     /**
      * ContainerData layout (11 shorts synced to client):
@@ -388,27 +448,27 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     return true;
                 }
                 if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
-                    return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedSolidFuel(stack);
+                    return GeneratorFuelHelper.isAllowedSolidFuel(stack);
                 }
                 if (machineType == SakuraMachineType.SAKURA_STARBREAKER) {
                     ItemStack fn = functionSlot.getStackInSlot(0);
                     if (ModuleRecipeGroups.hasRecipeGroup(fn, ModuleRecipeGroups.VANILLA_TOOL_RIGHT_CLICK)) {
-                        return com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.isAllowedInput(level, stack);
+                        return SakuraStarbreakerRightClickHelper.isAllowedInput(level, stack);
                     }
                     if (ModuleRecipeGroups.hasRecipeGroup(fn, ModuleRecipeGroups.WAXING)) {
-                        return com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.isAllowedWaxingInput(stack);
+                        return SakuraStarbreakerRightClickHelper.isAllowedWaxingInput(stack);
                     }
-                    var specialMode = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    var specialMode = SakuraStarbreakerSpecialHelper
                             .detectMode(fn);
-                    if (specialMode != com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
-                        return com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    if (specialMode != SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
+                        return SakuraStarbreakerSpecialHelper
                                 .isAllowedSpecialInput(specialMode, stack);
                     }
-                    if (!(stack.getItem() instanceof net.minecraft.world.item.BlockItem bi)) {
+                    if (!(stack.getItem() instanceof BlockItem bi)) {
                         return false;
                     }
-                    net.minecraft.world.level.block.Block block = bi.getBlock();
-                    if (block == net.minecraft.world.level.block.Blocks.AIR) {
+                    Block block = bi.getBlock();
+                    if (block == Blocks.AIR) {
                         return false;
                     }
                     if (level != null) {
@@ -454,10 +514,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     return true;
                 }
                 if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
-                    return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedSolidFuel(stack);
+                    return GeneratorFuelHelper.isAllowedSolidFuel(stack);
                 }
                 if (machineType == SakuraMachineType.SAKURA_TIDEVEIL) {
-                    return com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry.isValidFishingRod(stack);
+                    return SakuraTideveilRegistry.isValidFishingRod(stack);
                 }
                 return super.isItemValid(slot, stack);
             }
@@ -491,7 +551,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     return true;
                 }
                 if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
-                    return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedSolidFuel(stack);
+                    return GeneratorFuelHelper.isAllowedSolidFuel(stack);
                 }
                 return super.isItemValid(slot, stack);
             }
@@ -569,10 +629,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
             @Override
             public boolean isFluidValid(FluidStack stack) {
                 if (machineType == SakuraMachineType.SAKURA_MIXER) {
-                    return !stack.isEmpty() && stack.getFluid() == net.minecraft.world.level.material.Fluids.WATER;
+                    return !stack.isEmpty() && stack.getFluid() == Fluids.WATER;
                 }
                 if (machineType == SakuraMachineType.SAKURA_TIDEVEIL) {
-                    return com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry.isWaterFluid(stack);
+                    return SakuraTideveilRegistry.isWaterFluid(stack);
                 }
                 return super.isFluidValid(stack);
             }
@@ -775,9 +835,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 ItemStack st = inputItems.getStackInSlot(s);
                 if (ModItems.isPlaceholder(st)
                         || (machineType == SakuraMachineType.SAKURA_STARBREAKER
-                        && (com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(st)
-                        || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isBlackHole(st)
-                        || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isWhiteHole(st)))) {
+                        && (EnvironmentCardItem.isEnvironmentCard(st)
+                        || SakuraStarbreakerSpecialHelper.isBlackHole(st)
+                        || SakuraStarbreakerSpecialHelper.isWhiteHole(st)))) {
                     continue;
                 }
                 eligibleSlots.add(s);
@@ -1052,7 +1112,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 || functionSlot.getSlots() == 0) {
             return -1;
         }
-        return com.sakurarina.sakuramemorial.compat.external.DraconicEvolutionCompat
+        return DraconicEvolutionCompat
                 .getMoldTier(functionSlot.getStackInSlot(0));
     }
 
@@ -1220,7 +1280,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             pullBatterySlotPower(1);
         }
         if (autoInput || autoOutput) {
-            int autoIoInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            int autoIoInterval = SakuraServerConfig
                     .getMachineAutoIoIntervalTicks();
             if (++autoIoTickCounter >= autoIoInterval) {
                 autoIoTickCounter = 0;
@@ -1455,7 +1515,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     }
                 }
                 if (!outMatch) {
-                    for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : r.allChemicalOutputs()) {
+                    for (ChemicalStackSpec cs : r.allChemicalOutputs()) {
                         AEKey chemKey = PhasorChemicalBridge.createAeKeyById(cs.chemicalId());
                         if (chemKey != null && GlobalRecipeSortCache.matchesWhitelistGenericKeyTarget(chemKey, target)) {
                             outMatch = true;
@@ -1777,8 +1837,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
         // from non-Generator machine battery slots, EXCEPT Sakura Memorial Energy Cells.
         ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (itemId != null
-                && com.sakurarina.sakuramemorial.SakuraMemorial.MOD_ID.equals(itemId.getNamespace())
-                && !(stack.getItem() instanceof com.sakurarina.sakuramemorial.item.SakuraEnergyCellBlockItem)) {
+                && SakuraMemorial.MOD_ID.equals(itemId.getNamespace())
+                && !(stack.getItem() instanceof SakuraEnergyCellBlockItem)) {
             return false;
         }
         return isBatteryItem(stack);
@@ -2163,7 +2223,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             DistinctGenericKeyInv targetKeyInv,
             int keySlot,
             boolean isOutputKey,
-            net.minecraft.server.level.ServerPlayer player,
+            ServerPlayer player,
             AbstractContainerMenu menu,
             boolean isExtract,
             boolean isShift) {
@@ -2172,7 +2232,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return false;
         }
         ItemStack probe = carried.copyWithCount(1);
-        if (net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(probe).isEmpty()) {
+        if (FluidUtil.getFluidHandler(probe).isEmpty()) {
             return false;
         }
         if (!isExtract) {
@@ -2188,7 +2248,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     break;
                 }
                 ItemStack single = current.copyWithCount(1);
-                var handlerOpt = net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(single);
+                var handlerOpt = FluidUtil.getFluidHandler(single);
                 if (handlerOpt.isEmpty()) {
                     break;
                 }
@@ -2197,8 +2257,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 if (simDrain.isEmpty()) {
                     break;
                 }
-                appeng.api.stacks.AEFluidKey fluidKey = appeng.api.stacks.AEFluidKey.of(simDrain);
-                appeng.api.stacks.AEKey existingKey = targetKeyInv.getKey(keySlot);
+                AEFluidKey fluidKey = AEFluidKey.of(simDrain);
+                AEKey existingKey = targetKeyInv.getKey(keySlot);
                 if (existingKey != null && !existingKey.equals(fluidKey)) {
                     break;
                 }
@@ -2229,8 +2289,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return true;
         } else {
             // Right-click: extract fluid from AEKey slot into fluid container
-            appeng.api.stacks.AEKey existingKey = targetKeyInv.getKey(keySlot);
-            if (!(existingKey instanceof appeng.api.stacks.AEFluidKey fk)) {
+            AEKey existingKey = targetKeyInv.getKey(keySlot);
+            if (!(existingKey instanceof AEFluidKey fk)) {
                 return true;
             }
             int maxIterations = isShift ? carried.getCount() : 1;
@@ -2245,7 +2305,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     break;
                 }
                 ItemStack single = current.copyWithCount(1);
-                var handlerOpt = net.neoforged.neoforge.fluids.FluidUtil.getFluidHandler(single);
+                var handlerOpt = FluidUtil.getFluidHandler(single);
                 if (handlerOpt.isEmpty()) {
                     break;
                 }
@@ -2276,7 +2336,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     public void interactTankWithCarriedItem(
-            net.minecraft.server.level.ServerPlayer player,
+            ServerPlayer player,
             AbstractContainerMenu menu,
             int tankKind,
             boolean isExtract,
@@ -2364,19 +2424,19 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     : null;
 
             // 1. Water Bottle -> 250 mB Water + Glass Bottle
-            if (carried.is(net.minecraft.world.item.Items.POTION)) {
-                var contents = carried.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
-                if (contents != null && contents.is(net.minecraft.world.item.alchemy.Potions.WATER)) {
-                    FluidStack waterUnit = new FluidStack(net.minecraft.world.level.material.Fluids.WATER, 250);
+            if (carried.is(Items.POTION)) {
+                var contents = carried.get(DataComponents.POTION_CONTENTS);
+                if (contents != null && contents.is(Potions.WATER)) {
+                    FluidStack waterUnit = new FluidStack(Fluids.WATER, 250);
                     if (isFluidAllowedForInputTank(targetTank, otherInputTank, waterUnit)) {
                         int maxBottles = isShift ? carried.getCount() : Math.min(carried.getCount(), 4);
                         int space = targetTank.getCapacity() - targetTank.getFluidAmount();
                         int count = Math.min(maxBottles, space / 250);
                         if (count > 0) {
                             targetTank.fill(
-                                    new FluidStack(net.minecraft.world.level.material.Fluids.WATER, count * 250),
+                                    new FluidStack(Fluids.WATER, count * 250),
                                     IFluidHandler.FluidAction.EXECUTE);
-                            ItemStack emptyBottles = new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE, count);
+                            ItemStack emptyBottles = new ItemStack(Items.GLASS_BOTTLE, count);
                             carried.shrink(count);
                             if (carried.isEmpty()) {
                                 menu.setCarried(emptyBottles);
@@ -2444,8 +2504,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             FluidStack tankFluid = targetTank.getFluid();
 
             // 1. Glass Bottle -> Water Bottle (250 mB) or modded bottle-fillable fluid
-            if (carried.is(net.minecraft.world.item.Items.GLASS_BOTTLE)) {
-                if (tankFluid.getFluid() == net.minecraft.world.level.material.Fluids.WATER
+            if (carried.is(Items.GLASS_BOTTLE)) {
+                if (tankFluid.getFluid() == Fluids.WATER
                         && targetTank.getFluidAmount() >= 250) {
                     int maxBottles = isShift ? carried.getCount() : 1;
                     int count = Math.min(maxBottles, targetTank.getFluidAmount() / 250);
@@ -2453,9 +2513,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         targetTank.drain(count * 250, IFluidHandler.FluidAction.EXECUTE);
                         carried.shrink(count);
                         for (int b = 0; b < count; b++) {
-                            ItemStack wb = net.minecraft.world.item.alchemy.PotionContents.createItemStack(
-                                    net.minecraft.world.item.Items.POTION,
-                                    net.minecraft.world.item.alchemy.Potions.WATER);
+                            ItemStack wb = PotionContents.createItemStack(
+                                    Items.POTION,
+                                    Potions.WATER);
                             if (carried.isEmpty() && count == 1) {
                                 menu.setCarried(wb);
                             } else {
@@ -2469,8 +2529,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 int maxOps = isShift ? carried.getCount() : 1;
                 boolean changed = false;
                 for (int i = 0; i < maxOps && !carried.isEmpty() && !targetTank.isEmpty(); i++) {
-                    var res = net.neoforged.neoforge.fluids.FluidUtil.tryFillContainer(
-                            new ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE),
+                    var res = FluidUtil.tryFillContainer(
+                            new ItemStack(Items.GLASS_BOTTLE),
                             targetTank,
                             Math.min(1000, targetTank.getFluidAmount()),
                             player,
@@ -2493,12 +2553,12 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
 
             // 2. Empty Bucket -> Filled Bucket (1,000 mB each)
-            if (carried.is(net.minecraft.world.item.Items.BUCKET)) {
+            if (carried.is(Items.BUCKET)) {
                 int maxBuckets = isShift ? Math.min(carried.getCount(), targetTank.getFluidAmount() / 1000) : 1;
                 boolean changed = false;
                 for (int i = 0; i < maxBuckets && !carried.isEmpty() && targetTank.getFluidAmount() >= 1000; i++) {
-                    var res = net.neoforged.neoforge.fluids.FluidUtil.tryFillContainer(
-                            new ItemStack(net.minecraft.world.item.Items.BUCKET),
+                    var res = FluidUtil.tryFillContainer(
+                            new ItemStack(Items.BUCKET),
                             targetTank,
                             1000,
                             player,
@@ -2565,10 +2625,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
         if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
             if (targetTank == inputFluidTank) {
-                return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedFluidFuel(stack);
+                return GeneratorFuelHelper.isAllowedFluidFuel(stack);
             }
             if (targetTank == inputFluidTank2) {
-                return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedCoolant(stack);
+                return GeneratorFuelHelper.isAllowedCoolant(stack);
             }
             return false;
         }
@@ -2728,8 +2788,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             coinStack.shrink(1);
         }
         level.playSound(null, worldPosition,
-                com.sakurarina.sakuramemorial.sound.ModSounds.MACHINE_INTERACT.get(),
-                net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 1.0F);
+                ModSounds.MACHINE_INTERACT.get(),
+                SoundSource.BLOCKS, 0.9F, 1.0F);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.fathomless_coin.success", task.batchCount()), true);
         setChanged();
@@ -2738,7 +2798,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tryInstantCompleteStarbreaker(Player player, ItemStack coinStack) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return false;
         }
         ItemStack rawTool = functionSlot.getStackInSlot(0);
@@ -2748,16 +2808,16 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (ModuleRecipeGroups.hasRecipeGroup(rawTool, ModuleRecipeGroups.WAXING)) {
             return tickStarbreakerWaxing(10000);
         }
-        var specialMode = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.detectMode(rawTool);
-        if (specialMode != com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
+        var specialMode = SakuraStarbreakerSpecialHelper.detectMode(rawTool);
+        if (specialMode != SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
             return tryInstantCompleteStarbreakerSpecial(player, coinStack, serverLevel, specialMode, rawTool);
         }
 
-        ItemStack virtualTool = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+        ItemStack virtualTool = SakuraStarbreakerHelper
                 .createVirtualToolCopy(rawTool);
         int slotCount = Math.min(16, inputItems.getSlots());
         int parallel = Math.max(1, upgradeStats.parallelCount());
-        double minPerBlock = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double minPerBlock = (double) SakuraServerConfig
                 .getStarbreakerMinEnergyPerBlock();
 
         record SlotPlan(int slot, int count, List<ItemStack> drops, BlockState state, boolean correctTool) {}
@@ -2768,21 +2828,21 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (int s = 0; s < slotCount; s++) {
             ItemStack inStack = inputItems.getStackInSlot(s);
             if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                    || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                    || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                 continue;
             }
-            BlockState targetState = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+            BlockState targetState = SakuraStarbreakerHelper
                     .resolveBreakableBlock(level, worldPosition, inStack);
             if (targetState == null) {
                 continue;
             }
-            var plan = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+            var plan = SakuraStarbreakerHelper
                     .computeBreakPlan(level, worldPosition, targetState, virtualTool);
             if (!plan.breakable()) {
                 continue;
             }
             int effDuration = Math.max(1, upgradeStats.effectiveDuration(plan.baseTicks()));
-            double rawPerBlock = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
+            double rawPerBlock = SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
                     * upgradeStats.powerMultiplier() * (double) effDuration;
             double perBlockEnergy = (!Double.isFinite(rawPerBlock) || rawPerBlock < 0.0)
                     ? (Double.MAX_VALUE / 4.0)
@@ -2793,7 +2853,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             List<ItemStack> sampleDrops = new ArrayList<>();
             int fitCount = 0;
             for (int b = 0; b < sampleCount; b++) {
-                List<ItemStack> rolled = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+                List<ItemStack> rolled = SakuraStarbreakerHelper
                         .rollBlockDrops(serverLevel, worldPosition, targetState, virtualTool, plan.correctTool());
                 if (!rolled.isEmpty()) {
                     List<ItemStack> combined = new ArrayList<>(sampleDrops.size() + rolled.size());
@@ -2861,7 +2921,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
 
         IGrid deGrid = (upgradeStats.hasAeOutput() && mainNode.isOnline()) ? mainNode.getGrid() : null;
-        appeng.api.stacks.AEKey binaryKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        AEKey binaryKey = SakuraStarbreakerSpecialHelper
                 .getBinaryDataKey();
         for (SlotPlan sp : plans) {
             inputItems.extractItem(sp.slot(), sp.count(), false);
@@ -2872,7 +2932,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 int binSample = Math.min(sp.count(), 64);
                 long sampleBin = 0L;
                 for (int b = 0; b < binSample; b++) {
-                    sampleBin += com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    sampleBin += SakuraStarbreakerSpecialHelper
                             .rollDataEnergisticsBinaryDrops(serverLevel, sp.state(), virtualTool);
                 }
                 long totalBin = (sp.count() > binSample && sampleBin > 0L)
@@ -2896,8 +2956,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             coinStack.shrink(1);
         }
         level.playSound(null, worldPosition,
-                com.sakurarina.sakuramemorial.sound.ModSounds.MACHINE_INTERACT.get(),
-                net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 1.0F);
+                ModSounds.MACHINE_INTERACT.get(),
+                SoundSource.BLOCKS, 0.9F, 1.0F);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.fathomless_coin.success", totalBatches), true);
         setChanged();
@@ -2908,8 +2968,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
     private boolean tryInstantCompleteStarbreakerSpecial(
             Player player,
             ItemStack coinStack,
-            net.minecraft.server.level.ServerLevel serverLevel,
-            com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.SpecialMode mode,
+            ServerLevel serverLevel,
+            SakuraStarbreakerSpecialHelper.SpecialMode mode,
             ItemStack functionStack
     ) {
         if (!upgradeStats.hasAeOutput() || !mainNode.isOnline() || mainNode.getGrid() == null) {
@@ -2920,7 +2980,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         IGrid grid = mainNode.getGrid();
         MEStorage storage = grid.getStorageService().getInventory();
         int parallel = Math.max(1, upgradeStats.parallelCount());
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double minPerOp = (double) SakuraServerConfig
                 .getStarbreakerMinEnergyPerBlock();
         int slotCount = Math.min(16, inputItems.getSlots());
 
@@ -2930,13 +2990,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
         switch (mode) {
             case ANNIHILATION_PLANE -> {
-                var envOverrides = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
+                var envOverrides = SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
                         .fromInputHandler(inputItems);
-                appeng.api.stacks.AEKey airKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                AEKey airKey = SakuraStarbreakerSpecialHelper
                         .resolveTopLayerDust(serverLevel, worldPosition, envOverrides);
                 long airBaseAmt = 1L;
                 if (airKey == null) {
-                    var airOpt = com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper
+                    var airOpt = AnnihilationPlaneHarvestHelper
                             .resolveStarbreakerAirHarvest(serverLevel, worldPosition, envOverrides.biomes(), envOverrides.heights());
                     if (airOpt.isPresent()) {
                         airKey = airOpt.get().key();
@@ -2947,33 +3007,33 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     long wantAmt = airBaseAmt * (long) parallel;
                     if (insertStarbreakerAeKey(grid, storage, airKey, wantAmt, false) > 0L) {
                         int effDur = Math.max(1, upgradeStats.effectiveDuration(
-                                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks()));
+                                SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks()));
                         double opEnergy = Math.max(minPerOp, 10.0 * upgradeStats.powerMultiplier() * effDur);
                         double rem = (this.maxProgress > 0 && this.progress > 0)
                                 ? Math.max(0.0, opEnergy * (1.0 - (double) this.progress / (double) effDur))
                                 : opEnergy;
                         totalNeeded += rem;
                         totalBatches += parallel;
-                        final appeng.api.stacks.AEKey fKey = airKey;
+                        final AEKey fKey = airKey;
                         commits.add(() -> {
                             insertStarbreakerAeKey(grid, storage, fKey, wantAmt, true);
                             this.progress = 0;
                         });
                     }
                 }
-                boolean hasSilk = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                boolean hasSilk = SakuraStarbreakerSpecialHelper
                         .hasSilkTouch(serverLevel, functionStack);
-                appeng.api.stacks.AEKey floatingKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                AEKey floatingKey = SakuraStarbreakerSpecialHelper
                         .getFloatingMatterKey();
                 for (int s = 0; s < slotCount; s++) {
                     ItemStack inStack = inputItems.getStackInSlot(s);
                     if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                            || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                            || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                         continue;
                     }
                     final int fSlot = s;
-                    boolean isShulkerShell = inStack.is(net.minecraft.world.item.Items.SHULKER_SHELL);
-                    boolean isShulkerEgg = inStack.is(net.minecraft.world.item.Items.SHULKER_SPAWN_EGG);
+                    boolean isShulkerShell = inStack.is(Items.SHULKER_SHELL);
+                    boolean isShulkerEgg = inStack.is(Items.SHULKER_SPAWN_EGG);
                     if ((isShulkerShell || isShulkerEgg) && floatingKey != null && hasSilk) {
                         int baseDur = isShulkerEgg ? 100 : 20;
                         int effDur = Math.max(1, upgradeStats.effectiveDuration(baseDur));
@@ -2997,7 +3057,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         }
                         continue;
                     }
-                    var settlePreview = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    var settlePreview = SakuraStarbreakerSpecialHelper
                             .settleContainer(serverLevel, worldPosition, inStack, false, envOverrides);
                     if (settlePreview != null) {
                         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
@@ -3039,7 +3099,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                             int drainCap = Math.min(parallel, 256);
                             ItemStack simCur = inStack.copy();
                             for (int b = 0; b < drainCap && !simCur.isEmpty(); b++) {
-                                var pv = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                                var pv = SakuraStarbreakerSpecialHelper
                                         .settleContainer(serverLevel, worldPosition, simCur, false, envOverrides);
                                 if (pv == null) break;
                                 if (insertStarbreakerAeKey(grid, storage, pv.outputKey(), pv.outputAmount(), false) < pv.outputAmount()) break;
@@ -3074,7 +3134,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                                     for (int b = 0; b < fDone; b++) {
                                         ItemStack cur = inputItems.getStackInSlot(fSlot);
                                         if (cur.isEmpty()) break;
-                                        var exec = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                                        var exec = SakuraStarbreakerSpecialHelper
                                                 .settleContainer(serverLevel, worldPosition, cur, true, envOverrides);
                                         if (exec == null) break;
                                         insertStarbreakerAeKey(grid, storage, exec.outputKey(), exec.outputAmount(), true);
@@ -3086,7 +3146,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         }
                         continue;
                     }
-                    var blkOut = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    var blkOut = SakuraStarbreakerSpecialHelper
                             .resolveBlockItemHarvest(serverLevel, worldPosition, inStack, envOverrides);
                     if (blkOut != null) {
                         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
@@ -3116,16 +3176,16 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 for (int s = 0; s < slotCount; s++) {
                     ItemStack inStack = inputItems.getStackInSlot(s);
                     if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                            || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                            || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                         continue;
                     }
                     ResourceLocation id = BuiltInRegistries.ITEM.getKey(inStack.getItem());
-                    appeng.api.stacks.AEKey outKey = null;
-                    if (inStack.is(net.minecraft.world.item.Items.LIGHTNING_ROD)
-                            || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.ID_CHARGED_SNOWBALL.equals(id)) {
-                        outKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
-                    } else if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.ID_THUNDERSTORM_CONDENSATE.equals(id)) {
-                        outKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
+                    AEKey outKey = null;
+                    if (inStack.is(Items.LIGHTNING_ROD)
+                            || SakuraStarbreakerSpecialHelper.ID_CHARGED_SNOWBALL.equals(id)) {
+                        outKey = SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
+                    } else if (SakuraStarbreakerSpecialHelper.ID_THUNDERSTORM_CONDENSATE.equals(id)) {
+                        outKey = SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
                     }
                     if (outKey == null) continue;
                     int batch = Math.min(parallel, inStack.getCount());
@@ -3138,7 +3198,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         totalNeeded += remFirst + perOp * (double) Math.max(0, actual - 1);
                         totalBatches += actual;
                         final int fSlot = s;
-                        final appeng.api.stacks.AEKey fOut = outKey;
+                        final AEKey fOut = outKey;
                         commits.add(() -> {
                             inputItems.extractItem(fSlot, actual, false);
                             insertStarbreakerAeKey(grid, storage, fOut, actual, true);
@@ -3153,16 +3213,16 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 for (int s = 0; s < slotCount; s++) {
                     ItemStack st = inputItems.getStackInSlot(s);
                     if (st.isEmpty() || ModItems.isPlaceholder(st)) continue;
-                    if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isBlackHole(st)) {
+                    if (SakuraStarbreakerSpecialHelper.isBlackHole(st)) {
                         blackHoleCount += st.getCount();
-                    } else if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isWhiteHole(st)) {
+                    } else if (SakuraStarbreakerSpecialHelper.isWhiteHole(st)) {
                         whiteHoleCount += st.getCount();
                     }
                 }
-                appeng.api.stacks.AEKey gKey = blackHoleCount > 0L
-                        ? com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getGravitonKey() : null;
-                appeng.api.stacks.AEKey aKey = whiteHoleCount > 0L
-                        ? com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getAntiGravitonKey() : null;
+                AEKey gKey = blackHoleCount > 0L
+                        ? SakuraStarbreakerSpecialHelper.getGravitonKey() : null;
+                AEKey aKey = whiteHoleCount > 0L
+                        ? SakuraStarbreakerSpecialHelper.getAntiGravitonKey() : null;
                 if (gKey != null || aKey != null) {
                     int activeTypes = (gKey != null ? 1 : 0) + (aKey != null ? 1 : 0);
                     int totalBudget = Math.max(parallel, activeTypes);
@@ -3172,20 +3232,20 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     int aBudget = aKey != null ? Math.max(0, totalBudget - gBudget) : 0;
                     int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
                     double perOp = Math.max(minPerOp, 10.0 * upgradeStats.powerMultiplier() * effDur);
-                    record GravOp(int slot, int take, appeng.api.stacks.AEKey key) {}
+                    record GravOp(int slot, int take, AEKey key) {}
                     List<GravOp> ops = new ArrayList<>();
                     int[] remaining = new int[slotCount];
                     for (int s = 0; s < slotCount; s++) {
                         ItemStack st = inputItems.getStackInSlot(s);
                         if (!st.isEmpty() && !ModItems.isPlaceholder(st)
-                                && !com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isBlackHole(st)
-                                && !com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isWhiteHole(st)
-                                && !com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                                && !SakuraStarbreakerSpecialHelper.isBlackHole(st)
+                                && !SakuraStarbreakerSpecialHelper.isWhiteHole(st)
+                                && !JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                             remaining[s] = st.getCount();
                         }
                     }
                     for (int phase = 0; phase < 2; phase++) {
-                        appeng.api.stacks.AEKey k = phase == 0 ? gKey : aKey;
+                        AEKey k = phase == 0 ? gKey : aKey;
                         int budget = phase == 0 ? gBudget : aBudget;
                         if (k == null || budget <= 0) continue;
                         for (int s = 0; s < slotCount && budget > 0; s++) {
@@ -3215,13 +3275,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 }
             }
             case STAR_SIGNAL_MAINFRAME -> {
-                var envOverrides = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
+                var envOverrides = SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
                         .fromInputHandler(inputItems);
-                appeng.api.stacks.AEKey signalKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                AEKey signalKey = SakuraStarbreakerSpecialHelper
                         .getStarSignalKey();
-                if (signalKey != null && com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                if (signalKey != null && SakuraStarbreakerSpecialHelper
                         .isStarSignalEnvironmentValid(serverLevel, worldPosition, envOverrides)) {
-                    long want = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.STAR_SIGNAL_BASE_YIELD
+                    long want = SakuraStarbreakerSpecialHelper.STAR_SIGNAL_BASE_YIELD
                             * (long) parallel;
                     if (insertStarbreakerAeKey(grid, storage, signalKey, want, false) > 0L) {
                         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
@@ -3246,7 +3306,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 for (int s = 0; s < slotCount; s++) {
                     ItemStack st = inputItems.getStackInSlot(s);
                     if (st.isEmpty() || ModItems.isPlaceholder(st)) continue;
-                    var yield = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                    var yield = SakuraStarbreakerSpecialHelper
                             .resolveDataExtractorInput(serverLevel, st);
                     if (yield == null) continue;
                     validTargets++;
@@ -3254,19 +3314,19 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     totalXp += yield.experience();
                     consumeSlot[s] = yield.consumeInput();
                 }
-                appeng.api.stacks.AEKey dataFlowKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getDataFlowKey();
-                appeng.api.stacks.AEKey bloodKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getBloodKey();
-                appeng.api.stacks.AEKey xpKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExperienceKey();
+                AEKey dataFlowKey = SakuraStarbreakerSpecialHelper.getDataFlowKey();
+                AEKey bloodKey = SakuraStarbreakerSpecialHelper.getBloodKey();
+                AEKey xpKey = SakuraStarbreakerSpecialHelper.getExperienceKey();
                 if (validTargets > 0 && dataFlowKey != null) {
                     double multiTargetMult = 1.0 + Math.max(0, validTargets - 1) * 0.25;
                     long totalDataFlow = Math.round(
-                            (double) com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_BASE_DATA_FLOW
+                            (double) SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_BASE_DATA_FLOW
                                     * multiTargetMult);
                     boolean canFitAny = (totalDataFlow > 0L && insertStarbreakerAeKey(grid, storage, dataFlowKey, totalDataFlow, false) > 0L)
                             || (totalBlood > 0L && bloodKey != null && insertStarbreakerAeKey(grid, storage, bloodKey, totalBlood, false) > 0L)
                             || (totalXp > 0L && xpKey != null && insertStarbreakerAeKey(grid, storage, xpKey, totalXp, false) > 0L);
                     if (canFitAny) {
-                        int effDur = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_CYCLE_TICKS;
+                        int effDur = SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_CYCLE_TICKS;
                         double perCycle = Math.max(minPerOp, 160.0 * (double) effDur);
                         double rem = (this.maxProgress > 0 && this.progress > 0)
                                 ? Math.max(0.0, perCycle * (1.0 - (double) this.progress / (double) effDur))
@@ -3288,17 +3348,17 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 }
             }
             case DATA_SANCTUM -> {
-                appeng.api.stacks.AEKey dataFlowKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getDataFlowKey();
+                AEKey dataFlowKey = SakuraStarbreakerSpecialHelper.getDataFlowKey();
                 if (dataFlowKey != null) {
-                    long flowPerItem = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_SANCTUM_DATA_FLOW_PER_ITEM;
-                    int effDur = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_SANCTUM_CYCLE_TICKS;
+                    long flowPerItem = SakuraStarbreakerSpecialHelper.DATA_SANCTUM_DATA_FLOW_PER_ITEM;
+                    int effDur = SakuraStarbreakerSpecialHelper.DATA_SANCTUM_CYCLE_TICKS;
                     double perCycle = Math.max(minPerOp, 2_500.0);
                     int budget = parallel;
                     List<int[]> ops = new ArrayList<>();
                     for (int s = 0; s < slotCount && budget > 0; s++) {
                         ItemStack st = inputItems.getStackInSlot(s);
                         if (st.isEmpty() || ModItems.isPlaceholder(st)
-                                || com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                                || JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                             continue;
                         }
                         int take = Math.min(budget, st.getCount());
@@ -3347,8 +3407,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             coinStack.shrink(1);
         }
         level.playSound(null, worldPosition,
-                com.sakurarina.sakuramemorial.sound.ModSounds.MACHINE_INTERACT.get(),
-                net.minecraft.sounds.SoundSource.BLOCKS, 0.9F, 1.0F);
+                ModSounds.MACHINE_INTERACT.get(),
+                SoundSource.BLOCKS, 0.9F, 1.0F);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.fathomless_coin.success", totalBatches), true);
         setChanged();
@@ -3375,7 +3435,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tickStarbreaker(int ticks) {
-        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return false;
         }
         ItemStack rawTool = functionSlot.getStackInSlot(0);
@@ -3385,12 +3445,12 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (ModuleRecipeGroups.hasRecipeGroup(rawTool, ModuleRecipeGroups.WAXING)) {
             return tickStarbreakerWaxing(ticks);
         }
-        var specialMode = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.detectMode(rawTool);
-        if (specialMode != com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
+        var specialMode = SakuraStarbreakerSpecialHelper.detectMode(rawTool);
+        if (specialMode != SakuraStarbreakerSpecialHelper.SpecialMode.NONE) {
             return tickStarbreakerSpecial(serverLevel, ticks, specialMode, rawTool);
         }
         setStarbreakerStatusKey("");
-        ItemStack virtualTool = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+        ItemStack virtualTool = SakuraStarbreakerHelper
                 .createVirtualToolCopy(rawTool);
 
         int slotCount = Math.min(16, inputItems.getSlots());
@@ -3403,13 +3463,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (int s = 0; s < slotCount; s++) {
             ItemStack inStack = inputItems.getStackInSlot(s);
             if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                    || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                    || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
                 starbreakerLastItem[s] = null;
                 continue;
             }
-            BlockState targetState = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+            BlockState targetState = SakuraStarbreakerHelper
                     .resolveBreakableBlock(level, worldPosition, inStack);
             if (targetState == null) {
                 starbreakerProgress[s] = 0;
@@ -3422,7 +3482,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 starbreakerLastItem[s] = inStack.getItem();
             }
 
-            var plan = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+            var plan = SakuraStarbreakerHelper
                     .computeBreakPlan(level, worldPosition, targetState, virtualTool);
             if (!plan.breakable()) {
                 starbreakerProgress[s] = 0;
@@ -3433,9 +3493,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
             int effDuration = Math.max(1, upgradeStats.effectiveDuration(plan.baseTicks()));
             starbreakerMaxProgress[s] = effDuration;
 
-            double rawPerBlock = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
+            double rawPerBlock = SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
                     * upgradeStats.powerMultiplier() * (double) effDuration;
-            double minPerBlock = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            double minPerBlock = (double) SakuraServerConfig
                     .getStarbreakerMinEnergyPerBlock();
             double perBlockEnergy = (!Double.isFinite(rawPerBlock) || rawPerBlock < 0.0)
                     ? (Double.MAX_VALUE / 4.0)
@@ -3459,7 +3519,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 int maxBatch = Math.max(1, Math.min(upgradeStats.parallelCount(), inStack.getCount()));
                 int brokenCount = 0;
                 for (int b = 0; b < maxBatch; b++) {
-                    List<ItemStack> drops = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper
+                    List<ItemStack> drops = SakuraStarbreakerHelper
                             .rollBlockDrops(serverLevel, worldPosition, targetState, virtualTool, plan.correctTool());
                     if (!drops.isEmpty() && !canFitOutputs(drops, Optional.empty())) {
                         break;
@@ -3474,10 +3534,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     if (plan.correctTool() && upgradeStats.hasAeOutput() && mainNode.isOnline()) {
                         IGrid deGrid = mainNode.getGrid();
                         if (deGrid != null) {
-                            long binaryCount = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                            long binaryCount = SakuraStarbreakerSpecialHelper
                                     .rollDataEnergisticsBinaryDrops(serverLevel, targetState, virtualTool);
                             if (binaryCount > 0L) {
-                                appeng.api.stacks.AEKey binaryKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                                AEKey binaryKey = SakuraStarbreakerSpecialHelper
                                         .getBinaryDataKey();
                                 if (binaryKey != null) {
                                     insertStarbreakerAeKey(deGrid, deGrid.getStorageService().getInventory(),
@@ -3525,7 +3585,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         return anyWorked || anyCompleted;
     }
 
-    private boolean tickStarbreakerRightClick(net.minecraft.server.level.ServerLevel serverLevel, int ticks) {
+    private boolean tickStarbreakerRightClick(ServerLevel serverLevel, int ticks) {
         setStarbreakerStatusKey("");
         int slotCount = Math.min(16, inputItems.getSlots());
         boolean anyWorked = false;
@@ -3535,10 +3595,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
         double bestRatio = -1.0;
 
         int effDuration = Math.max(1, upgradeStats.effectiveDuration(
-                com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.BASE_TICKS));
-        double rawPerBlock = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
+                SakuraStarbreakerRightClickHelper.BASE_TICKS));
+        double rawPerBlock = SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
                 * upgradeStats.powerMultiplier() * (double) effDuration;
-        double minPerBlock = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double minPerBlock = (double) SakuraServerConfig
                 .getStarbreakerMinEnergyPerBlock();
         double perBlockEnergy = (!Double.isFinite(rawPerBlock) || rawPerBlock < 0.0)
                 ? (Double.MAX_VALUE / 4.0)
@@ -3552,7 +3612,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 starbreakerLastItem[s] = null;
                 continue;
             }
-            var outcomes = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.resolveOutcomes(level, inStack);
+            var outcomes = SakuraStarbreakerRightClickHelper.resolveOutcomes(level, inStack);
             if (outcomes.isEmpty()) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
@@ -3653,10 +3713,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
         double bestRatio = -1.0;
 
         int effDuration = Math.max(1, upgradeStats.effectiveDuration(
-                com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.BASE_TICKS));
-        double rawPerBlock = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
+                SakuraStarbreakerRightClickHelper.BASE_TICKS));
+        double rawPerBlock = SakuraStarbreakerHelper.BASE_ENERGY_PER_TICK_PER_SLOT
                 * upgradeStats.powerMultiplier() * (double) effDuration;
-        double minPerBlock = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double minPerBlock = (double) SakuraServerConfig
                 .getStarbreakerMinEnergyPerBlock();
         double perBlockEnergy = (!Double.isFinite(rawPerBlock) || rawPerBlock < 0.0)
                 ? (Double.MAX_VALUE / 4.0)
@@ -3664,13 +3724,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
         for (int s = 0; s < slotCount; s++) {
             ItemStack inStack = inputItems.getStackInSlot(s);
-            if (inStack.isEmpty() || ModItems.isPlaceholder(inStack) || inStack.is(net.minecraft.world.item.Items.HONEYCOMB)) {
+            if (inStack.isEmpty() || ModItems.isPlaceholder(inStack) || inStack.is(Items.HONEYCOMB)) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
                 starbreakerLastItem[s] = null;
                 continue;
             }
-            ItemStack waxed = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.resolveWaxedOutput(inStack);
+            ItemStack waxed = SakuraStarbreakerRightClickHelper.resolveWaxedOutput(inStack);
             if (waxed == null) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
@@ -3680,7 +3740,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             int honeycombTotal = 0;
             for (int h = 0; h < slotCount; h++) {
                 ItemStack hs = inputItems.getStackInSlot(h);
-                if (hs.is(net.minecraft.world.item.Items.HONEYCOMB)) {
+                if (hs.is(Items.HONEYCOMB)) {
                     honeycombTotal += hs.getCount();
                 }
             }
@@ -3720,7 +3780,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     // Consume 1 honeycomb from input slots
                     boolean consumedHoney = false;
                     for (int h = 0; h < slotCount; h++) {
-                        if (inputItems.getStackInSlot(h).is(net.minecraft.world.item.Items.HONEYCOMB)) {
+                        if (inputItems.getStackInSlot(h).is(Items.HONEYCOMB)) {
                             if (!inputItems.extractItem(h, 1, false).isEmpty()) {
                                 consumedHoney = true;
                                 break;
@@ -3766,9 +3826,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tickStarbreakerSpecial(
-            net.minecraft.server.level.ServerLevel serverLevel,
+            ServerLevel serverLevel,
             int ticks,
-            com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.SpecialMode mode,
+            SakuraStarbreakerSpecialHelper.SpecialMode mode,
             ItemStack functionStack
     ) {
         // Strictly requires AE Output Card + online ME network
@@ -3798,12 +3858,12 @@ public class SakuraMachineBlockEntity extends BlockEntity
         };
     }
 
-    private long insertStarbreakerAeKey(IGrid grid, MEStorage storage, appeng.api.stacks.AEKey key, long amount, boolean execute) {
+    private long insertStarbreakerAeKey(IGrid grid, MEStorage storage, AEKey key, long amount, boolean execute) {
         if (key == null || amount <= 0L) {
             return 0L;
         }
         long total = 0L;
-        if (execute && grid.getCraftingService() instanceof appeng.me.service.CraftingService cs) {
+        if (execute && grid.getCraftingService() instanceof CraftingService cs) {
             total += cs.insertIntoCpus(key, amount, Actionable.MODULATE);
         }
         long rem = amount - total;
@@ -3815,7 +3875,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tickStarbreakerAnnihilationPlane(
-            net.minecraft.server.level.ServerLevel serverLevel,
+            ServerLevel serverLevel,
             int ticks,
             ItemStack planeStack,
             IGrid grid,
@@ -3826,17 +3886,17 @@ public class SakuraMachineBlockEntity extends BlockEntity
         String missingHint = "";
 
         int parallel = Math.max(1, upgradeStats.parallelCount());
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
 
-        var envOverrides = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
+        var envOverrides = SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
                 .fromInputHandler(inputItems);
 
         // 1. Passive top-layer dust (Y == maxBuildHeight - 1 or Height Card) OR Sakura air AE Key harvest
-        appeng.api.stacks.AEKey airKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        AEKey airKey = SakuraStarbreakerSpecialHelper
                 .resolveTopLayerDust(serverLevel, worldPosition, envOverrides);
         long airBaseAmt = 1L;
         if (airKey == null) {
-            var airOpt = com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper
+            var airOpt = AnnihilationPlaneHarvestHelper
                     .resolveStarbreakerAirHarvest(serverLevel, worldPosition, envOverrides.biomes(), envOverrides.heights());
             if (airOpt.isPresent()) {
                 airKey = airOpt.get().key();
@@ -3845,7 +3905,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
         if (airKey != null && airBaseAmt > 0L) {
             int effDur = Math.max(1, upgradeStats.effectiveDuration(
-                    com.sakurarina.sakuramemorial.config.SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks()));
+                    SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks()));
             this.maxProgress = effDur;
             double opEnergy = Math.max(minPerOp, 10.0 * upgradeStats.powerMultiplier() * effDur);
             if (this.progress < effDur) {
@@ -3871,9 +3931,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
 
         // 2. Per-slot input harvesting (Floating Matter, Fluid/Chemical Containers, Cold/Flower/Light Blocks)
-        boolean hasSilk = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        boolean hasSilk = SakuraStarbreakerSpecialHelper
                 .hasSilkTouch(serverLevel, planeStack);
-        appeng.api.stacks.AEKey floatingKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        AEKey floatingKey = SakuraStarbreakerSpecialHelper
                 .getFloatingMatterKey();
         int slotCount = Math.min(16, inputItems.getSlots());
         boolean sawAnyInput = false;
@@ -3881,7 +3941,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (int s = 0; s < slotCount; s++) {
             ItemStack inStack = inputItems.getStackInSlot(s);
             if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                    || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                    || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
                 starbreakerLastItem[s] = null;
@@ -3894,8 +3954,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
 
             // 2a. AE2LT Floating Matter (Shulker Shell consumed / Shulker Spawn Egg persistent; requires Silk Touch)
-            boolean isShulkerShell = inStack.is(net.minecraft.world.item.Items.SHULKER_SHELL);
-            boolean isShulkerEgg = inStack.is(net.minecraft.world.item.Items.SHULKER_SPAWN_EGG);
+            boolean isShulkerShell = inStack.is(Items.SHULKER_SHELL);
+            boolean isShulkerEgg = inStack.is(Items.SHULKER_SPAWN_EGG);
             if ((isShulkerShell || isShulkerEgg) && floatingKey != null) {
                 if (!hasSilk) {
                     if (missingHint.isEmpty()) {
@@ -3939,7 +3999,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
 
             // 2b. Fluid / Chemical Container settlement (Water Bottle / Powder Snow Bucket / Bucket / Tank)
-            var settlePreview = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+            var settlePreview = SakuraStarbreakerSpecialHelper
                     .settleContainer(serverLevel, worldPosition, inStack, false, envOverrides);
             if (settlePreview != null) {
                 int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
@@ -3960,7 +4020,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         if (cur.isEmpty()) {
                             break;
                         }
-                        var preview = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                        var preview = SakuraStarbreakerSpecialHelper
                                 .settleContainer(serverLevel, worldPosition, cur, false, envOverrides);
                         if (preview == null) {
                             break;
@@ -3981,7 +4041,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         if (b > 0 && !consumeEnergy(perOp)) {
                             break;
                         }
-                        var exec = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+                        var exec = SakuraStarbreakerSpecialHelper
                                 .settleContainer(serverLevel, worldPosition, cur, true, envOverrides);
                         if (exec == null) {
                             break;
@@ -4007,7 +4067,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
 
             // 2c. Block item harvesting (Weeping Rime / Vitality Prima / Radiant Gleam)
-            var blkOut = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+            var blkOut = SakuraStarbreakerSpecialHelper
                     .resolveBlockItemHarvest(serverLevel, worldPosition, inStack, envOverrides);
             if (blkOut != null) {
                 int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
@@ -4075,7 +4135,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
     private boolean tickStarbreakerLightningCollector(int ticks, IGrid grid, MEStorage storage) {
         int parallel = Math.max(1, upgradeStats.parallelCount());
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
         int slotCount = Math.min(16, inputItems.getSlots());
         boolean anyWorked = false;
@@ -4086,19 +4146,19 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (int s = 0; s < slotCount; s++) {
             ItemStack inStack = inputItems.getStackInSlot(s);
             if (inStack.isEmpty() || ModItems.isPlaceholder(inStack)
-                    || com.sakurarina.sakuramemorial.item.EnvironmentCardItem.isEnvironmentCard(inStack)) {
+                    || EnvironmentCardItem.isEnvironmentCard(inStack)) {
                 starbreakerProgress[s] = 0;
                 starbreakerMaxProgress[s] = 0;
                 starbreakerLastItem[s] = null;
                 continue;
             }
             ResourceLocation id = BuiltInRegistries.ITEM.getKey(inStack.getItem());
-            appeng.api.stacks.AEKey outKey = null;
-            if (inStack.is(net.minecraft.world.item.Items.LIGHTNING_ROD)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.ID_CHARGED_SNOWBALL.equals(id)) {
-                outKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
-            } else if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.ID_THUNDERSTORM_CONDENSATE.equals(id)) {
-                outKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
+            AEKey outKey = null;
+            if (inStack.is(Items.LIGHTNING_ROD)
+                    || SakuraStarbreakerSpecialHelper.ID_CHARGED_SNOWBALL.equals(id)) {
+                outKey = SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
+            } else if (SakuraStarbreakerSpecialHelper.ID_THUNDERSTORM_CONDENSATE.equals(id)) {
+                outKey = SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
             }
             if (outKey == null) {
                 continue;
@@ -4164,12 +4224,12 @@ public class SakuraMachineBlockEntity extends BlockEntity
             if (st.isEmpty() || ModItems.isPlaceholder(st)) {
                 continue;
             }
-            if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isBlackHole(st)) {
+            if (SakuraStarbreakerSpecialHelper.isBlackHole(st)) {
                 blackHoleCount += st.getCount();
-            } else if (com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isWhiteHole(st)) {
+            } else if (SakuraStarbreakerSpecialHelper.isWhiteHole(st)) {
                 whiteHoleCount += st.getCount();
             } else if (firstJunkSlot < 0
-                    && !com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                    && !JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                 firstJunkSlot = s;
             }
         }
@@ -4187,11 +4247,11 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return false;
         }
 
-        appeng.api.stacks.AEKey gravitonKey = blackHoleCount > 0L
-                ? com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getGravitonKey()
+        AEKey gravitonKey = blackHoleCount > 0L
+                ? SakuraStarbreakerSpecialHelper.getGravitonKey()
                 : null;
-        appeng.api.stacks.AEKey antiGravitonKey = whiteHoleCount > 0L
-                ? com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getAntiGravitonKey()
+        AEKey antiGravitonKey = whiteHoleCount > 0L
+                ? SakuraStarbreakerSpecialHelper.getAntiGravitonKey()
                 : null;
         if (gravitonKey == null && antiGravitonKey == null) {
             return false;
@@ -4201,7 +4261,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         int activeTypes = (gravitonKey != null ? 1 : 0) + (antiGravitonKey != null ? 1 : 0);
         int totalBudget = Math.max(parallel, activeTypes);
 
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
         this.maxProgress = effDur;
         double perOp = Math.max(minPerOp, 10.0 * upgradeStats.powerMultiplier() * effDur);
@@ -4253,7 +4313,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             int totalProduced = 0;
             boolean storageFull = false;
             for (int phase = 0; phase < 2; phase++) {
-                appeng.api.stacks.AEKey outKey = (phase == 0) ? gravitonKey : antiGravitonKey;
+                AEKey outKey = (phase == 0) ? gravitonKey : antiGravitonKey;
                 int phaseBudget = (phase == 0) ? gravitonBudget : antiGravitonBudget;
                 if (outKey == null || phaseBudget <= 0) {
                     continue;
@@ -4261,9 +4321,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 for (int s = 0; s < slotCount && phaseBudget > 0; s++) {
                     ItemStack st = inputItems.getStackInSlot(s);
                     if (st.isEmpty() || ModItems.isPlaceholder(st)
-                            || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isBlackHole(st)
-                            || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isWhiteHole(st)
-                            || com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                            || SakuraStarbreakerSpecialHelper.isBlackHole(st)
+                            || SakuraStarbreakerSpecialHelper.isWhiteHole(st)
+                            || JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                         continue;
                     }
                     int take = Math.min(phaseBudget, st.getCount());
@@ -4300,28 +4360,28 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tickStarbreakerStarSignal(
-            net.minecraft.server.level.ServerLevel serverLevel,
+            ServerLevel serverLevel,
             int ticks,
             IGrid grid,
             MEStorage storage
     ) {
-        var envOverrides = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
+        var envOverrides = SakuraStarbreakerSpecialHelper.StarbreakerEnvOverrides
                 .fromInputHandler(inputItems);
-        if (!com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        if (!SakuraStarbreakerSpecialHelper
                 .isStarSignalEnvironmentValid(serverLevel, worldPosition, envOverrides)) {
             setStarbreakerStatusKey("gui.sakuramemorial.starbreaker.status.need_night_or_signal_realm");
             this.progress = 0;
             this.maxProgress = 0;
             return false;
         }
-        appeng.api.stacks.AEKey signalKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+        AEKey signalKey = SakuraStarbreakerSpecialHelper
                 .getStarSignalKey();
         if (signalKey == null) {
             return false;
         }
 
         int parallel = Math.max(1, upgradeStats.parallelCount());
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
         int effDur = Math.max(1, upgradeStats.effectiveDuration(20));
         this.maxProgress = effDur;
         double perOp = Math.max(minPerOp, 20.0 * upgradeStats.powerMultiplier() * effDur);
@@ -4336,7 +4396,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             worked = true;
         }
         if (this.progress >= effDur) {
-            long want = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.STAR_SIGNAL_BASE_YIELD
+            long want = SakuraStarbreakerSpecialHelper.STAR_SIGNAL_BASE_YIELD
                     * (long) parallel;
             if (insertStarbreakerAeKey(grid, storage, signalKey, want, false) > 0L) {
                 long inserted = insertStarbreakerAeKey(grid, storage, signalKey, want, true);
@@ -4358,7 +4418,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private boolean tickStarbreakerDataExtractor(
-            net.minecraft.server.level.ServerLevel serverLevel,
+            ServerLevel serverLevel,
             int ticks,
             IGrid grid,
             MEStorage storage
@@ -4373,7 +4433,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             if (st.isEmpty() || ModItems.isPlaceholder(st)) {
                 continue;
             }
-            var yield = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper
+            var yield = SakuraStarbreakerSpecialHelper
                     .resolveDataExtractorInput(serverLevel, st);
             if (yield == null) {
                 continue;
@@ -4391,17 +4451,17 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return false;
         }
 
-        appeng.api.stacks.AEKey dataFlowKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getDataFlowKey();
-        appeng.api.stacks.AEKey bloodKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getBloodKey();
-        appeng.api.stacks.AEKey xpKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExperienceKey();
+        AEKey dataFlowKey = SakuraStarbreakerSpecialHelper.getDataFlowKey();
+        AEKey bloodKey = SakuraStarbreakerSpecialHelper.getBloodKey();
+        AEKey xpKey = SakuraStarbreakerSpecialHelper.getExperienceKey();
         if (dataFlowKey == null) {
             return false;
         }
 
         // Exact Data Energistics DataExtractor cycle: 5 seconds = 100 ticks, 160 AE/t = 16,000 AE/cycle
-        int effDur = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_CYCLE_TICKS;
+        int effDur = SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_CYCLE_TICKS;
         this.maxProgress = effDur;
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
         double perCycle = Math.max(minPerOp, 160.0 * (double) effDur);
 
         boolean worked = false;
@@ -4418,7 +4478,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             // Exact Data Energistics multi-target Data Flow formula: base * (1 + max(0, targets - 1) * 0.25)
             double multiTargetMult = 1.0 + Math.max(0, validTargets - 1) * 0.25;
             long totalDataFlow = Math.round(
-                    (double) com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_BASE_DATA_FLOW
+                    (double) SakuraStarbreakerSpecialHelper.DATA_EXTRACTOR_BASE_DATA_FLOW
                             * multiTargetMult
             );
 
@@ -4473,7 +4533,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (int s = 0; s < slotCount; s++) {
             ItemStack st = inputItems.getStackInSlot(s);
             if (!st.isEmpty() && !ModItems.isPlaceholder(st)
-                    && !com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                    && !JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                 hasJunk = true;
                 break;
             }
@@ -4485,15 +4545,15 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return false;
         }
 
-        appeng.api.stacks.AEKey dataFlowKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getDataFlowKey();
+        AEKey dataFlowKey = SakuraStarbreakerSpecialHelper.getDataFlowKey();
         if (dataFlowKey == null) {
             return false;
         }
 
         // Exact Data Energistics DataSanctum Black Hole cycle: 200 ticks (10s), 2,500 AE/cycle, 1,000 Data Flow/item
-        int effDur = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_SANCTUM_CYCLE_TICKS;
+        int effDur = SakuraStarbreakerSpecialHelper.DATA_SANCTUM_CYCLE_TICKS;
         this.maxProgress = effDur;
-        double minPerOp = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
+        double minPerOp = (double) SakuraServerConfig.getStarbreakerMinEnergyPerBlock();
         double perCycle = Math.max(minPerOp, 2_500.0);
 
         boolean worked = false;
@@ -4508,13 +4568,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
         if (this.progress >= effDur) {
             int parallel = Math.max(1, upgradeStats.parallelCount());
-            long flowPerItem = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.DATA_SANCTUM_DATA_FLOW_PER_ITEM;
+            long flowPerItem = SakuraStarbreakerSpecialHelper.DATA_SANCTUM_DATA_FLOW_PER_ITEM;
             int budget = parallel;
             int consumedTotal = 0;
             for (int s = 0; s < slotCount && budget > 0; s++) {
                 ItemStack st = inputItems.getStackInSlot(s);
                 if (st.isEmpty() || ModItems.isPlaceholder(st)
-                        || com.sakurarina.sakuramemorial.recipe.JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
+                        || JunkCondenseFilter.isProtectedFromJunkConsumption(st)) {
                     continue;
                 }
                 int take = Math.min(budget, st.getCount());
@@ -4788,55 +4848,55 @@ public class SakuraMachineBlockEntity extends BlockEntity
                             level, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_COKE_OVEN.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchCokeOven(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_SQUEEZER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchSqueezerOrFermenter(level, "immersiveengineering:squeezer", inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_FERMENTER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchSqueezerOrFermenter(level, "immersiveengineering:fermenter", inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_BOTTLING_MACHINE.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchBottling(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IF_FLUID_EXTRACTOR.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat
+                    yield wrapDynamic(IndustrialForegoingRecipeCompat
                             .matchFluidExtractor(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IFE_INFUSER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat
+                    yield wrapDynamic(IndustrialForegoingRecipeCompat
                             .matchExtraInfuser(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_COOLER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchSingleFluidRecipe(level, "oritech:cooler", 1000.0, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_CENTRIFUGE_FLUID.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchSingleFluidRecipe(level, "oritech:centrifuge_fluid", 1600.0, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_THERMO_PLANT.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchThermoPlant(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_HEAT_FRAME_COOLING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchHeatFrameCooling(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ER_FLUIDIZER_SOLID.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat
+                    yield wrapDynamic(ExtremeReactorsRecipeCompat
                             .matchFluidizerSolid(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ER_FLUIDIZER_SOLID_MIXING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat
+                    yield wrapDynamic(ExtremeReactorsRecipeCompat
                             .matchFluidizerSolidMixing(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ER_REPROCESSOR.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat
+                    yield wrapDynamic(ExtremeReactorsRecipeCompat
                             .matchReprocessor(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.NC_MELTER.equals(fnGroup)
@@ -4848,35 +4908,35 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         || ModuleRecipeGroups.NC_IRRADIATOR.equals(fnGroup)
                         || ModuleRecipeGroups.NC_SUBATOMIC_LIQUIFIER.equals(fnGroup)
                         || ModuleRecipeGroups.NC_GAS_SCRUBBER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+                    yield wrapDynamic(NuclearCraftRecipeCompat
                             .matchProcessor(level, fnGroup.toString(), inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.NC_FISSION_REACTOR.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+                    yield wrapDynamic(NuclearCraftRecipeCompat
                             .matchFissionReactor(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.NC_TURBINE.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+                    yield wrapDynamic(NuclearCraftRecipeCompat
                             .matchTurbine(level, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.EVILCRAFT_BLOOD_INFUSER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat
+                    yield wrapDynamic(EvilCraftRecipeCompat
                             .matchBloodInfuser(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_BOTTLER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchBottler(level, inputItems, inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_CRYO_FREEZING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchCryoFreezing(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_REFINING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchFluidToFluid(level, "ad_astra:refining", inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_OXYGEN_LOADING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchFluidToFluid(level, "ad_astra:oxygen_loading", inputFluidTank, inputFluidTank2, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.VAPORIZATION.equals(fnGroup)
@@ -4906,19 +4966,19 @@ public class SakuraMachineBlockEntity extends BlockEntity
                             SoftModRecipeBridge.matchEnderIoSingleSmelting(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AVARITIA_STOVE.equals(fnGroup)
-                        && net.neoforged.fml.ModList.get().isLoaded("avaritia_delight")) {
+                        && ModList.get().isLoaded("avaritia_delight")) {
                     yield wrapDynamic(
-                            com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.matchAvaritiaStove(
+                            ExtendedCraftingAndDelightRecipeCompat.matchAvaritiaStove(
                                     level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_BLAST_FURNACE.equals(fnGroup)) {
                     yield wrapDynamic(
-                            com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat.matchBlastFurnace(
+                            ImmersiveEngineeringRecipeCompat.matchBlastFurnace(
                                     level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.FA_CLIBANO_COMBUSTION.equals(fnGroup)) {
                     yield wrapDynamic(
-                            com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat.matchClibanoCombustion(
+                            ForbiddenArcanusRecipeCompat.matchClibanoCombustion(
                                     level, inputItems, maxParallel, sink));
                 }
                 // Calciner adapts vanilla Smelting / Blasting / Smoking / Campfire recipes (10
@@ -4931,7 +4991,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     yield findGerminatorPlantingTask(maxParallel, sink);
                 }
                 if (ModuleRecipeGroups.IE_CLOCHE.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchCloche(level, catalystItems, inputFluidTank, maxParallel, sink));
                 }
                 yield findGerminatorBuddingTask(fnGroup, maxParallel, sink);
@@ -4939,11 +4999,11 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
             case SAKURA_COLLAPSOR -> {
                 if (ModuleRecipeGroups.EC_COMPRESSOR.equals(fnGroup)
-                        && net.neoforged.fml.ModList.get().isLoaded("extendedcrafting")) {
+                        && ModList.get().isLoaded("extendedcrafting")) {
                     yield wrapDynamic(matchCollapsorSingularity(true, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AVARITIA_COMPRESSOR.equals(fnGroup)
-                        && net.neoforged.fml.ModList.get().isLoaded("avaritia")) {
+                        && ModList.get().isLoaded("avaritia")) {
                     yield wrapDynamic(matchCollapsorSingularity(false, maxParallel, sink));
                 }
                 // Collapsor runs Matter Ball (any 256 items excluding Matter
@@ -4955,15 +5015,15 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
             case SAKURA_SYNTHESIZER -> {
                 if (ModuleRecipeGroups.CREATE_POLISHING.equals(fnGroup)
-                        && net.neoforged.fml.ModList.get().isLoaded("create")) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                        && ModList.get().isLoaded("create")) {
+                    yield wrapDynamic(CreateRecipeCompat
                             .matchSingleItemProcessing(
                                     level, "create:sandpaper_polishing", inputItems, maxParallel, 600.0, 20, sink));
                 }
                 if (ModuleRecipeGroups.PLATE_MOLD.equals(fnGroup)
-                        && net.neoforged.fml.ModList.get().isLoaded("create")) {
+                        && ModList.get().isLoaded("create")) {
                     Optional<ResolvedTask> pressing = wrapDynamic(
-                            com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                            CreateRecipeCompat
                                     .matchSingleItemProcessing(
                                             level, "create:pressing", inputItems, maxParallel, 800.0, 20, sink));
                     if (pressing.isPresent()) {
@@ -4971,7 +5031,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     }
                 }
                 if (ModuleRecipeGroups.WIRE_MOLD.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.recipe.WireMoldRecipeHelper
+                    yield wrapDynamic(WireMoldRecipeHelper
                             .matchWireMold(inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.CIRCUIT_CUTTER.equals(fnGroup)) {
@@ -4987,19 +5047,19 @@ public class SakuraMachineBlockEntity extends BlockEntity
                             inputItems, null, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_METAL_PRESS.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchMetalPress(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_ASSEMBLY_DRILL.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchAssembly(level, "pneumaticcraft:assembly_drill", inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_ASSEMBLY_LASER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchAssembly(level, "pneumaticcraft:assembly_laser", inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_COMPRESSING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchCompressing(level, inputItems, maxParallel, sink));
                 }
                 Optional<ResolvedTask> packing = wrapDynamic(
@@ -5052,57 +5112,57 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     yield wrapDynamic(MekanismRecipeBridge.matchMekmmPressing(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.IE_ALLOY.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+                    yield wrapDynamic(ImmersiveEngineeringRecipeCompat
                             .matchAlloy(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_ASSEMBLER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchItemRecipe(level, "oritech:assembler", 1600.0, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_FOUNDRY.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchItemRecipe(level, "oritech:foundry", 1400.0, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_ATOMIC_FORGE.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchItemRecipe(level, "oritech:atomic_forge", 4000.0, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_PARTICLE_COLLISION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchItemRecipe(level, "oritech:particle_collision", 8000.0, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.NC_ALLOY_SMELTER.equals(fnGroup)
                         || ModuleRecipeGroups.NC_ASSEMBLER.equals(fnGroup)
                         || ModuleRecipeGroups.NC_PRESSURIZER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+                    yield wrapDynamic(NuclearCraftRecipeCompat
                             .matchProcessor(level, fnGroup.toString(), inputItems, null, null, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MALUM_RUNEWORKING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat
+                    yield wrapDynamic(MalumRecipeCompat
                             .matchRuneworking(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_BREEDING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchBeeBreeding(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_INCUBATION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchIncubation(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_BEE_CONVERSION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchBeeConversion(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_ITEM_CONVERSION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchItemConversion(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PB_BLOCK_CONVERSION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+                    yield wrapDynamic(ProductiveBeesRecipeCompat
                             .matchBlockConversion(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_ALLOYING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchAlloying(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ALLOYING_2X.equals(fnGroup)) {
@@ -5110,8 +5170,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
                             SoftModRecipeBridge.matchEnderIoAlloySmelter(level, 2, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.CREATE_ITEM_APPLICATION.equals(fnGroup)) {
-                    if (net.neoforged.fml.ModList.get().isLoaded("create")) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                    if (ModList.get().isLoaded("create")) {
+                        yield wrapDynamic(CreateRecipeCompat
                                 .matchDeployingOrItemApplication(
                                         level, inputItems, maxParallel, sink));
                     }
@@ -5126,7 +5186,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
             case SAKURA_REFLUENTOR -> {
                 if (ModuleRecipeGroups.AE2CS_CRYSTAL_GROWTH_CHAMBER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.recipe.CrystalGrowthRegistry
+                    yield wrapDynamic(CrystalGrowthRegistry
                             .matchAe2csSeedGrowth(inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AE_CHARGER.equals(fnGroup)) {
@@ -5144,35 +5204,35 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     yield wrapDynamic(SoftModRecipeBridge.matchPowahEnergizing(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.ORITECH_LASER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+                    yield wrapDynamic(OritechRecipeCompat
                             .matchItemRecipe(level, "oritech:laser", 2000.0, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_EXPLOSION_CRAFTING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchExplosionCrafting(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.FLUX_DUST_CRUSHING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.FluxDustRecipeCompat
+                    yield wrapDynamic(FluxDustRecipeCompat
                             .matchFluxDustConversion(inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.OCCULTISM_SPIRIT_FIRE.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat
+                    yield wrapDynamic(OccultismRecipeCompat
                             .matchSingleInput(level, "occultism:spirit_fire", 800.0, 20, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MALUM_SPIRIT_FOCUSING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat
+                    yield wrapDynamic(MalumRecipeCompat
                             .matchSpiritFocusing(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MALUM_VOID_FAVOR.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat
+                    yield wrapDynamic(MalumRecipeCompat
                             .matchSingleInput(level, "malum:void_favor", "input", "result", 1600.0, 40, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MALUM_UNCHAINED_TRANSMUTATION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat
+                    yield wrapDynamic(MalumRecipeCompat
                             .matchSingleInput(level, "malum:unchained_transmutation", "ingredient", "output", 1200.0, 40, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.EVILCRAFT_ENVIRONMENTAL_ACCUMULATOR.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat
+                    yield wrapDynamic(EvilCraftRecipeCompat
                             .matchEnvironmentalAccumulator(level, inputItems, maxParallel, sink));
                 }
                 if (SakuraMachineType.isWorldTransformTrigger(fnStack)) {
@@ -5249,104 +5309,104 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         level, inputItems, inputFluidTank, maxParallel, mixerSink));
             }
             case SAKURA_FABRICATOR -> {
-                if (net.neoforged.fml.ModList.get().isLoaded("create")
+                if (ModList.get().isLoaded("create")
                         && ModuleRecipeGroups.CREATE_MECHANICAL_CRAFTING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                    yield wrapDynamic(CreateRecipeCompat
                             .matchMechanicalCrafting(
                                     level, inputItems, maxParallel, sink));
                 }
-                if (net.neoforged.fml.ModList.get().isLoaded("extendedcrafting")) {
+                if (ModList.get().isLoaded("extendedcrafting")) {
                     if (ModuleRecipeGroups.EC_BASIC_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedCraftingTable(level, 1, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.EC_ADVANCED_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedCraftingTable(level, 2, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.EC_ELITE_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedCraftingTable(level, 3, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.EC_ULTIMATE_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedCraftingTable(level, 4, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.EC_COMBINATION.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedCombination(level, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.EC_ENDER_CRAFTING.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedSimpleType(level, "extendedcrafting:ender_crafter", inputItems,
                                         maxParallel,
-                                        com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_ENERGY,
-                                        com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_TIME,
+                                        ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_ENERGY,
+                                        ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_TIME,
                                         sink));
                     }
                     if (ModuleRecipeGroups.EC_FLUX_CRAFTING.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchExtendedSimpleType(level, "extendedcrafting:flux_crafter", inputItems,
                                         maxParallel,
-                                        com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_ENERGY,
-                                        com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_TIME,
+                                        ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_ENERGY,
+                                        ExtendedCraftingAndDelightRecipeCompat.DEFAULT_FALLBACK_TIME,
                                         sink));
                     }
                 }
-                if (net.neoforged.fml.ModList.get().isLoaded("avaritia")) {
+                if (ModList.get().isLoaded("avaritia")) {
                     if (ModuleRecipeGroups.AVARITIA_SCULK_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchAvaritiaTable(level, 1, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.AVARITIA_NETHER_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchAvaritiaTable(level, 2, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.AVARITIA_END_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchAvaritiaTable(level, 3, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.AVARITIA_EXTREME_TABLE.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchAvaritiaTable(level, 4, inputItems, maxParallel, sink));
                     }
                     if (ModuleRecipeGroups.AVARITIA_SMITHING.equals(fnGroup)) {
-                        yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                        yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                                 .matchAvaritiaExtremeSmithing(level, inputItems, maxParallel, sink));
                     }
                 }
-                if (net.neoforged.fml.ModList.get().isLoaded("farmersdelight")
+                if (ModList.get().isLoaded("farmersdelight")
                         && ModuleRecipeGroups.FD_COOKING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                    yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                             .matchCookingPot(level, "farmersdelight:cooking", inputItems, maxParallel, sink));
                 }
-                if (net.neoforged.fml.ModList.get().isLoaded("avaritia_delight")
+                if (ModList.get().isLoaded("avaritia_delight")
                         && ModuleRecipeGroups.AVARITIA_COOKING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                    yield wrapDynamic(ExtendedCraftingAndDelightRecipeCompat
                             .matchAvaritiaCooking(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MA_INFUSION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat
+                    yield wrapDynamic(MysticalAgricultureRecipeCompat
                             .matchInfusion(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MA_AWAKENING.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat
+                    yield wrapDynamic(MysticalAgricultureRecipeCompat
                             .matchAwakening(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.OCCULTISM_RITUAL.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat
+                    yield wrapDynamic(OccultismRecipeCompat
                             .matchRitual(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.MALUM_SPIRIT_INFUSION.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat
+                    yield wrapDynamic(MalumRecipeCompat
                             .matchSpiritInfusion(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.AD_ASTRA_NASA_WORKBENCH.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat
+                    yield wrapDynamic(AdAstraRecipeCompat
                             .matchNasaWorkbench(level, inputItems, maxParallel, sink));
                 }
                 if (ModuleRecipeGroups.PNC_PRESSURE_CHAMBER.equals(fnGroup)) {
-                    yield wrapDynamic(com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+                    yield wrapDynamic(PneumaticCraftRecipeCompat
                             .matchPressureChamber(level, inputItems, maxParallel, sink));
                 }
                 yield wrapDynamic(SoftModRecipeBridge.matchDraconicFusion(
@@ -5354,26 +5414,26 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
             case SAKURA_BOTTLING_STATION -> {
                 Optional<ResolvedTask> builtIn = wrapDynamic(
-                        com.sakurarina.sakuramemorial.recipe.SakuraBottlingRecipeHelper.matchBottling(
+                        SakuraBottlingRecipeHelper.matchBottling(
                                 inputItems, inputFluidTank, chemicalHandler, maxParallel, sink));
                 if (builtIn.isPresent()) {
                     yield builtIn;
                 }
-                if (net.neoforged.fml.ModList.get().isLoaded("create")) {
+                if (ModList.get().isLoaded("create")) {
                     yield wrapDynamic(
-                            com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchFilling(
+                            CreateRecipeCompat.matchFilling(
                                     level, inputItems, inputFluidTank, maxParallel, sink));
                 }
                 yield Optional.empty();
             }
             case SAKURA_VACUUM_STATION ->
-                wrapDynamic(com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper.matchVacuum(
+                wrapDynamic(SakuraVacuumRecipeHelper.matchVacuum(
                         level, inputItems, outputFluidTank, chemicalHandler, maxParallel, sink));
             case SAKURA_TIDEVEIL ->
-                wrapDynamic(com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry.matchFishing(
+                wrapDynamic(SakuraTideveilRegistry.matchFishing(
                         level, worldPosition, catalystItems, inputFluidTank, maxParallel, sink));
             case SAKURA_EMPORIUM ->
-                wrapDynamic(com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.matchTrade(
+                wrapDynamic(SakuraEmporiumRegistry.matchTrade(
                         level, fnStack, inputItems, maxParallel, sink));
             case SAKURA_DREAMWEAVER -> {
                 DreamweaverRecipeMatcher.DreamweaverSink dwSink = new DreamweaverRecipeMatcher.DreamweaverSink() {
@@ -5386,7 +5446,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                         merged.addAll(genericKeys);
                         for (FluidStack f : fluids) {
                             if (f != null && !f.isEmpty()) {
-                                merged.add(new GenericStack(appeng.api.stacks.AEFluidKey.of(f), f.getAmount()));
+                                merged.add(new GenericStack(AEFluidKey.of(f), f.getAmount()));
                             }
                         }
                         return merged;
@@ -5452,11 +5512,11 @@ public class SakuraMachineBlockEntity extends BlockEntity
         // 0b. Resolve active coolant efficiency multiplier (1.5x Water, 16x Glacial Aether)
         double coolantMult = 1.0;
         if (genCoolantTicks <= 0 && !inputFluidTank2.isEmpty()) {
-            double candidateMult = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper
+            double candidateMult = GeneratorFuelHelper
                     .getCoolantMultiplier(inputFluidTank2.getFluid());
             if (candidateMult > 1.0) {
                 int batchMb = Math.max(effTicks,
-                        com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.COOLANT_BATCH_MB);
+                        GeneratorFuelHelper.COOLANT_BATCH_MB);
                 FluidStack drained = inputFluidTank2.drain(batchMb, IFluidHandler.FluidAction.EXECUTE);
                 if (!drained.isEmpty()) {
                     genCoolantTicks = drained.getAmount();
@@ -5475,11 +5535,11 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 int remaining = effTicks - usedCoolantTicks;
                 double nextMult = 1.0;
                 if (!inputFluidTank2.isEmpty()) {
-                    double candidateMult = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper
+                    double candidateMult = GeneratorFuelHelper
                             .getCoolantMultiplier(inputFluidTank2.getFluid());
                     if (candidateMult > 1.0) {
                         int batchMb = Math.max(remaining,
-                                com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.COOLANT_BATCH_MB);
+                                GeneratorFuelHelper.COOLANT_BATCH_MB);
                         FluidStack drained = inputFluidTank2.drain(batchMb, IFluidHandler.FluidAction.EXECUTE);
                         if (!drained.isEmpty()) {
                             int extraUsed = Math.min(drained.getAmount(), remaining);
@@ -5506,7 +5566,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             genCoolantMultiplierTenths = 10;
         }
 
-        double passiveAePerTick = (double) com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double passiveAePerTick = (double) SakuraServerConfig
                 .getGeneratorPassiveAePerTick();
         double baseGenerated = passiveAePerTick * effTicks;
 
@@ -5519,7 +5579,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
             for (int slot = 0; slot < inputItems.getSlots() && unitsConsumed < maxParallel; slot++) {
                 ItemStack stack = inputItems.getStackInSlot(slot);
-                int burn = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.getSolidBurnTicks(stack);
+                int burn = GeneratorFuelHelper.getSolidBurnTicks(stack);
                 if (burn <= 0) {
                     continue;
                 }
@@ -5532,9 +5592,9 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
 
             if (unitsConsumed < maxParallel && !inputFluidTank.isEmpty()) {
-                double ticksPerMb = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper
+                double ticksPerMb = GeneratorFuelHelper
                         .getFluidBurnTicksPerMb(inputFluidTank.getFluid());
-                int unitMb = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.FLUID_UNIT_MB;
+                int unitMb = GeneratorFuelHelper.FLUID_UNIT_MB;
                 if (ticksPerMb > 0.0 && inputFluidTank.getFluidAmount() >= unitMb) {
                     int availUnits = inputFluidTank.getFluidAmount() / unitMb;
                     int takeUnits = Math.min(maxParallel - unitsConsumed, availUnits);
@@ -5552,7 +5612,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 double chemTicksPerMb = PhasorChemicalBridge.getGeneratorChemicalBurnTicksPerMb(
                         chemicalHandler, IPhasorChemicalHandler.INPUT_TANK);
                 long chemAmt = chemicalHandler.getChemicalAmount(IPhasorChemicalHandler.INPUT_TANK);
-                int unitMb = com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.CHEMICAL_UNIT_MB;
+                int unitMb = GeneratorFuelHelper.CHEMICAL_UNIT_MB;
                 if (chemTicksPerMb > 0.0 && chemAmt > 0L) {
                     long availUnits = chemAmt >= unitMb ? (chemAmt / unitMb) : 1L;
                     int takeUnits = (int) Math.min(maxParallel - unitsConsumed, availUnits);
@@ -5572,7 +5632,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 genMaxBurnTicks = Math.max(1, (int) Math.round(totalBurnTicks / (double) unitsConsumed));
                 genBurnTicks = genMaxBurnTicks;
                 genBonusAePerTick = Math.round(unitsConsumed
-                        * com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.AE_PER_BURN_TICK);
+                        * GeneratorFuelHelper.AE_PER_BURN_TICK);
                 setChanged();
             }
         }
@@ -5649,8 +5709,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
             // 1. Direct AE output to adjacent IAEPowerStorage or external ME grid host
             BlockEntity neighborBe = level.getBlockEntity(neighborPos);
-            if (neighborBe instanceof appeng.api.networking.energy.IAEPowerStorage aeStorage) {
-                String clsName = neighborBe.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+            if (neighborBe instanceof IAEPowerStorage aeStorage) {
+                String clsName = neighborBe.getClass().getSimpleName().toLowerCase(Locale.ROOT);
                 AccessRestriction flow = aeStorage.getPowerFlow();
                 if (!clsName.contains("creative") && flow != AccessRestriction.READ && flow != AccessRestriction.NO_ACCESS) {
                     double toInject = Math.min(storedEnergy, maxOutAe);
@@ -5725,13 +5785,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
      * buffer fills and auto-stops fuel consumption cleanly.
      */
     private static boolean hasCreativeEnergyCell(IGrid grid) {
-        if (!grid.getMachines(appeng.blockentity.networking.CreativeEnergyCellBlockEntity.class).isEmpty()) {
+        if (!grid.getMachines(CreativeEnergyCellBlockEntity.class).isEmpty()) {
             return true;
         }
-        for (appeng.api.networking.IGridNode node : grid.getNodes()) {
+        for (IGridNode node : grid.getNodes()) {
             Object owner = node.getOwner();
-            if (owner instanceof appeng.api.networking.energy.IAEPowerStorage) {
-                String simpleName = owner.getClass().getSimpleName().toLowerCase(java.util.Locale.ROOT);
+            if (owner instanceof IAEPowerStorage) {
+                String simpleName = owner.getClass().getSimpleName().toLowerCase(Locale.ROOT);
                 if (simpleName.contains("creative")) {
                     return true;
                 }
@@ -6050,7 +6110,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         List<ItemStack> accumulatedOutputs = new ArrayList<>();
         double totalBaseEnergy = 0.0;
         int maxDuration = 80;
-        int remainingWater = (!inputFluidTank.isEmpty() && inputFluidTank.getFluid().getFluid() == net.minecraft.world.level.material.Fluids.WATER)
+        int remainingWater = (!inputFluidTank.isEmpty() && inputFluidTank.getFluid().getFluid() == Fluids.WATER)
                 ? inputFluidTank.getFluidAmount()
                 : 0;
         int totalWaterDrain = 0;
@@ -6130,7 +6190,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         List<ItemStack> accumulatedOutputs = new ArrayList<>();
         double totalBaseEnergy = 0.0;
         int waterPerCraft = CrystalGrowthRegistry.CRYSTAL_GROWTH_WATER_MB;
-        int remainingWater = (!inputFluidTank.isEmpty() && inputFluidTank.getFluid().getFluid() == net.minecraft.world.level.material.Fluids.WATER)
+        int remainingWater = (!inputFluidTank.isEmpty() && inputFluidTank.getFluid().getFluid() == Fluids.WATER)
                 ? inputFluidTank.getFluidAmount()
                 : 0;
         int totalWaterDrain = 0;
@@ -6194,7 +6254,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             return 0;
         }
         int maxByFluid = maxByItems;
-        List<net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient> allFluids = recipe.allFluidInputs();
+        List<SizedFluidIngredient> allFluids = recipe.allFluidInputs();
         if (!allFluids.isEmpty()) {
             if (machineType.hasGenericKeySlots() && inputGenericKeys != null) {
                 int[] fluidConsumed = recipe.matchMultiFluidInputs(input.multiFluidInputs());
@@ -6235,10 +6295,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 maxByKeys = (int) Math.min(maxByKeys, Math.min(Integer.MAX_VALUE, avail / reqKey.amount()));
             }
         }
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
+        List<ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
         if (!reqChems.isEmpty()) {
             boolean dualChem = machineType.hasDualChemicalTanks();
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec reqChem : reqChems) {
+            for (ChemicalStackSpec reqChem : reqChems) {
                 long avail = 0L;
                 if (machineType.hasChemicalSlots() && chemicalHandler != null) {
                     avail = PhasorChemicalBridge.getInputChemicalAmountById(chemicalHandler, reqChem.chemicalId(), dualChem);
@@ -6259,7 +6319,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
         // Find largest batch <= maxByKeys that fits in outputs (or AE network if AE
         // Output Card installed), including returned bucket remainders (e.g. powder_snow_bucket -> bucket).
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> outChems = recipe.allChemicalOutputs();
+        List<ChemicalStackSpec> outChems = recipe.allChemicalOutputs();
         return MachineDynamicMatch.findMaxFittingBatch(maxByKeys, batchCandidate -> {
             List<ItemStack> scaledItems = new ArrayList<>(scaleItemOutputs(recipe.copyItemOutputs(), batchCandidate));
             int[] batchConsume = recipe.matchItemInputsForBatch(input.itemInputs(), batchCandidate);
@@ -6283,7 +6343,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
     private boolean canFitCustomGenericAndChemicalOutputs(
             List<GenericStack> genericOuts,
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemOuts,
+            List<ChemicalStackSpec> chemOuts,
             int batch
     ) {
         boolean hasGeneric = genericOuts != null && !genericOuts.isEmpty();
@@ -6315,7 +6375,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
         if (hasChem) {
             if (machineType.hasGenericKeySlots()) {
-                for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
+                for (ChemicalStackSpec cs : chemOuts) {
                     AEKey chemKey = PhasorChemicalBridge.createAeKeyById(cs.chemicalId());
                     if (chemKey == null) {
                         return false;
@@ -6334,7 +6394,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 if (!dualChem && chemOuts.size() > 1) {
                     return false;
                 }
-                for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
+                for (ChemicalStackSpec cs : chemOuts) {
                     long rem = cs.amount() * (long) batch;
                     if (aeStorage != null) {
                         AEKey chemKey = PhasorChemicalBridge.createAeKeyById(cs.chemicalId());
@@ -6361,7 +6421,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
     private void deliverCustomGenericAndChemicalOutputs(
             List<GenericStack> genericOuts,
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemOuts,
+            List<ChemicalStackSpec> chemOuts,
             int batch
     ) {
         boolean hasGeneric = genericOuts != null && !genericOuts.isEmpty();
@@ -6383,7 +6443,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
         }
         if (hasChem && machineType.hasGenericKeySlots()) {
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
+            for (ChemicalStackSpec cs : chemOuts) {
                 AEKey chemKey = PhasorChemicalBridge.createAeKeyById(cs.chemicalId());
                 if (chemKey != null) {
                     genericDeliveries.add(new GenericStack(chemKey, cs.amount() * (long) batch));
@@ -6412,7 +6472,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         }
         if (hasChem && !machineType.hasGenericKeySlots() && machineType.hasChemicalSlots() && chemicalHandler != null) {
             boolean dualChem = machineType.hasDualChemicalTanks();
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
+            for (ChemicalStackSpec cs : chemOuts) {
                 long rem = cs.amount() * (long) batch;
                 AEKey chemKey = aeStorage != null ? PhasorChemicalBridge.createAeKeyById(cs.chemicalId()) : null;
                 if (aeExportFirst) {
@@ -6438,8 +6498,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (input.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        if (input.is(net.minecraft.world.item.Items.POWDER_SNOW_BUCKET)) {
-            return new ItemStack(net.minecraft.world.item.Items.BUCKET);
+        if (input.is(Items.POWDER_SNOW_BUCKET)) {
+            return new ItemStack(Items.BUCKET);
         }
         if (input.hasCraftingRemainingItem()) {
             return input.getCraftingRemainingItem();
@@ -6540,59 +6600,59 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (ModuleRecipeGroups.MEKMM_RECYCLING.equals(fnGroup)) {
             return MekanismRecipeBridge.matchMekmmRecycling(level, slotItems, maxParallel, sink);
         }
-        if (net.neoforged.fml.ModList.get().isLoaded("create")) {
+        if (ModList.get().isLoaded("create")) {
             if (ModuleRecipeGroups.CREATE_MILLING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                return CreateRecipeCompat
                         .matchSingleItemProcessing(
                                 level, "create:milling", slotItems, maxParallel, 600.0, 30, sink);
             }
             if (ModuleRecipeGroups.CREATE_CRUSHING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                return CreateRecipeCompat
                         .matchSingleItemProcessing(
                                 level, "create:crushing", slotItems, maxParallel, 1000.0, 40, sink);
             }
             if (ModuleRecipeGroups.CREATE_SPLASHING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                return CreateRecipeCompat
                         .matchSingleItemProcessing(
                                 level, "create:splashing", slotItems, maxParallel, 600.0, 20, sink);
             }
             if (ModuleRecipeGroups.CREATE_HAUNTING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat
+                return CreateRecipeCompat
                         .matchSingleItemProcessing(
                                 level, "create:haunting", slotItems, maxParallel, 600.0, 20, sink);
             }
         }
         if (ModuleRecipeGroups.FD_CUTTING.equals(fnGroup)
-                && net.neoforged.fml.ModList.get().isLoaded("farmersdelight")) {
-            return com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+                && ModList.get().isLoaded("farmersdelight")) {
+            return ExtendedCraftingAndDelightRecipeCompat
                     .matchFarmersDelightCutting(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.IE_CRUSHER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchCrusher(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.IE_SAWMILL.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchSawmill(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.IF_CRUSHER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat
+            return IndustrialForegoingRecipeCompat
                     .matchCrusher(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.MA_REPROCESSOR.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat
+            return MysticalAgricultureRecipeCompat
                     .matchReprocessor(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ORITECH_PULVERIZER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+            return OritechRecipeCompat
                     .matchItemRecipe(level, "oritech:pulverizer", 1000.0, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ORITECH_GRINDER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+            return OritechRecipeCompat
                     .matchItemRecipe(level, "oritech:grinder", 1200.0, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ORITECH_CENTRIFUGE.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+            return OritechRecipeCompat
                     .matchItemRecipe(level, "oritech:centrifuge", 1200.0, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.NC_MANUFACTORY.equals(fnGroup)
@@ -6601,27 +6661,27 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 || ModuleRecipeGroups.NC_ROCK_CRUSHER.equals(fnGroup)
                 || ModuleRecipeGroups.NC_FUEL_REPROCESSOR.equals(fnGroup)
                 || ModuleRecipeGroups.NC_EXTRACTOR.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+            return NuclearCraftRecipeCompat
                     .matchProcessor(level, fnGroup.toString(), slotItems, null, null, maxParallel, sink);
         }
         if (ModuleRecipeGroups.OCCULTISM_CRUSHING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat
+            return OccultismRecipeCompat
                     .matchSingleInput(level, "occultism:crushing", 1000.0, 40, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.OCCULTISM_CRYSTALLIZE.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat
+            return OccultismRecipeCompat
                     .matchSingleInput(level, "occultism:crystallize", 1000.0, 40, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.OCCULTISM_MINER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat
+            return OccultismRecipeCompat
                     .matchSingleInput(level, "occultism:miner", 2000.0, 60, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.APOTHEOSIS_SALVAGING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat
+            return ApotheosisRecipeCompat
                     .matchSalvaging(level, slotItems, maxParallel, sink);
         }
         if (ModuleRecipeGroups.PB_GENE_EXTRACTION.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat
+            return ProductiveBeesRecipeCompat
                     .matchGeneExtraction(level, slotItems, maxParallel, sink);
         }
         return Optional.empty();
@@ -6921,7 +6981,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
         for (int slot = 0; slot < inputItems.getSlots(); slot++) {
             ItemStack stack = inputItems.getStackInSlot(slot);
-            ItemStack targetOut = com.sakurarina.sakuramemorial.recipe.SakuraHarmonizerRegistry
+            ItemStack targetOut = SakuraHarmonizerRegistry
                     .findTargetForInput(stack, whitelistItems);
             if (targetOut.isEmpty()) {
                 continue;
@@ -6962,7 +7022,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
             if (fitBatch > 0) {
                 plans.add(new HarmonizerSlotPlan(slot, fitBatch, targetOut));
-                totalBaseEnergy += com.sakurarina.sakuramemorial.recipe.SakuraHarmonizerRegistry.ENERGY_PER_ITEM
+                totalBaseEnergy += SakuraHarmonizerRegistry.ENERGY_PER_ITEM
                         * fitBatch;
             }
         }
@@ -6972,7 +7032,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         final List<HarmonizerSlotPlan> finalPlans = List.copyOf(plans);
         return Optional.of(new ResolvedTask(
                 totalBaseEnergy,
-                com.sakurarina.sakuramemorial.recipe.SakuraHarmonizerRegistry.DEFAULT_DURATION,
+                SakuraHarmonizerRegistry.DEFAULT_DURATION,
                 1,
                 () -> {
                     List<ItemStack> allDeliver = new ArrayList<>();
@@ -7014,15 +7074,15 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 }
             }
         }
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemInputs = List.of();
+        List<ChemicalStackSpec> chemInputs = List.of();
         if (machineType.hasChemicalSlots() && chemicalHandler != null) {
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> collectedChems = new ArrayList<>(2);
+            List<ChemicalStackSpec> collectedChems = new ArrayList<>(2);
             int maxTank = machineType.hasDualChemicalTanks() ? IPhasorChemicalHandler.INPUT_TANK_2 : IPhasorChemicalHandler.INPUT_TANK;
             for (int t = IPhasorChemicalHandler.INPUT_TANK; t <= maxTank; t++) {
                 ResourceLocation cid = chemicalHandler.getChemicalId(t);
                 long camt = chemicalHandler.getChemicalAmount(t);
                 if (cid != null && camt > 0L) {
-                    collectedChems.add(new com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec(cid, camt));
+                    collectedChems.add(new ChemicalStackSpec(cid, camt));
                 }
             }
             if (!collectedChems.isEmpty()) {
@@ -7048,7 +7108,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 }
             }
         }
-        List<net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient> allFluids = recipe.allFluidInputs();
+        List<SizedFluidIngredient> allFluids = recipe.allFluidInputs();
         if (!allFluids.isEmpty()) {
             if (machineType.hasGenericKeySlots() && inputGenericKeys != null) {
                 int[] fluidConsumed = recipe.matchMultiFluidInputs(input.multiFluidInputs());
@@ -7081,10 +7141,10 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 }
             }
         }
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
+        List<ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
         if (!reqChems.isEmpty()) {
             boolean dualChem = machineType.hasDualChemicalTanks();
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec reqChem : reqChems) {
+            for (ChemicalStackSpec reqChem : reqChems) {
                 long need = reqChem.amount() * (long) batch;
                 if (machineType.hasChemicalSlots() && chemicalHandler != null) {
                     PhasorChemicalBridge.drainInputChemicalById(chemicalHandler, reqChem.chemicalId(), need, dualChem);
@@ -7116,8 +7176,8 @@ public class SakuraMachineBlockEntity extends BlockEntity
         for (ItemStack stack : baseOutputs) {
             if (!stack.isEmpty()) {
                 long amt = (long) stack.getCount() * Math.max(1, batch);
-                if (genesisOutputMult && !com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.isExemptFromGenesisMultiplier(stack)) {
-                    amt *= com.sakurarina.sakuramemorial.config.SakuraServerConfig.getGenesisOutputMultiplier();
+                if (genesisOutputMult && !GenesisTierHelper.isExemptFromGenesisMultiplier(stack)) {
+                    amt *= SakuraServerConfig.getGenesisOutputMultiplier();
                 }
                 scaled.add(stack.copyWithCount((int) Math.min(Integer.MAX_VALUE, amt)));
             }
@@ -7346,13 +7406,13 @@ public class SakuraMachineBlockEntity extends BlockEntity
             if (raw.isEmpty()) {
                 continue;
             }
-            if (raw.is(com.sakurarina.sakuramemorial.block.ModBlocks.TWIN_STAR_QUANTUM_BRIDGE.get().asItem())
-                    && !raw.has(net.minecraft.core.component.DataComponents.CUSTOM_DATA)) {
+            if (raw.is(ModBlocks.TWIN_STAR_QUANTUM_BRIDGE.get().asItem())
+                    && !raw.has(DataComponents.CUSTOM_DATA)) {
                 int left = raw.getCount();
                 while (left > 0) {
                     int chunk = Math.min(2, left);
-                    expandedItems.add(com.sakurarina.sakuramemorial.block.TwinStarQuantumBridgeBlock.createPairedStack(
-                            com.sakurarina.sakuramemorial.block.TwinStarQuantumBridgeBlock.newPairId(), chunk));
+                    expandedItems.add(TwinStarQuantumBridgeBlock.createPairedStack(
+                            TwinStarQuantumBridgeBlock.newPairId(), chunk));
                     left -= chunk;
                 }
             } else {
@@ -7434,12 +7494,12 @@ public class SakuraMachineBlockEntity extends BlockEntity
      * Routes completed outputs to AE2 Crafting CPUs (including Somnium Planisphere sub-CPUs) FIRST
      * so autocrafting jobs immediately mark steps/orders completed, then stores any surplus in ME storage.
      */
-    private long insertIntoCpusThenMe(IGrid grid, MEStorage storage, appeng.api.stacks.AEKey key, long amount) {
+    private long insertIntoCpusThenMe(IGrid grid, MEStorage storage, AEKey key, long amount) {
         if (amount <= 0L) {
             return 0L;
         }
         long accepted = 0L;
-        if (grid != null && grid.getCraftingService() instanceof appeng.me.service.CraftingService cs) {
+        if (grid != null && grid.getCraftingService() instanceof CraftingService cs) {
             accepted += cs.insertIntoCpus(key, amount, Actionable.MODULATE);
         }
         long rem = amount - accepted;
@@ -7490,15 +7550,15 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (stack.isEmpty()) {
             return false;
         }
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM
+        ResourceLocation id = BuiltInRegistries.ITEM
                 .getKey(stack.getItem());
         if (slot == 0) {
-            return net.neoforged.fml.ModList.get().isLoaded("data_energistics")
+            return ModList.get().isLoaded("data_energistics")
                     && "data_energistics".equals(id.getNamespace())
                     && "multiplication_card".equals(id.getPath());
         }
         if (slot == 1) {
-            return net.neoforged.fml.ModList.get().isLoaded("ae2lt")
+            return ModList.get().isLoaded("ae2lt")
                     && "ae2lt".equals(id.getNamespace())
                     && "lightning_collapse_matrix".equals(id.getPath());
         }
@@ -7617,7 +7677,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
      * are strictly forbidden.
      */
     public static Optional<MachineDynamicMatch> matchForgerDecomposition(
-            net.minecraft.world.level.Level level,
+            Level level,
             ItemStackHandler inputItems,
             int maxParallel,
             MachineDynamicMatch.OutputSink sink) {
@@ -7648,7 +7708,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                     continue;
                 }
                 List<ItemStack> returned = new ArrayList<>();
-                for (net.neoforged.neoforge.common.crafting.SizedIngredient si : recipe.itemInputs()) {
+                for (SizedIngredient si : recipe.itemInputs()) {
                     ItemStack[] candidates = si.getItems();
                     if (candidates.length > 0 && !candidates[0].isEmpty() && si.count() > 0) {
                         returned.add(candidates[0].copyWithCount(si.count()));
@@ -7685,7 +7745,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         if (level == null) {
             return Optional.empty();
         }
-        List<com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.SingularityRecipeInfo> recipes = com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat
+        List<ExtendedCraftingAndDelightRecipeCompat.SingularityRecipeInfo> recipes = ExtendedCraftingAndDelightRecipeCompat
                 .collectSingularityRecipes(level, isExtendedCrafting);
         if (recipes.isEmpty()) {
             return Optional.empty();
@@ -7717,7 +7777,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
     }
 
     private Optional<MachineDynamicMatch> tryRunSingularityInfo(
-            com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.SingularityRecipeInfo info,
+            ExtendedCraftingAndDelightRecipeCompat.SingularityRecipeInfo info,
             int maxParallel,
             MachineDynamicMatch.OutputSink sink) {
         // Verify unconsumed catalyst (e.g. Extended Crafting Quantum Compressor
@@ -7801,7 +7861,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
         return Optional.empty();
     }
 
-    private long extractMatchingAcrossSlots(net.minecraft.world.item.crafting.Ingredient ing, long amount) {
+    private long extractMatchingAcrossSlots(Ingredient ing, long amount) {
         long extracted = 0L;
         for (int i = 0; i < inputItems.getSlots() && extracted < amount; i++) {
             ItemStack st = inputItems.getStackInSlot(i);
@@ -8072,7 +8132,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
             if (machineType == SakuraMachineType.SAKURA_COLLAPSOR) {
                 this.singularityRecipeId = tag.contains("SingularityRecipeId", Tag.TAG_STRING)
-                        ? net.minecraft.resources.ResourceLocation.tryParse(tag.getString("SingularityRecipeId"))
+                        ? ResourceLocation.tryParse(tag.getString("SingularityRecipeId"))
                         : null;
                 this.singularityAccumulated = Math.max(0L, tag.getLong("SingularityAccumulated"));
             }
@@ -8265,7 +8325,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             boolean syncAutoBalance,
             boolean syncUpgrades,
             boolean syncModule,
-            @Nullable com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
+            @Nullable SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
             HolderLookup.Provider registries) {
         boolean ioChanged = false;
         boolean anyChanged = false;
@@ -8360,7 +8420,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
     private boolean applyMemoryCardUpgrades(
             CompoundTag upgradesTag,
-            com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
+            SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
             HolderLookup.Provider registries) {
         int slotCount = upgradeItems.getSlots();
         LargeStackItemHandler parsed = new LargeStackItemHandler(slotCount);
@@ -8445,7 +8505,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
 
     private boolean applyMemoryCardModuleOrToolSlot(
             CompoundTag tag,
-            com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
+            SakuraMemoryCardItem.MemoryCardItemAccess itemAccess,
             HolderLookup.Provider registries) {
         if (machineType == SakuraMachineType.SAKURA_TIDEVEIL) {
             if (!tag.contains("TideveilRodSlot", Tag.TAG_COMPOUND) || catalystItems.getSlots() <= 0) {
@@ -8485,7 +8545,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
             int slot,
             ItemStack desired,
             boolean allowDamageVariance,
-            com.sakurarina.sakuramemorial.item.SakuraMemoryCardItem.MemoryCardItemAccess itemAccess) {
+            SakuraMemoryCardItem.MemoryCardItemAccess itemAccess) {
         ItemStack cur = handler.getStackInSlot(slot);
         if (itemAccess.matches(cur, desired, allowDamageVariance)) {
             return false;
@@ -8922,7 +8982,7 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 return isChargeableAndNotFull(stack);
             }
             if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
-                return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedSolidFuel(stack);
+                return GeneratorFuelHelper.isAllowedSolidFuel(stack);
             }
             if (machineType == SakuraMachineType.SAKURA_MIXER) {
                 if (slot == SakuraMixerRecipeHelper.REAGENT_SLOT) {
@@ -8990,15 +9050,15 @@ public class SakuraMachineBlockEntity extends BlockEntity
             }
             if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
                 if (tank == 0) {
-                    return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedFluidFuel(stack);
+                    return GeneratorFuelHelper.isAllowedFluidFuel(stack);
                 }
                 if (tank == 1) {
-                    return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedCoolant(stack);
+                    return GeneratorFuelHelper.isAllowedCoolant(stack);
                 }
                 return false;
             }
             if (machineType == SakuraMachineType.SAKURA_MIXER) {
-                return tank == 0 && stack.getFluid() == net.minecraft.world.level.material.Fluids.WATER;
+                return tank == 0 && stack.getFluid() == Fluids.WATER;
             }
             if (machineType.hasDualFluidTanks()) {
                 if (tank == 0) {
@@ -9020,16 +9080,16 @@ public class SakuraMachineBlockEntity extends BlockEntity
                 return 0;
             }
             if (machineType == SakuraMachineType.SAKURA_GENERATOR) {
-                if (com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedFluidFuel(resource)) {
+                if (GeneratorFuelHelper.isAllowedFluidFuel(resource)) {
                     return inputFluidTank.fill(resource, action);
                 }
-                if (com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.isAllowedCoolant(resource)) {
+                if (GeneratorFuelHelper.isAllowedCoolant(resource)) {
                     return inputFluidTank2.fill(resource, action);
                 }
                 return 0;
             }
             if (machineType == SakuraMachineType.SAKURA_MIXER
-                    && resource.getFluid() != net.minecraft.world.level.material.Fluids.WATER) {
+                    && resource.getFluid() != Fluids.WATER) {
                 return 0;
             }
             if (machineType.hasDualFluidTanks()) {

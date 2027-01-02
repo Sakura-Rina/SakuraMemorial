@@ -120,7 +120,7 @@ Every example below is a **complete, copy-paste-ready** script. Drop it into any
 > `})`  
 
 
-> ⚠️ Always include **`.catalyst()`** on Germinator recipes, or any catalyst will trigger the recipe.
+> ⚠ Always include **`.catalyst()`** on Germinator recipes, or any catalyst will trigger the recipe.
 
 ## Example 8: Sakura Fabricator — Giant Crafting
 
@@ -174,7 +174,7 @@ Every example below is a **complete, copy-paste-ready** script. Drop it into any
 > `})`  
 
 
-> ⚠️ **Inputs can use tags, outputs cannot!** Outputs must always be a specific item ID.
+> ⚠ **Inputs can use tags, outputs cannot!** Outputs must always be a specific item ID.
 
 ## Example 11: Sakura Dreamweaver — AE2 Generic Keys & Multi-Fluid
 

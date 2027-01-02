@@ -17,7 +17,6 @@ import java.util.Set;
  *   <li>Genesis Parallel Card grants effectively unlimited parallelism.</li>
  *   <li>Genesis Energy Card grants exact 8E AE storage and 100% IO.</li>
  *   <li>Capacity Cards scale item/catalyst/fluid limits up to 2,000,000,000.</li>
- *   <li>Draconic Evolution energy overdrive special case removed.</li>
  * </ul>
  */
 public record MachineUpgradeStats(
@@ -145,7 +144,7 @@ public record MachineUpgradeStats(
         );
     }
 
-    /** Backwards-compatible overload (Draconic Evolution energy overdrive removed). */
+    /** Computes effective machine stats from the installed upgrade inventory. */
     public static MachineUpgradeStats compute(IItemHandler upgradeHandler, int unusedDraconicModuleTier) {
         return compute(upgradeHandler);
     }
@@ -350,7 +349,7 @@ public record MachineUpgradeStats(
                 speedMult,
                 forceOneTick,
                 genesisOutputMult,
-                1.0, // acceleration cards no longer increase power consumption
+                1.0, // Acceleration cards do not increase power consumption
                 parallel,
                 energyCap,
                 maxIo,

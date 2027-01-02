@@ -43,6 +43,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.Set;
+import com.sakurarina.sakuramemorial.item.EnvironmentCardItem;
 
 /**
  * Shared protection filter preventing valuable items, gear, containers, storage cells, and modules
@@ -64,7 +65,7 @@ public final class JunkCondenseFilter {
      */
     public static boolean isProtectedFromJunkConsumption(ItemStack stack) {
         if (stack == null || stack.isEmpty() || ModItems.isPlaceholder(stack)
-                || stack.getItem() instanceof com.sakurarina.sakuramemorial.item.EnvironmentCardItem) {
+                || stack.getItem() instanceof EnvironmentCardItem) {
             return true;
         }
         if (!SakuraServerConfig.isJunkProtectionEnabled()) {

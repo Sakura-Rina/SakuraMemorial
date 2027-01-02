@@ -8,7 +8,6 @@ import guideme.GuidesCommon;
 import guideme.PageAnchor;
 import guideme.compiler.TagCompiler;
 import guideme.compiler.tags.RecipeTypeMappingSupplier;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -18,24 +17,29 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Clean GuideME 21.1 integration registering a dedicated {@code sakuramemorial:guide}
- * rooted at {@code assets/sakuramemorial/sakura_guide/} with automatic localization support
+ * Clean GuideME 21.1 integration registering a dedicated
+ * {@code sakuramemorial:guide}
+ * rooted at {@code assets/sakuramemorial/sakura_guide/} with automatic
+ * localization support
  * ({@code _zh_cn}, {@code _zh_tw}) and safe page fallback.
  *
- * Uses a dedicated folder ({@code sakura_guide}) rather than {@code ae2guide} so that:
+ * Uses a dedicated folder ({@code sakura_guide}) rather than {@code ae2guide}
+ * so that:
  * <ul>
- *   <li>AE2's guide does not attempt to compile our custom {@code <ModuleLink>} tag, and</li>
- *   <li>our guide's sidebar only shows Sakura Memorial pages without other AE2 addons mixed in.</li>
+ * <li>AE2's guide does not attempt to compile the custom {@code <ModuleLink>}
+ * tag, and</li>
+ * <li>the guide sidebar displays only Sakura Memorial pages without other AE2
+ * addons mixed in.</li>
  * </ul>
  *
  * MUST ONLY be called via {@link GuideMeBridge} when {@code guideme} is loaded.
  */
 public final class GuideMeCompat {
 
-    public static final ResourceLocation GUIDE_ID =
-            ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "guide");
-    public static final ResourceLocation START_PAGE =
-            ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "sakuramemorial/index.md");
+    public static final ResourceLocation GUIDE_ID = ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
+            "guide");
+    public static final ResourceLocation START_PAGE = ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
+            "sakuramemorial/index.md");
 
     private static volatile boolean registered = false;
 
@@ -58,8 +62,7 @@ public final class GuideMeCompat {
                     .itemSettings(new GuideItemSettings(
                             Optional.of(Component.translatable("item.sakuramemorial.guide")),
                             List.of(),
-                            Optional.empty()
-                    ))
+                            Optional.empty()))
                     .build();
         } catch (Throwable t) {
             SakuraMemorial.LOGGER.error("[Sakura Memorial] Failed to register GuideME guide", t);
@@ -69,16 +72,14 @@ public final class GuideMeCompat {
     public static void openMachinePage(Player player, String machineId) {
         ResourceLocation pageId = ResourceLocation.fromNamespaceAndPath(
                 SakuraMemorial.MOD_ID,
-                "sakuramemorial/machines/" + machineId + ".md"
-        );
+                "sakuramemorial/machines/" + machineId + ".md");
         openPageOrIndex(player, pageId);
     }
 
     public static void openPage(Player player, String pagePath) {
         ResourceLocation pageId = ResourceLocation.fromNamespaceAndPath(
                 SakuraMemorial.MOD_ID,
-                pagePath
-        );
+                pagePath);
         openPageOrIndex(player, pageId);
     }
 

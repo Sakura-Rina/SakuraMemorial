@@ -80,9 +80,6 @@ item_ids:
 
 **幻憶秘閣** 是一座 `47 × 64 × 47` 的三層逐階內縮八角穹頂大圖書館，把 **超級 ME 控制器、超大存儲庫、量子橋中樞、自動補貨與被動合成、以及 15 頁全能終端** 全部濃縮在一起。支援四個方向旋轉擺放，建議使用 [幻夢法杖](dreamwand.md) 投影預覽後一鍵自動搭建；成型後亦可在核心介面隨時切換「整體 3D 模型」與「純方塊外觀」。
 
-![幻憶秘閣成型外觀](mnemosyne_athenaeum_exterior.png)
-![幻憶秘閣三層中庭剖面](mnemosyne_athenaeum_cutaway.png)
-
 ---
 
 ## 第一步：認識三層空間
@@ -97,7 +94,7 @@ item_ids:
 
 | 樓層／區域 | 可以放什麼 | 數量 | 小提醒 |
 | :--- | :--- | :---: | :--- |
-| **1F 中央大廳** | **核心**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_core" />；**核心正上方（選填）**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_lectern" />（可放空白單元）；**周圍 4 格（皆選填，各上限 1 個）**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_wireless_unit" />、<ItemLink id="sakuramemorial:mnemosyne_athenaeum_io_port" />、<ItemLink id="sakuramemorial:mnemosyne_athenaeum_anchor_unit" />、<ItemLink id="sakuramemorial:mnemosyne_athenaeum_apothic_unit" /> | 各 `1` 個 | 所有功能位皆可為空白單元；周圍 4 格可自由互換 |
+| **1F 中央大廳** | **核心**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_core" />；**核心正上方（選填）**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_lectern" />（可放空白單元）；**周圍 4 格（皆選填，各上限 1 個）**：<ItemLink id="sakuramemorial:mnemosyne_athenaeum_wireless_unit" />、<ItemLink id="sakuramemorial:mnemosyne_athenaeum_io_port" />、<ItemLink id="sakuramemorial:mnemosyne_athenaeum_anchor_unit" />、**幻憶秘閣神化附魔單元** *（需安裝神化附魔）* | 各 `1` 個 | 所有功能位皆可為空白單元；周圍 4 格可自由互換 |
 | **1F 左右書牆** | 各種階級或特殊存儲單元（可自由混搭） | `128` 格（左右各 `64`） | 右鍵即可設定白／黑名單與優先權 |
 | **1F 後方半圓區** | **請求單元** *（ME Requester）*、**量子合成單元** *（AdvancedAE）* | 各 `16` 格 | 合計 `32` 格自動化大腦位置（每顆提供 `16` 格請求或樣板槽） |
 | **2F 環繞大回廊** | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_channel_unit" /> | `128` 格 | 滿配預設最多可提供 `4,096` 個頻道（單顆預設 `32` 頻道） |

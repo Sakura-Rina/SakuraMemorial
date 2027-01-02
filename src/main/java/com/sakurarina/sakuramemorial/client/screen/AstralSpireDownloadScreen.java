@@ -24,6 +24,9 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import java.util.ArrayList;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn 2-tab Starlight Lavender-Violet configuration screen for the Astral Convergence Spire
@@ -40,14 +43,14 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
         return activeTab == TAB_FUEL;
     }
 
-    public net.minecraft.client.renderer.Rect2i getGhostSlotRect(int category, int idx) {
+    public Rect2i getGhostSlotRect(int category, int idx) {
         if (category == SetAstralSpireDownloadFilterPayload.CAT_SOLID) {
-            return new net.minecraft.client.renderer.Rect2i(leftPos + SOLID_SLOTS_X + idx * 18, topPos + FUEL_SOLID_Y + 7, 18, 18);
+            return new Rect2i(leftPos + SOLID_SLOTS_X + idx * 18, topPos + FUEL_SOLID_Y + 7, 18, 18);
         }
         if (category == SetAstralSpireDownloadFilterPayload.CAT_FLUID) {
-            return new net.minecraft.client.renderer.Rect2i(leftPos + FLUID_SLOTS_X + idx * 20, topPos + FUEL_FLUID_Y + 7, 18, 18);
+            return new Rect2i(leftPos + FLUID_SLOTS_X + idx * 20, topPos + FUEL_FLUID_Y + 7, 18, 18);
         }
-        return new net.minecraft.client.renderer.Rect2i(leftPos + CHEM_SLOTS_X + idx * 20, topPos + FUEL_CHEM_Y + 7, 18, 18);
+        return new Rect2i(leftPos + CHEM_SLOTS_X + idx * 20, topPos + FUEL_CHEM_Y + 7, 18, 18);
     }
 
     private static final int TAB_COOLANT = 0;
@@ -109,7 +112,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
     @Override
     protected void init() {
         super.init();
-        // Preserve draft values across window resizes!
+        // Preserve draft input values across window resizes
         String dCoolT3 = boxVal(coolT3TargetBox, "256000");
         String dCoolT2 = boxVal(coolT2TargetBox, "256000");
         String dCoolT1 = boxVal(coolT1TargetBox, "256000");
@@ -360,7 +363,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
     private void drawCoolantRow(GuiGraphics g, int relY, int tierRank, String tag, boolean on,
                                 ResourceLocation selectedId, int accent, int mouseX, int mouseY) {
         int y = topPos + relY;
-        var tierSpecs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(tierRank);
+        var tierSpecs = AstralSpireFuelHelper.getCoolantsForTier(tierRank);
         boolean hasEntries = !tierSpecs.isEmpty();
         boolean effectiveOn = on && hasEntries;
         drawSubCard(g, leftPos + 14, y, 248, 17, effectiveOn ? accent : 0xFF473A60);
@@ -379,7 +382,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
         String displayName;
         boolean selectedIsSolid = false;
         if (hasEntries) {
-            com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.CoolantSpec chosen = null;
+            AstralSpireFuelHelper.CoolantSpec chosen = null;
             if (selectedId != null) {
                 for (var sp : tierSpecs) {
                     if (sp.id().equals(selectedId)) {
@@ -444,7 +447,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
     }
 
     private ResourceLocation cycleSelectedCoolant(int tierRank, ResourceLocation current, boolean reverse) {
-        var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(tierRank);
+        var specs = AstralSpireFuelHelper.getCoolantsForTier(tierRank);
         if (specs.size() <= 1) {
             return null;
         }
@@ -654,7 +657,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
                 if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 52, topPos + rowYs[i] + 2, 113, 13)) {
                     unfocusAllBoxes();
                     int tier = tiers[i];
-                    var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(tier);
+                    var specs = AstralSpireFuelHelper.getCoolantsForTier(tier);
                     if (specs.size() <= 1) {
                         return true;
                     }
@@ -778,7 +781,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
         if (button != 0) {
             return false;
         }
-        var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(openCoolantDropdownTier);
+        var specs = AstralSpireFuelHelper.getCoolantsForTier(openCoolantDropdownTier);
         if (specs.size() <= 1) {
             return false;
         }
@@ -803,7 +806,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
     }
 
     private void renderCoolantDropdownPopup(GuiGraphics g, int mouseX, int mouseY) {
-        var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(openCoolantDropdownTier);
+        var specs = AstralSpireFuelHelper.getCoolantsForTier(openCoolantDropdownTier);
         if (specs.size() <= 1) {
             openCoolantDropdownTier = 0;
             return;
@@ -884,9 +887,9 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
         ResourceLocation[] sels = {coolT3Fluid, coolT2Fluid, coolT1Fluid};
         for (int i = 0; i < 3; i++) {
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 52, topPos + ys[i] + 2, 113, 13)) {
-                var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(tiers[i]);
+                var specs = AstralSpireFuelHelper.getCoolantsForTier(tiers[i]);
                 if (specs.isEmpty()) return;
-                List<Component> tip = new java.util.ArrayList<>();
+                List<Component> tip = new ArrayList<>();
                 ResourceLocation sel = sels[i];
                 tip.add(Component.literal("T" + tiers[i]
                         + (sel == null ? Component.translatable("gui.sakuramemorial.spire.download.auto_suffix").getString() : ""))
@@ -908,7 +911,7 @@ public class AstralSpireDownloadScreen extends AbstractContainerScreen<AstralSpi
                     tip.add(Component.literal(prefix + spName + " " + sp.multiplierLabel())
                             .withStyle(isSel ? ChatFormatting.GREEN : (sp.isChemical() ? ChatFormatting.LIGHT_PURPLE : (sp.isSolid() ? ChatFormatting.WHITE : ChatFormatting.GRAY))));
                 }
-                boolean hasChemInTier = specs.stream().anyMatch(com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.CoolantSpec::isChemical);
+                boolean hasChemInTier = specs.stream().anyMatch(AstralSpireFuelHelper.CoolantSpec::isChemical);
                 if (hasChemInTier && !menu.isAppMekLoaded()) {
                     tip.add(Component.translatable("gui.sakuramemorial.spire.download.chem_missing")
                             .withStyle(ChatFormatting.RED));

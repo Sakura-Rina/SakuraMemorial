@@ -56,7 +56,7 @@ public final class ModFluids {
     ) {
     }
 
-    // 流體（嚴格依進度排序：基礎 -> 細雪/熔櫻 -> 霜華 -> 星輝 -> 幻憶 -> 靈泉 -> 星穹永凍）
+    // 流體（依進度順序註冊）
     public static final FluidEntry MAGMA = registerFluid(
             "magma", 1300, 15, 3000, 6000, SakuraNameStyle.FLUID_MAGMA, 0xFFFFFFFF);
     public static final FluidEntry SLIME = registerFluid(

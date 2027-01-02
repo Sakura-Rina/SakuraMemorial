@@ -72,6 +72,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import appeng.api.stacks.KeyCounter;
+import com.sakurarina.sakuramemorial.multiblock.IBigIntegerMEStorage;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandPatternHelper;
+import net.minecraft.nbt.StringTag;
 
 /**
  * Unified BlockEntity for all non-wireless <b>Mnemosyne Athenaeum</b>
@@ -162,7 +166,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
     @Nullable
     private BlockPos ownerCorePos = null;
 
-    // Storage unit: ONLY UUID persisted in BE NBT (all items live in SavedData!)
+    // Storage unit: only the storage UUID is persisted in BE NBT; contents live in SavedData
     @Nullable
     private UUID storageId = null;
 
@@ -504,11 +508,11 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
         MEStorage dstStorage = ioDiskToMe ? gridStorage : cell;
         IActionSource src = core.getActionSource();
 
-        com.sakurarina.sakuramemorial.multiblock.IBigIntegerMEStorage cellBig = (cell instanceof com.sakurarina.sakuramemorial.multiblock.IBigIntegerMEStorage b)
+        IBigIntegerMEStorage cellBig = (cell instanceof IBigIntegerMEStorage b)
                 ? b
                 : null;
 
-        appeng.api.stacks.KeyCounter avail = srcStorage.getAvailableStacks();
+        KeyCounter avail = srcStorage.getAvailableStacks();
         BigInteger movedTotal = BigInteger.ZERO;
         for (var entry : avail) {
             if (movedTotal.compareTo(allowed) >= 0) {
@@ -617,7 +621,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
         }
 
         // Only move disk to output slot when truly complete (never eject prematurely
-        // when throttled or blocked!)
+        // when throttled or blocked)
         boolean finished;
         if (ioDiskToMe) {
             finished = cell.getAvailableStacks().isEmpty();
@@ -685,7 +689,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
                 continue;
             }
             entry.cooldown = 2;
-            var validated = com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandPatternHelper
+            var validated = SakuraWonderlandPatternHelper
                     .decodeAndValidate(entry.pattern, sl);
             if (validated == null) {
                 continue;
@@ -1039,7 +1043,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
         }
     }
 
-    // ==================== NBT Persistence (Strictly NO massive storage payload!)
+    // ==================== NBT Persistence (Lightweight Metadata Only)
     // ====================
 
     @Override
@@ -1054,7 +1058,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
         if (kind == MnemosyneUnitKind.INFINITE_CUSTOM && !customInfiniteSpec.isEmpty()) {
             ListTag list = new ListTag();
             for (String s : customInfiniteSpec.entries()) {
-                list.add(net.minecraft.nbt.StringTag.valueOf(s));
+                list.add(StringTag.valueOf(s));
             }
             tag.put("CustomInfEntries", list);
             if (!customInfiniteSpec.customTitle().isEmpty()) {
@@ -1251,7 +1255,7 @@ public class MnemosyneAthenaeumUnitBlockEntity extends BlockEntity
         } else if (kind == MnemosyneUnitKind.INFINITE_CUSTOM && !customInfiniteSpec.isEmpty()) {
             ListTag list = new ListTag();
             for (String s : customInfiniteSpec.entries()) {
-                list.add(net.minecraft.nbt.StringTag.valueOf(s));
+                list.add(StringTag.valueOf(s));
             }
             tag.put("CustomInfEntries", list);
             if (!customInfiniteSpec.customTitle().isEmpty()) {

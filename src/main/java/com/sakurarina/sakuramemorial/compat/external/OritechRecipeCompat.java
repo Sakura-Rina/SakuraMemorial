@@ -315,7 +315,7 @@ public final class OritechRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== Dreamweaver: Refinery (up to 3 fluid outputs!) ====================
+    // ==================== Dreamweaver: Refinery (up to 3 fluid outputs) ====================
 
     public static Optional<MachineDynamicMatch> matchRefinery(
             Level level, ItemStackHandler inputItems,

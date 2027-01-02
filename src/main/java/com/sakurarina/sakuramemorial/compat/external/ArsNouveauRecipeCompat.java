@@ -30,6 +30,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Pure-reflection Ars Nouveau ({@code ars_nouveau}) and Ars Energistique ({@code arseng})
@@ -343,7 +345,7 @@ public final class ArsNouveauRecipeCompat {
 
                 List<SizedIngredient> inputs = new ArrayList<>();
                 inputs.add(new SizedIngredient(mainIng, 1));
-                java.util.Set<Integer> unconsumedIndices = new java.util.HashSet<>();
+                Set<Integer> unconsumedIndices = new HashSet<>();
                 for (Ingredient pedIng : collectPedestalIngredients(readMember(recipe, "pedestalItems", "getPedestalItems"))) {
                     unconsumedIndices.add(inputs.size());
                     inputs.add(new SizedIngredient(pedIng, 1));

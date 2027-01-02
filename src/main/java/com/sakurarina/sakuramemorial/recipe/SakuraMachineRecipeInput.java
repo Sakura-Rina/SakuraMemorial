@@ -7,6 +7,8 @@ import net.minecraft.world.item.crafting.RecipeInput;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 import java.util.List;
+import appeng.api.stacks.AEKey;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Input snapshot passed to {@link SakuraMachineRecipe#matches} when evaluating machine crafting.
@@ -46,7 +48,7 @@ public record SakuraMachineRecipeInput(
         this(machineType, functionItem, catalyst, itemInputs, fluidInput, multiFluidInputs, List.of(), List.of());
     }
 
-    public long getGenericKeyAmount(appeng.api.stacks.AEKey key) {
+    public long getGenericKeyAmount(AEKey key) {
         if (key == null || genericKeyInputs == null || genericKeyInputs.isEmpty()) {
             return 0L;
         }
@@ -59,7 +61,7 @@ public record SakuraMachineRecipeInput(
         return total;
     }
 
-    public long getChemicalAmount(net.minecraft.resources.ResourceLocation chemicalId) {
+    public long getChemicalAmount(ResourceLocation chemicalId) {
         if (chemicalId == null || chemicalInputs == null || chemicalInputs.isEmpty()) {
             return 0L;
         }

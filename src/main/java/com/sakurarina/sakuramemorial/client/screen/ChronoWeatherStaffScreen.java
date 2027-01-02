@@ -73,8 +73,8 @@ public class ChronoWeatherStaffScreen extends Screen {
     }
 
     /**
-     * Fix 1.21.1 blur ordering: call {@code super.renderBackground} FIRST so background blur
-     * sits behind the themed panel rather than obscuring it.
+     * Calls {@code super.renderBackground} before drawing the panel so background blur
+     * renders behind the themed interface.
      */
     @Override
     public void renderBackground(GuiGraphics g, int mouseX, int mouseY, float partialTick) {

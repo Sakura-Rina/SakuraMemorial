@@ -51,6 +51,14 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.function.BiConsumer;
+import appeng.util.inv.AppEngInternalInventory;
+import appeng.util.inv.CombinedInternalInventory;
+import appeng.util.inv.InternalInventoryHost;
+import com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge;
+import java.util.ArrayList;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.component.ItemContainerContents;
+import net.minecraft.world.item.context.UseOnContext;
 
 /**
  * Isolated {@code ae2wtlib} integration implementing the <b>Wireless Mnemosyne Terminal</b>
@@ -422,24 +430,24 @@ final class Ae2WtLibCompat {
         }
 
         @Override
-        public net.minecraft.nbt.CompoundTag getPersistedWorkState() {
+        public CompoundTag getPersistedWorkState() {
             ItemStack st = getItemStack();
             if (st.isEmpty()) {
-                return new net.minecraft.nbt.CompoundTag();
+                return new CompoundTag();
             }
             var data = st.get(ModDataComponents.MNEMOSYNE_WORK_STATE.get());
-            return data != null ? data.copyTag() : new net.minecraft.nbt.CompoundTag();
+            return data != null ? data.copyTag() : new CompoundTag();
         }
 
         @Override
-        public void setPersistedWorkState(net.minecraft.nbt.CompoundTag tag) {
+        public void setPersistedWorkState(CompoundTag tag) {
             ItemStack st = getItemStack();
             if (!st.isEmpty()) {
                 if (tag == null || tag.isEmpty()) {
                     st.remove(ModDataComponents.MNEMOSYNE_WORK_STATE.get());
                 } else {
                     st.set(ModDataComponents.MNEMOSYNE_WORK_STATE.get(),
-                            net.minecraft.world.item.component.CustomData.of(tag.copy()));
+                            CustomData.of(tag.copy()));
                 }
             }
         }
@@ -488,16 +496,16 @@ final class Ae2WtLibCompat {
         public InternalInventory getViewCellStorage() {
             if (expandedViewCells == null) {
                 InternalInventory base = super.getViewCellStorage();
-                appeng.util.inv.AppEngInternalInventory extra = new appeng.util.inv.AppEngInternalInventory(
-                        new appeng.util.inv.InternalInventoryHost() {
+                AppEngInternalInventory extra = new AppEngInternalInventory(
+                        new InternalInventoryHost() {
                             @Override
-                            public void saveChangedInventory(appeng.util.inv.AppEngInternalInventory inv) {
-                                List<ItemStack> list = new java.util.ArrayList<>(inv.size());
+                            public void saveChangedInventory(AppEngInternalInventory inv) {
+                                List<ItemStack> list = new ArrayList<>(inv.size());
                                 for (int i = 0; i < inv.size(); i++) {
                                     list.add(inv.getStackInSlot(i));
                                 }
-                                getItemStack().set(net.minecraft.core.component.DataComponents.CONTAINER,
-                                        net.minecraft.world.item.component.ItemContainerContents.fromItems(list));
+                                getItemStack().set(DataComponents.CONTAINER,
+                                        ItemContainerContents.fromItems(list));
                             }
 
                             @Override
@@ -505,13 +513,13 @@ final class Ae2WtLibCompat {
                                 return getPlayer().level().isClientSide();
                             }
                         }, 5);
-                var saved = getItemStack().get(net.minecraft.core.component.DataComponents.CONTAINER);
+                var saved = getItemStack().get(DataComponents.CONTAINER);
                 if (saved != null) {
                     for (int i = 0; i < Math.min(5, saved.getSlots()); i++) {
                         extra.setItemDirect(i, saved.getStackInSlot(i));
                     }
                 }
-                expandedViewCells = new appeng.util.inv.CombinedInternalInventory(base, extra);
+                expandedViewCells = new CombinedInternalInventory(base, extra);
             }
             return expandedViewCells;
         }
@@ -588,10 +596,10 @@ final class Ae2WtLibCompat {
             return UpgradeInventories.forItem(stack, UPGRADE_SLOTS);
         }
 
-        // Notice: We intentionally DO NOT override open() to refuse opening when unbound/unpowered!
+        // Allow opening the terminal GUI regardless of link or power state;
         // Inheriting ItemWT.open() -> MenuOpener.open(...) ensures the GUI ALWAYS opens cleanly
         // and renders AE2's official ILinkStatus overlay ("Device is not linked", "Network is not powered", etc.)
-        // while upgrade slots, singularity slot, armor, offhand, trash, and local crafting remain fully accessible!
+        // while upgrade slots, singularity slot, armor, offhand, trash, and local crafting remain accessible.
 
         @Override
         public Component getStaticGradientName(ItemStack stack) {
@@ -609,12 +617,12 @@ final class Ae2WtLibCompat {
         }
 
         @Override
-        public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext context) {
+        public InteractionResult useOn(UseOnContext context) {
             Player player = context.getPlayer();
             if (player != null && player.isShiftKeyDown()) {
                 Level level = context.getLevel();
                 BlockPos pos = context.getClickedPos();
-                if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge
+                if (AddonPatternConverterBridge
                         .tryBindUselessTarget(context.getItemInHand(), level, pos)) {
                     if (!level.isClientSide) {
                         player.displayClientMessage(
@@ -623,7 +631,7 @@ final class Ae2WtLibCompat {
                                         .withStyle(ChatFormatting.AQUA),
                                 true);
                     }
-                    return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
+                    return InteractionResult.sidedSuccess(level.isClientSide);
                 }
             }
             return super.useOn(context);
@@ -639,12 +647,12 @@ final class Ae2WtLibCompat {
                         direct.pos().getX(), direct.pos().getY(), direct.pos().getZ())
                         .withStyle(ChatFormatting.AQUA));
             }
-            if (com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.isUselessModLoaded()) {
+            if (AddonPatternConverterBridge.isUselessModLoaded()) {
                 CustomData ws = stack.get(ModDataComponents.MNEMOSYNE_WORK_STATE.get());
                 if (ws != null) {
                     CompoundTag wt = ws.copyTag();
-                    if (wt.contains(com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.NBT_USELESS_TARGET_POS)) {
-                        BlockPos up = BlockPos.of(wt.getLong(com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.NBT_USELESS_TARGET_POS));
+                    if (wt.contains(AddonPatternConverterBridge.NBT_USELESS_TARGET_POS)) {
+                        BlockPos up = BlockPos.of(wt.getLong(AddonPatternConverterBridge.NBT_USELESS_TARGET_POS));
                         lines.add(Component.translatable("tooltip.sakuramemorial.pattern_conv.useless_bound",
                                 up.toShortString()).withStyle(ChatFormatting.GOLD));
                     }

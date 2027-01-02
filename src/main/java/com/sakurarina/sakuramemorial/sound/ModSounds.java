@@ -149,7 +149,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> PLUSH_SQUEAK_CHIME =
             reg("sfx.curio.plush_squeak_chime");
 
-    // ==================== Batch 2: Icy, Weapons & Wonderland NPCs ====================
+    // ==================== Icy, Weapons & Wonderland NPCs ====================
 
     public static final DeferredHolder<SoundEvent, SoundEvent> ICY_SUMMON =
             reg("sfx.icy.summon");
@@ -210,7 +210,7 @@ public final class ModSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CHESS_QUEEN_DEATH =
             reg("sfx.wonderland.chess_queen_death");
 
-    // ==================== Batch 3: Builder, Cards, Machines & Staves ====================
+    // ==================== Builder, Cards, Machines & Staves ====================
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DREAMWAND_BUILD_START =
             reg("sfx.tool.dreamwand_build_start");

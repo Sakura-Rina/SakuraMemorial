@@ -37,11 +37,15 @@ import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Thread-safe client registry of multiblock constituent block positions whose vanilla/Sodium
- * block models are hidden while that specific multiblock instance has its Custom 3D Model mode enabled.
+ * Thread-safe client registry of multiblock constituent block positions whose
+ * vanilla/Sodium
+ * block models are hidden while that specific multiblock instance has its
+ * Custom 3D Model mode enabled.
  * <p>
- * Uses exact controller-relative {@link MultiblockBlueprint.Entry#localOffset()} coordinates directly
- * from each blueprint so every constituent block (casings, glass, controller, units, vanilla blocks)
+ * Uses exact controller-relative
+ * {@link MultiblockBlueprint.Entry#localOffset()} coordinates directly
+ * from each blueprint so every constituent block (casings, glass, controller,
+ * units, vanilla blocks)
  * aligns 1:1 with zero offset drift.
  */
 @EventBusSubscriber(modid = SakuraMemorial.MOD_ID, value = Dist.CLIENT)
@@ -73,7 +77,6 @@ public final class ClientMultiblockShellRegistry {
         final long[] affectedSections;
         final long[] coveredChunks;
         final long[] samplePositions;
-        final long registeredTick;
         volatile long lastSeenTick;
         volatile boolean allChunksLoaded = false;
         volatile boolean hiddenApplied = false;
@@ -87,15 +90,13 @@ public final class ClientMultiblockShellRegistry {
                 long[] affectedSections,
                 long[] coveredChunks,
                 long[] samplePositions,
-                long tick
-        ) {
+                long tick) {
             this.kind = kind;
             this.facing = facing;
             this.worldPositions = worldPositions;
             this.affectedSections = affectedSections;
             this.coveredChunks = coveredChunks;
             this.samplePositions = samplePositions;
-            this.registeredTick = tick;
             this.lastSeenTick = tick;
         }
 
@@ -113,7 +114,8 @@ public final class ClientMultiblockShellRegistry {
     }
 
     /**
-     * Fast, thread-safe check called by both vanilla BlockRenderDispatcher and Sodium BlockRenderer worker threads.
+     * Fast, thread-safe check called by both vanilla BlockRenderDispatcher and
+     * Sodium BlockRenderer worker threads.
      */
     public static boolean isHidden(BlockPos pos) {
         if (!hasAnyHidden) {
@@ -123,7 +125,8 @@ public final class ClientMultiblockShellRegistry {
     }
 
     /**
-     * Allocation-free coordinate check for hot chunk-meshing &amp; face-occlusion loops.
+     * Allocation-free coordinate check for hot chunk-meshing &amp; face-occlusion
+     * loops.
      */
     public static boolean isHidden(int x, int y, int z) {
         if (!hasAnyHidden) {
@@ -133,12 +136,16 @@ public final class ClientMultiblockShellRegistry {
     }
 
     /**
-     * Registers/refreshes the structure entry and returns {@code true} only once EVERY chunk
-     * and sampled constituent block of the multiblock is loaded on the client and chunk
-     * sections have settled after a priority remesh, preventing half-loaded Z-fighting
+     * Registers/refreshes the structure entry and returns {@code true} only once
+     * EVERY chunk
+     * and sampled constituent block of the multiblock is loaded on the client and
+     * chunk
+     * sections have settled after a priority remesh, preventing half-loaded
+     * Z-fighting
      * and invisible holes at the edge of render distance.
      */
-    public static boolean markActiveAndCheckReady(Level level, BlockPos controllerPos, Direction facing, StructureKind kind) {
+    public static boolean markActiveAndCheckReady(Level level, BlockPos controllerPos, Direction facing,
+            StructureKind kind) {
         if (level == null || !level.isClientSide) {
             return false;
         }
@@ -191,7 +198,8 @@ public final class ClientMultiblockShellRegistry {
 
     /**
      * Registers or refreshes a formed multiblock's hidden shell lease.
-     * Called from the client render thread when this specific multiblock has Custom 3D Model enabled.
+     * Called from the client render thread when this specific multiblock has Custom
+     * 3D Model enabled.
      */
     public static void markActive(Level level, BlockPos controllerPos, Direction facing, StructureKind kind) {
         if (level == null || !level.isClientSide) {
@@ -231,14 +239,22 @@ public final class ClientMultiblockShellRegistry {
             int sz = wz >> 4;
             chunks.add(ChunkPos.asLong(sx, sz));
             sections.add(SectionPos.asLong(sx, sy, sz));
-            // Also include immediate neighbor sections when a block sits on a section boundary
-            // so adjacent terrain/grass faces and VisGraph occlusion always rebuild cleanly.
-            if ((wx & 15) == 0) sections.add(SectionPos.asLong(sx - 1, sy, sz));
-            if ((wx & 15) == 15) sections.add(SectionPos.asLong(sx + 1, sy, sz));
-            if ((wy & 15) == 0) sections.add(SectionPos.asLong(sx, sy - 1, sz));
-            if ((wy & 15) == 15) sections.add(SectionPos.asLong(sx, sy + 1, sz));
-            if ((wz & 15) == 0) sections.add(SectionPos.asLong(sx, sy, sz - 1));
-            if ((wz & 15) == 15) sections.add(SectionPos.asLong(sx, sy, sz + 1));
+            // Also include immediate neighbor sections when a block sits on a section
+            // boundary
+            // so adjacent terrain/grass faces and VisGraph occlusion always rebuild
+            // cleanly.
+            if ((wx & 15) == 0)
+                sections.add(SectionPos.asLong(sx - 1, sy, sz));
+            if ((wx & 15) == 15)
+                sections.add(SectionPos.asLong(sx + 1, sy, sz));
+            if ((wy & 15) == 0)
+                sections.add(SectionPos.asLong(sx, sy - 1, sz));
+            if ((wy & 15) == 15)
+                sections.add(SectionPos.asLong(sx, sy + 1, sz));
+            if ((wz & 15) == 0)
+                sections.add(SectionPos.asLong(sx, sy, sz - 1));
+            if ((wz & 15) == 15)
+                sections.add(SectionPos.asLong(sx, sy, sz + 1));
         }
         long[] secArr = new long[sections.size()];
         int idx = 0;
@@ -274,7 +290,8 @@ public final class ClientMultiblockShellRegistry {
     }
 
     /**
-     * Explicitly unregisters a controller (e.g. when switched back to block view or unformed) and restores blocks.
+     * Explicitly unregisters a controller (e.g. when switched back to block view or
+     * unformed) and restores blocks.
      */
     public static void markInactive(BlockPos controllerPos) {
         long key = controllerPos.asLong();
@@ -324,7 +341,8 @@ public final class ClientMultiblockShellRegistry {
             }
             // Follow-up dirty pass catches adjacent chunks that were mid-meshing on Sodium
             // worker threads when hiddenApplied first flipped true.
-            if (ae.allChunksLoaded && ae.hiddenApplied && !ae.didPostReadyRedirty && (now - ae.allChunksLoadedTick) >= 6L) {
+            if (ae.allChunksLoaded && ae.hiddenApplied && !ae.didPostReadyRedirty
+                    && (now - ae.allChunksLoadedTick) >= 6L) {
                 ae.didPostReadyRedirty = true;
                 markSectionsDirty(ae.affectedSections, true);
             }
@@ -370,7 +388,8 @@ public final class ClientMultiblockShellRegistry {
         if (!level.isLoaded(pos)) {
             return false;
         }
-        if (mc.player != null && mc.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 384.0 * 384.0) {
+        if (mc.player != null
+                && mc.player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 384.0 * 384.0) {
             return false;
         }
         BlockEntity be = level.getBlockEntity(pos);
@@ -440,8 +459,7 @@ public final class ClientMultiblockShellRegistry {
                     SectionPos.x(sec),
                     SectionPos.y(sec),
                     SectionPos.z(sec),
-                    immediate
-            );
+                    immediate);
         }
     }
 

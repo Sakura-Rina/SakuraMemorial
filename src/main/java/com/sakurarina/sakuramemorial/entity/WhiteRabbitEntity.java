@@ -31,6 +31,10 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.List;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import net.minecraft.world.entity.ai.goal.OpenDoorGoal;
+import net.minecraft.world.entity.ai.navigation.GroundPathNavigation;
 
 /**
  * The White Rabbit of Alice in Wonderland.
@@ -53,7 +57,7 @@ public class WhiteRabbitEntity extends PathfinderMob {
     public WhiteRabbitEntity(EntityType<? extends WhiteRabbitEntity> entityType, Level level) {
         super(entityType, level);
         this.setPersistenceRequired();
-        if (this.getNavigation() instanceof net.minecraft.world.entity.ai.navigation.GroundPathNavigation gpn) {
+        if (this.getNavigation() instanceof GroundPathNavigation gpn) {
             gpn.setCanOpenDoors(true);
             gpn.setCanPassDoors(true);
         }
@@ -92,10 +96,10 @@ public class WhiteRabbitEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new net.minecraft.world.entity.ai.goal.OpenDoorGoal(this, true));
+        this.goalSelector.addGoal(1, new OpenDoorGoal(this, true));
         this.goalSelector.addGoal(1, new GatedPanicGoal(this, 2.2D));
         this.goalSelector.addGoal(2, new FleePlayersGoal(this, 9.0D, 1.95D, 2.3D));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new VisitHomeIndoorsGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new GatedStrollGoal(this, 1.0D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
@@ -270,7 +274,7 @@ public class WhiteRabbitEntity extends PathfinderMob {
         @Override
         public boolean canUse() {
             if (rabbit.isPoliteStanding()
-                    || !com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.hasBoundHome(rabbit)) {
+                    || !WonderlandHomeHelper.hasBoundHome(rabbit)) {
                 return false;
             }
             if (--this.cooldown > 0) {
@@ -281,13 +285,13 @@ public class WhiteRabbitEntity extends PathfinderMob {
             if (nearest != null && nearest.isAlive() && !nearest.isSpectator()) {
                 return false;
             }
-            BlockPos home = com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.getHomePos(rabbit);
+            BlockPos home = WonderlandHomeHelper.getHomePos(rabbit);
             return home != null && rabbit.blockPosition().distSqr(home) > 6.25D;
         }
 
         @Override
         public void start() {
-            BlockPos home = com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.getHomePos(rabbit);
+            BlockPos home = WonderlandHomeHelper.getHomePos(rabbit);
             if (home != null) {
                 rabbit.getNavigation().moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, this.speed);
             }

@@ -37,6 +37,7 @@ import net.neoforged.neoforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.item.ModItems;
 
 public class SakuraMachineBlock extends BaseEntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
@@ -128,7 +129,7 @@ public class SakuraMachineBlock extends BaseEntityBlock {
             ItemStack stack, BlockState state, Level level, BlockPos pos,
             Player player, InteractionHand hand, BlockHitResult hitResult
     ) {
-        if (stack.is(com.sakurarina.sakuramemorial.item.ModItems.FATHOMLESS_COIN.get())) {
+        if (stack.is(ModItems.FATHOMLESS_COIN.get())) {
             if (!level.isClientSide && level.getBlockEntity(pos) instanceof SakuraMachineBlockEntity machine) {
                 machine.tryInstantCompleteWithCoin(player, stack);
             }

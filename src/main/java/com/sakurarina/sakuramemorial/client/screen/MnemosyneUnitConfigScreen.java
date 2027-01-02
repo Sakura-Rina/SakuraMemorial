@@ -18,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -26,6 +27,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType;
+import java.util.ArrayList;
+import java.util.Locale;
 
 /**
  * Adaptive Luminous Ivory &amp; Sky-Blue configuration screen for all functional
@@ -36,14 +42,93 @@ import java.util.List;
 public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<MnemosyneUnitConfigMenu> {
 
     public static final int WING_H = 28;
+    public static final int PRIORITY_PANEL_W = 136;
+    public static final int PRIORITY_PANEL_H = 68;
+    private static final int PRIO_BTN_W = 30;
+    private static final int PRIO_BTN_H = 14;
+    private static final int PRIO_BTN_GAP = 2;
+    private static final int[] PRIO_STEPS = {1, 10, 100, 1000};
 
-    public int getWingHeight() {
-        return GuideMeBridge.isLoaded() ? WING_H : 0;
-    } // Help (?) only when GuideME loaded
     private EditBox inputA;
     private EditBox inputB;
+    private EditBox priorityBox;
+    private boolean priorityPanelOpen = false;
+    private int lastSyncedPriority = Integer.MIN_VALUE;
     private int selectedSlot = 0;
     private int selectedInputIdx = 0;
+
+    public boolean hasPriorityControls() {
+        return menu.getKind().isStorageUnit();
+    }
+
+    public boolean isPriorityPanelOpen() {
+        return hasPriorityControls() && priorityPanelOpen;
+    }
+
+    public int getWingHeight() {
+        boolean help = GuideMeBridge.isLoaded();
+        boolean prio = hasPriorityControls();
+        if (help && prio) return 50;
+        if (help || prio) return 28;
+        return 0;
+    }
+
+    public int getPriorityPanelX() {
+        return leftPos - PRIORITY_PANEL_W;
+    }
+
+    public int getPriorityPanelY() {
+        return topPos + getWingHeight() + 2;
+    }
+
+    public Rect2i getPriorityPanelRect() {
+        return new Rect2i(getPriorityPanelX(), getPriorityPanelY(), PRIORITY_PANEL_W, PRIORITY_PANEL_H);
+    }
+
+    private int getPriorityTabY() {
+        return GuideMeBridge.isLoaded() ? topPos + 26 : topPos + 4;
+    }
+
+    private void unfocusPriorityBox() {
+        if (this.priorityBox != null) {
+            this.priorityBox.setFocused(false);
+        }
+        if (getFocused() == this.priorityBox) {
+            setFocused(null);
+        }
+    }
+
+    private void togglePriorityPanel() {
+        if (!hasPriorityControls()) {
+            return;
+        }
+        this.priorityPanelOpen = !this.priorityPanelOpen;
+        if (this.priorityBox != null) {
+            this.priorityBox.setVisible(this.priorityPanelOpen);
+            this.priorityBox.active = this.priorityPanelOpen;
+            if (!this.priorityPanelOpen) {
+                unfocusPriorityBox();
+            } else {
+                this.priorityBox.setPosition(getPriorityPanelX() + 5, getPriorityPanelY() + 27);
+                this.priorityBox.setValue(Integer.toString(menu.getPriority()));
+                this.lastSyncedPriority = menu.getPriority();
+            }
+        }
+    }
+
+    private void onPriorityTextChanged(String text) {
+        if (text.isEmpty() || text.equals("-")) {
+            return;
+        }
+        var opt = SakuraNumberParser.parseLong(text, false);
+        if (opt.isPresent()) {
+            int parsed = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, opt.getAsLong()));
+            if (parsed != lastSyncedPriority) {
+                lastSyncedPriority = parsed;
+                sendPriority(parsed);
+            }
+        }
+    }
 
     public MnemosyneUnitConfigScreen(MnemosyneUnitConfigMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -125,6 +210,36 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             inputB.setValue("0");
             addRenderableWidget(inputB);
             syncSelectedInputsFromServer();
+        }
+
+        if (hasPriorityControls()) {
+            this.priorityBox = new EditBox(this.font, getPriorityPanelX() + 5, getPriorityPanelY() + 27,
+                    PRIORITY_PANEL_W - 10, 14, Component.translatable("gui.sakuramemorial.priority"));
+            this.priorityBox.setMaxLength(20);
+            this.priorityBox.setFilter(SakuraNumberParser::isNumericExprFilter);
+            this.priorityBox.setValue(Integer.toString(menu.getPriority()));
+            this.priorityBox.setResponder(this::onPriorityTextChanged);
+            this.priorityBox.setVisible(priorityPanelOpen);
+            this.priorityBox.active = priorityPanelOpen;
+            this.lastSyncedPriority = menu.getPriority();
+            addRenderableWidget(this.priorityBox);
+        } else {
+            this.priorityBox = null;
+            this.priorityPanelOpen = false;
+        }
+    }
+
+    @Override
+    protected void containerTick() {
+        super.containerTick();
+        if (hasPriorityControls()) {
+            int current = menu.getPriority();
+            if (current != lastSyncedPriority && (priorityBox == null || !priorityBox.isFocused())) {
+                lastSyncedPriority = current;
+                if (priorityBox != null) {
+                    priorityBox.setValue(Integer.toString(current));
+                }
+            }
         }
     }
 
@@ -226,6 +341,11 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
                 menu.getPos(), MnemosynePayloads.ConfigureUnit.ACTION_SET_PRIORITY, val, ""));
     }
 
+    private void adjustPriority(int delta) {
+        PacketDistributor.sendToServer(new MnemosynePayloads.ConfigureUnit(
+                menu.getPos(), MnemosynePayloads.ConfigureUnit.ACTION_ADJUST_PRIORITY, delta, ""));
+    }
+
     private static int parseIntSafe(String raw, int fallback) {
         return SakuraNumberParser.parseIntClamped(raw, Integer.MIN_VALUE, Integer.MAX_VALUE, fallback);
     }
@@ -240,13 +360,25 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
         MultiblockGuiDraw.drawThemedPanel(g, leftPos, topPos, imageWidth, imageHeight, theme);
         MultiblockGuiDraw.drawHeaderDivider(g, leftPos, topPos + 18, imageWidth, theme);
 
-        if (GuideMeBridge.isLoaded()) {
-            MultiblockGuiDraw.drawLeftWing(g, leftPos, topPos, WING_H, theme);
+        int wingH = getWingHeight();
+        if (wingH > 0) {
+            MultiblockGuiDraw.drawLeftWing(g, leftPos, topPos, wingH, theme);
             int tx = tabX();
             int sz = SakuraMachineScreen.TAB_SIZE;
-            MultiblockGuiDraw.drawThemedSquareButton(g, tx, topPos + 4, sz,
-                    MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + 4, sz, sz), false, theme);
-            SakuraMachineScreen.drawHelpIcon(g, tx, topPos + 4);
+            if (GuideMeBridge.isLoaded()) {
+                MultiblockGuiDraw.drawThemedSquareButton(g, tx, topPos + 4, sz,
+                        MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + 4, sz, sz), false, theme);
+                SakuraMachineScreen.drawHelpIcon(g, tx, topPos + 4);
+            }
+            if (hasPriorityControls()) {
+                int py = getPriorityTabY();
+                MultiblockGuiDraw.drawThemedSquareButton(g, tx, py, sz,
+                        MultiblockGuiDraw.isInside(mouseX, mouseY, tx, py, sz, sz), priorityPanelOpen, theme);
+                MultiblockGuiDraw.drawSidebarIcon(g, tx, py, MultiblockGuiDraw.IC_PRIORITY_C, MultiblockGuiDraw.IC_PRIORITY_R);
+            }
+        }
+        if (isPriorityPanelOpen()) {
+            renderPriorityPanel(g, mouseX, mouseY);
         }
 
         MnemosyneUnitKind kind = menu.getKind();
@@ -269,7 +401,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             var st = MultiblockQuantumLinkManager.Status.byId(menu.getData0());
             boolean linked = st == MultiblockQuantumLinkManager.Status.LINKED;
             String stTxt = Component.translatable("gui.sakuramemorial.mnemosyne.cabin_status",
-                    Component.translatable("gui.sakuramemorial.mnemosyne.link_state." + st.name().toLowerCase(java.util.Locale.ROOT)).getString()).getString();
+                    Component.translatable("gui.sakuramemorial.mnemosyne.link_state." + st.name().toLowerCase(Locale.ROOT)).getString()).getString();
             int sw = MultiblockGuiDraw.statusPillWidth(font, stTxt, 1.0F);
             MultiblockGuiDraw.drawStatusPill(g, font, leftPos + (imageWidth - sw) / 2, topPos + 78, 14, stTxt,
                     linked ? 0xFF3CC88C : MnemosyneCoreScreen.ACCENT_PINK,
@@ -316,7 +448,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
                     leftPos + 12, topPos + 94, 240, 12, 0.70F, 0xFF7560A6, false);
         } else if (kind.isInfiniteUnit()) {
             MultiblockGuiDraw.drawLightCard(g, leftPos + 12, topPos + 24, 240, 120, 0xFF9FBCE3, MnemosyneCoreScreen.ACCENT_BLUE);
-            List<appeng.api.stacks.AEKey> infKeys = resolveInfiniteDisplayKeys();
+            List<AEKey> infKeys = resolveInfiniteDisplayKeys();
             String sub = Component.translatable("gui.sakuramemorial.mnemosyne.infinite_header", infKeys.size()).getString();
             MultiblockGuiDraw.drawScaled(g, font, sub, leftPos + 20, topPos + 30, 0.74F, MnemosyneCoreScreen.TEXT_DARK, false);
             if (infKeys.isEmpty()) {
@@ -412,7 +544,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
                 default -> 0xFF7D9BC2;
             };
             String stLabel = Component.translatable(
-                    "gui.sakuramemorial.mnemosyne.req_status." + status.name().toLowerCase(java.util.Locale.ROOT)).getString();
+                    "gui.sakuramemorial.mnemosyne.req_status." + status.name().toLowerCase(Locale.ROOT)).getString();
             MultiblockGuiDraw.drawStatusPill(g, font, leftPos + 22, topPos + 123, 14,
                     Component.translatable("gui.sakuramemorial.mnemosyne.request_slot_status", selectedSlot + 1, stLabel).getString(),
                     stColor, 0xFF283A56, stColor, 0xFFFFFFFF, 0.68F);
@@ -486,34 +618,20 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             }
         }
 
-        // Priority + Whitelist/Blacklist bar for applicable storage units
-        if (kind.isStorageUnit() && !kind.isInfiniteUnit()
-                && kind != MnemosyneUnitKind.STORAGE_EVERYTHING && kind != MnemosyneUnitKind.STORAGE_OVERFLOW) {
+        // Whitelist/Blacklist bar for Tiered and Unstackable storage units (priority is configured in the left-wing panel)
+        if (kind.getCategory() == MnemosyneUnitKind.Category.STORAGE_TIERED
+                || kind == MnemosyneUnitKind.STORAGE_UNSTACKABLE) {
             int cy = topPos + controlRowY();
-            MultiblockGuiDraw.drawLightButton(g, font, leftPos + 14, cy, 32, 17, "-10",
-                    MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 14, cy, 32, 17),
-                    false, MnemosyneCoreScreen.ACCENT_BLUE, MnemosyneCoreScreen.TEXT_DARK);
-            g.fill(leftPos + 48, cy, leftPos + 102, cy + 17, 0xFF7897C2);
-            g.fill(leftPos + 49, cy + 1, leftPos + 101, cy + 16, 0xFFD6E3F2);
-            MultiblockGuiDraw.drawCenteredScaled(g, font,
-                    Component.translatable("gui.sakuramemorial.mnemosyne.priority_short", menu.getData0()).getString(),
-                    leftPos + 48, cy, 54, 17,
-                    0.74F, MnemosyneCoreScreen.TEXT_DARK, false);
-            MultiblockGuiDraw.drawLightButton(g, font, leftPos + 104, cy, 32, 17, "+10",
-                    MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 104, cy, 32, 17),
-                    false, MnemosyneCoreScreen.ACCENT_BLUE, MnemosyneCoreScreen.TEXT_DARK);
-
-            if (kind.getCategory() == MnemosyneUnitKind.Category.STORAGE_TIERED
-                    || kind == MnemosyneUnitKind.STORAGE_UNSTACKABLE) {
-                boolean blacklist = menu.getData1() != 0;
-                MultiblockGuiDraw.drawLightButton(g, font, leftPos + 142, cy, 108, 17,
-                        Component.translatable(blacklist
-                                ? "gui.sakuramemorial.mnemosyne.blacklist"
-                                : "gui.sakuramemorial.mnemosyne.whitelist").getString(),
-                        MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 142, cy, 108, 17),
-                        blacklist, blacklist ? MnemosyneCoreScreen.ACCENT_PINK : MnemosyneCoreScreen.ACCENT_BLUE,
-                        MnemosyneCoreScreen.TEXT_DARK);
-            }
+            boolean blacklist = menu.getData1() != 0;
+            int bw = 136;
+            int bx = leftPos + (imageWidth - bw) / 2;
+            MultiblockGuiDraw.drawLightButton(g, font, bx, cy, bw, 17,
+                    Component.translatable(blacklist
+                            ? "gui.sakuramemorial.mnemosyne.blacklist"
+                            : "gui.sakuramemorial.mnemosyne.whitelist").getString(),
+                    MultiblockGuiDraw.isInside(mouseX, mouseY, bx, cy, bw, 17),
+                    blacklist, blacklist ? MnemosyneCoreScreen.ACCENT_PINK : MnemosyneCoreScreen.ACCENT_BLUE,
+                    MnemosyneCoreScreen.TEXT_DARK);
         }
 
         // Divider above Player Inventory (placed cleanly above inventoryLabelY)
@@ -561,7 +679,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             return;
         }
         GenericStack unwrapped = GenericStack.unwrapItemStack(stack);
-        if (unwrapped != null && unwrapped.what() != null && !(unwrapped.what() instanceof appeng.api.stacks.AEItemKey)) {
+        if (unwrapped != null && unwrapped.what() != null && !(unwrapped.what() instanceof AEItemKey)) {
             if (minecraft != null) {
                 AEKeyRendering.drawInGui(minecraft, g, slot.x, slot.y, unwrapped.what());
             }
@@ -599,7 +717,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
     private void renderGenericStackAt(GuiGraphics g, ItemStack stack, int x, int y) {
         if (stack.isEmpty()) return;
         GenericStack unwrapped = GenericStack.unwrapItemStack(stack);
-        if (unwrapped != null && unwrapped.what() != null && !(unwrapped.what() instanceof appeng.api.stacks.AEItemKey)) {
+        if (unwrapped != null && unwrapped.what() != null && !(unwrapped.what() instanceof AEItemKey)) {
             if (minecraft != null) {
                 AEKeyRendering.drawInGui(minecraft, g, x, y, unwrapped.what());
             }
@@ -623,10 +741,37 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
         g.drawString(font, playerInventoryTitle, inventoryLabelX, inventoryLabelY, MnemosyneCoreScreen.TEXT_DARK, false);
     }
 
+    private void renderPriorityPanel(GuiGraphics g, int mouseX, int mouseY) {
+        int px = getPriorityPanelX();
+        int py = getPriorityPanelY();
+        var theme = MultiblockGuiDraw.Theme.MNEMOSYNE;
+        MultiblockGuiDraw.drawThemedPanel(g, px, py, PRIORITY_PANEL_W, PRIORITY_PANEL_H, theme);
+
+        int startX = px + 5;
+        int topRowY = py + 8;
+        int bottomRowY = py + 46;
+        for (int i = 0; i < PRIO_STEPS.length; i++) {
+            int bx = startX + i * (PRIO_BTN_W + PRIO_BTN_GAP);
+            MultiblockGuiDraw.drawLightButton(g, font, bx, topRowY, PRIO_BTN_W, PRIO_BTN_H,
+                    "+" + PRIO_STEPS[i],
+                    MultiblockGuiDraw.isInside(mouseX, mouseY, bx, topRowY, PRIO_BTN_W, PRIO_BTN_H),
+                    false, MnemosyneCoreScreen.ACCENT_BLUE, MnemosyneCoreScreen.TEXT_DARK);
+            MultiblockGuiDraw.drawLightButton(g, font, bx, bottomRowY, PRIO_BTN_W, PRIO_BTN_H,
+                    "-" + PRIO_STEPS[i],
+                    MultiblockGuiDraw.isInside(mouseX, mouseY, bx, bottomRowY, PRIO_BTN_W, PRIO_BTN_H),
+                    false, MnemosyneCoreScreen.ACCENT_PINK, MnemosyneCoreScreen.TEXT_DARK);
+        }
+    }
+
     @Override
     protected boolean hasClickedOutside(double mouseX, double mouseY, int guiLeft, int guiTop, int mouseButton) {
-        if (MultiblockGuiDraw.isInside(mouseX, mouseY, guiLeft - SakuraMachineScreen.LEFT_WING_W, guiTop,
-                SakuraMachineScreen.LEFT_WING_W, WING_H)) {
+        int wingH = getWingHeight();
+        if (wingH > 0 && MultiblockGuiDraw.isInside(mouseX, mouseY, guiLeft - SakuraMachineScreen.LEFT_WING_W, guiTop,
+                SakuraMachineScreen.LEFT_WING_W, wingH)) {
+            return false;
+        }
+        if (isPriorityPanelOpen() && MultiblockGuiDraw.isInside(mouseX, mouseY,
+                getPriorityPanelX(), getPriorityPanelY(), PRIORITY_PANEL_W, PRIORITY_PANEL_H)) {
             return false;
         }
         return super.hasClickedOutside(mouseX, mouseY, guiLeft, guiTop, mouseButton);
@@ -655,10 +800,36 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
 
         if (button == 0) {
             if (GuideMeBridge.isLoaded() && MultiblockGuiDraw.isInside(mx, my, tx, topPos + 4, sz, sz)) {
+                unfocusPriorityBox();
                 if (minecraft != null && minecraft.player != null) {
                     GuideMeBridge.openPage(minecraft.player, "sakuramemorial/multiblocks/mnemosyne_athenaeum.md");
                 }
                 return true;
+            }
+            if (hasPriorityControls() && MultiblockGuiDraw.isInside(mx, my, tx, getPriorityTabY(), sz, sz)) {
+                togglePriorityPanel();
+                return true;
+            }
+            if (isPriorityPanelOpen()) {
+                int startX = getPriorityPanelX() + 5;
+                int topRowY = getPriorityPanelY() + 8;
+                int bottomRowY = getPriorityPanelY() + 46;
+                for (int i = 0; i < PRIO_STEPS.length; i++) {
+                    int bx = startX + i * (PRIO_BTN_W + PRIO_BTN_GAP);
+                    if (MultiblockGuiDraw.isInside(mx, my, bx, topRowY, PRIO_BTN_W, PRIO_BTN_H)) {
+                        unfocusPriorityBox();
+                        adjustPriority(PRIO_STEPS[i]);
+                        return true;
+                    }
+                    if (MultiblockGuiDraw.isInside(mx, my, bx, bottomRowY, PRIO_BTN_W, PRIO_BTN_H)) {
+                        unfocusPriorityBox();
+                        adjustPriority(-PRIO_STEPS[i]);
+                        return true;
+                    }
+                }
+                if (priorityBox != null && !priorityBox.isMouseOver(mx, my)) {
+                    unfocusPriorityBox();
+                }
             }
             if (kind == MnemosyneUnitKind.CHANNEL
                     && MultiblockGuiDraw.isInside(mx, my, leftPos + 20, topPos + 78, 224, 20)) {
@@ -744,20 +915,12 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
                     return true;
                 }
             }
-            if (kind.isStorageUnit() && !kind.isInfiniteUnit()
-                    && kind != MnemosyneUnitKind.STORAGE_EVERYTHING && kind != MnemosyneUnitKind.STORAGE_OVERFLOW) {
+            if (kind.getCategory() == MnemosyneUnitKind.Category.STORAGE_TIERED
+                    || kind == MnemosyneUnitKind.STORAGE_UNSTACKABLE) {
                 int cy = topPos + controlRowY();
-                if (MultiblockGuiDraw.isInside(mx, my, leftPos + 14, cy, 32, 17)) {
-                    sendPriority(menu.getData0() - (hasShiftDown() ? 100 : 10));
-                    return true;
-                }
-                if (MultiblockGuiDraw.isInside(mx, my, leftPos + 104, cy, 32, 17)) {
-                    sendPriority(menu.getData0() + (hasShiftDown() ? 100 : 10));
-                    return true;
-                }
-                if ((kind.getCategory() == MnemosyneUnitKind.Category.STORAGE_TIERED
-                        || kind == MnemosyneUnitKind.STORAGE_UNSTACKABLE)
-                        && MultiblockGuiDraw.isInside(mx, my, leftPos + 142, cy, 108, 17)) {
+                int bw = 136;
+                int bx = leftPos + (imageWidth - bw) / 2;
+                if (MultiblockGuiDraw.isInside(mx, my, bx, cy, bw, 17)) {
                     PacketDistributor.sendToServer(new MnemosynePayloads.ConfigureUnit(
                             menu.getPos(), MnemosynePayloads.ConfigureUnit.ACTION_TOGGLE_BLACKLIST, 0, ""));
                     return true;
@@ -769,6 +932,20 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (isPriorityPanelOpen() && priorityBox != null && priorityBox.isFocused()) {
+            if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
+                unfocusPriorityBox();
+                return true;
+            }
+            if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
+                onPriorityTextChanged(priorityBox.getValue());
+                unfocusPriorityBox();
+                return true;
+            }
+            if (priorityBox.keyPressed(keyCode, scanCode, modifiers) || priorityBox.canConsumeInput()) {
+                return true;
+            }
+        }
         if ((inputA != null && inputA.isFocused()) || (inputB != null && inputB.isFocused())) {
             if (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER) {
                 MnemosyneUnitKind kind = menu.getKind();
@@ -808,8 +985,14 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             g.renderTooltip(font, Component.translatable("gui.sakuramemorial.open_guide"), mouseX, mouseY);
             return;
         }
+        if (hasPriorityControls() && MultiblockGuiDraw.isInside(mouseX, mouseY, tx, getPriorityTabY(), sz, sz)) {
+            g.renderTooltip(font,
+                    Component.translatable("gui.sakuramemorial.priority").append(": " + menu.getPriority()),
+                    mouseX, mouseY);
+            return;
+        }
         if (menu.getKind().isInfiniteUnit()) {
-            List<appeng.api.stacks.AEKey> infKeys = resolveInfiniteDisplayKeys();
+            List<AEKey> infKeys = resolveInfiniteDisplayKeys();
             int cols = 11;
             int startX = leftPos + 22;
             int startY = topPos + 45;
@@ -854,15 +1037,15 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             GenericStack gs = GenericStack.unwrapItemStack(st);
             var detail = menu.getSlotDetail(hoveredSlot.index);
             MnemosyneUnitKind kind = menu.getKind();
-            if (gs != null && gs.what() != null && !(gs.what() instanceof appeng.api.stacks.AEItemKey)) {
-                List<Component> lines = new java.util.ArrayList<>();
+            if (gs != null && gs.what() != null && !(gs.what() instanceof AEItemKey)) {
+                List<Component> lines = new ArrayList<>();
                 lines.add(gs.what().getDisplayName());
                 appendDetailTooltip(lines, kind, detail);
                 g.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
             } else if (detail != null && (kind == MnemosyneUnitKind.STORAGE_OVERFLOW
                     || kind == MnemosyneUnitKind.REQUEST || kind == MnemosyneUnitKind.QUANTUM_CRAFTER)) {
-                List<Component> lines = new java.util.ArrayList<>(getTooltipFromContainerItem(st));
+                List<Component> lines = new ArrayList<>(getTooltipFromContainerItem(st));
                 appendDetailTooltip(lines, kind, detail);
                 g.renderComponentTooltip(font, lines, mouseX, mouseY);
                 return;
@@ -871,7 +1054,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
         renderTooltip(g, mouseX, mouseY);
     }
 
-    private List<appeng.api.stacks.AEKey> resolveInfiniteDisplayKeys() {
+    private List<AEKey> resolveInfiniteDisplayKeys() {
         MnemosyneUnitKind kind = menu.getKind();
         if (!kind.isInfiniteUnit()) {
             return List.of();
@@ -880,7 +1063,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             var unit = menu.getUnit();
             return unit != null ? unit.getCustomInfiniteSpec().resolveKeys() : List.of();
         }
-        return com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType
+        return SakuraInfiniteCellType
                 .resolveGroupKeys(kind.getInfiniteThemeGroup());
     }
 
@@ -896,7 +1079,7 @@ public class MnemosyneUnitConfigScreen extends AbstractContainerScreen<Mnemosyne
             lines.add(Component.translatable("gui.sakuramemorial.mnemosyne.tip.req_params", detail.valueA(), detail.valueB())
                     .withStyle(ChatFormatting.AQUA));
             Component stComp = Component.translatable(
-                    "gui.sakuramemorial.mnemosyne.req_status." + st.name().toLowerCase(java.util.Locale.ROOT));
+                    "gui.sakuramemorial.mnemosyne.req_status." + st.name().toLowerCase(Locale.ROOT));
             lines.add(Component.translatable(
                     detail.enabled() ? "gui.sakuramemorial.mnemosyne.tip.enabled_status" : "gui.sakuramemorial.mnemosyne.tip.disabled_status",
                     stComp).withStyle(detail.enabled() ? ChatFormatting.GREEN : ChatFormatting.RED));

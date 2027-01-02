@@ -29,7 +29,7 @@ Once the card is installed, three light-blue buttons appear in the top-right cor
 
 > 💡 The machine must be connected to a **powered** ME Network to export. Anything that doesn't fit stays safely inside the machine.
 
-> ⚠️ The [Sakura Generator](../machines/sakura_generator.md) cannot use an AE Output Card.
+> ⚠ The [Sakura Generator](../machines/sakura_generator.md) cannot use an AE Output Card.
 
 ## Crafting
 Crafted in the <ItemLink id="sakuramemorial:sakura_forger" /> using an AE2 Advanced Card, Import Bus, Annihilation Core, 2× Sakura Crystal, and 1× Sakura Pearl.

@@ -24,6 +24,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * White Rabbit's Golden Pocket Watch Curio/Offhand charm.
@@ -125,7 +126,7 @@ public class WhiteRabbitPocketWatchItem extends Item {
             sp.addEffect(new MobEffectInstance(MobEffects.DIG_SPEED, 160, 1));
             sp.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 160, 0));
             sl.playSound(null, sp.blockPosition(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.POCKET_WATCH_TICK.get(), SoundSource.PLAYERS, 0.9F,
+                    ModSounds.POCKET_WATCH_TICK.get(), SoundSource.PLAYERS, 0.9F,
                     1.0F);
             sl.sendParticles(ParticleTypes.END_ROD, sp.getX(), sp.getY() + 0.9, sp.getZ(), 18, 0.45, 0.5, 0.45, 0.08);
             sl.sendParticles(ParticleTypes.WAX_ON, sp.getX(), sp.getY() + 0.9, sp.getZ(), 12, 0.4, 0.4, 0.4, 0.05);

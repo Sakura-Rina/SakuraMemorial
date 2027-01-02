@@ -111,7 +111,7 @@ If the tower isn't forming, open the controller or inspect it with Jade to see t
 4. Install at least **1 Coolant Unit** in the 8 core slots (optional when a valid **Genesis** energy cell is installed).
 5. Keep the central Star-Abyss beam column and mid-atrium Dyson star space completely clear of blocks.
 
-> 🛡️ Edge chunks unloading temporarily will not break your formed tower, and a formed Spire also prevents hostile and neutral mobs from spawning inside or atop the structure.
+> 🛡 Edge chunks unloading temporarily will not break your formed tower, and a formed Spire also prevents hostile and neutral mobs from spawning inside or atop the structure.
 
 ---
 

@@ -17,6 +17,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Calm frosted-glacier inventory screen for Permafrost Pantheon inventory units
@@ -359,14 +361,14 @@ public class PermafrostPantheonUnitScreen extends AbstractContainerScreen<Permaf
     }
 
     @Override
-    protected java.util.List<Component> getTooltipFromContainerItem(ItemStack stack) {
-        java.util.List<Component> lines = super.getTooltipFromContainerItem(stack);
+    protected List<Component> getTooltipFromContainerItem(ItemStack stack) {
+        List<Component> lines = super.getTooltipFromContainerItem(stack);
         if (menu.getUnitKind() == PermafrostPantheonUnitKind.PATTERN
                 && this.hoveredSlot instanceof PermafrostPantheonUnitMenu.PantheonUnitSlot pSlot
                 && pSlot.isPatternSlot()) {
             PermafrostPantheonRecipeResolver.PatternStatus status = menu.getPatternSlotStatus(pSlot.getSlotIndex());
             if (status != PermafrostPantheonRecipeResolver.PatternStatus.VALID) {
-                java.util.List<Component> out = new java.util.ArrayList<>(lines);
+                List<Component> out = new ArrayList<>(lines);
                 switch (status) {
                     case INVALID -> out.add(Component.translatable("gui.sakuramemorial.pantheon.pattern_status.invalid")
                             .withStyle(ChatFormatting.RED));

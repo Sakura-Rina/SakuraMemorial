@@ -15,6 +15,11 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.item.cell.CustomInfiniteSpec;
+import java.util.Optional;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
+import net.minecraft.world.item.component.CustomData;
 
 public final class ModDataComponents {
 
@@ -59,29 +64,29 @@ public final class ModDataComponents {
     }
 
     public record LookingGlassBindData(
-            net.minecraft.core.GlobalPos pos,
+            GlobalPos pos,
             int partSideIndex,
             String targetName,
             boolean areaMode,
-            java.util.Optional<net.minecraft.core.BlockPos> corner1
+            Optional<BlockPos> corner1
     ) {
-        public LookingGlassBindData(net.minecraft.core.GlobalPos pos, int partSideIndex, String targetName) {
-            this(pos, partSideIndex, targetName, false, java.util.Optional.empty());
+        public LookingGlassBindData(GlobalPos pos, int partSideIndex, String targetName) {
+            this(pos, partSideIndex, targetName, false, Optional.empty());
         }
 
         public static final Codec<LookingGlassBindData> CODEC = RecordCodecBuilder.create(inst -> inst.group(
-                net.minecraft.core.GlobalPos.CODEC.fieldOf("pos").forGetter(LookingGlassBindData::pos),
+                GlobalPos.CODEC.fieldOf("pos").forGetter(LookingGlassBindData::pos),
                 Codec.INT.optionalFieldOf("part_side", -1).forGetter(LookingGlassBindData::partSideIndex),
                 Codec.STRING.optionalFieldOf("target_name", "").forGetter(LookingGlassBindData::targetName),
                 Codec.BOOL.optionalFieldOf("area_mode", false).forGetter(LookingGlassBindData::areaMode),
-                net.minecraft.core.BlockPos.CODEC.optionalFieldOf("corner1").forGetter(LookingGlassBindData::corner1)
+                BlockPos.CODEC.optionalFieldOf("corner1").forGetter(LookingGlassBindData::corner1)
         ).apply(inst, LookingGlassBindData::new));
         public static final StreamCodec<FriendlyByteBuf, LookingGlassBindData> STREAM_CODEC = StreamCodec.composite(
-                net.minecraft.core.GlobalPos.STREAM_CODEC, LookingGlassBindData::pos,
+                GlobalPos.STREAM_CODEC, LookingGlassBindData::pos,
                 ByteBufCodecs.VAR_INT, LookingGlassBindData::partSideIndex,
                 ByteBufCodecs.STRING_UTF8, LookingGlassBindData::targetName,
                 ByteBufCodecs.BOOL, LookingGlassBindData::areaMode,
-                ByteBufCodecs.optional(net.minecraft.core.BlockPos.STREAM_CODEC), LookingGlassBindData::corner1,
+                ByteBufCodecs.optional(BlockPos.STREAM_CODEC), LookingGlassBindData::corner1,
                 LookingGlassBindData::new
         );
     }
@@ -184,17 +189,17 @@ public final class ModDataComponents {
                     .persistent(MnemosyneTerminalState.CODEC)
                     .networkSynchronized(MnemosyneTerminalState.STREAM_CODEC));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.world.item.component.CustomData>> MNEMOSYNE_WORK_STATE =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomData>> MNEMOSYNE_WORK_STATE =
             DATA_COMPONENTS.registerComponentType("mnemosyne_work_state", builder -> builder
-                    .persistent(net.minecraft.world.item.component.CustomData.CODEC)
+                    .persistent(CustomData.CODEC)
                     .networkSynchronized(ByteBufCodecs.COMPOUND_TAG.map(
-                            net.minecraft.world.item.component.CustomData::of,
-                            net.minecraft.world.item.component.CustomData::copyTag)));
+                            CustomData::of,
+                            CustomData::copyTag)));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.sakurarina.sakuramemorial.item.cell.CustomInfiniteSpec>> CUSTOM_INFINITE_SPEC =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<CustomInfiniteSpec>> CUSTOM_INFINITE_SPEC =
             DATA_COMPONENTS.registerComponentType("custom_infinite_spec", builder -> builder
-                    .persistent(com.sakurarina.sakuramemorial.item.cell.CustomInfiniteSpec.CODEC)
-                    .networkSynchronized(com.sakurarina.sakuramemorial.item.cell.CustomInfiniteSpec.STREAM_CODEC));
+                    .persistent(CustomInfiniteSpec.CODEC)
+                    .networkSynchronized(CustomInfiniteSpec.STREAM_CODEC));
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<EnvironmentCardData>> ENVIRONMENT_CARD_DATA =
             DATA_COMPONENTS.registerComponentType("environment_card_data", builder -> builder
@@ -206,10 +211,10 @@ public final class ModDataComponents {
                     .persistent(LookingGlassBindData.CODEC)
                     .networkSynchronized(LookingGlassBindData.STREAM_CODEC));
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<net.minecraft.core.GlobalPos>> CHESHIRE_LINK_SOURCE =
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlobalPos>> CHESHIRE_LINK_SOURCE =
             DATA_COMPONENTS.registerComponentType("cheshire_link_source", builder -> builder
-                    .persistent(net.minecraft.core.GlobalPos.CODEC)
-                    .networkSynchronized(net.minecraft.core.GlobalPos.STREAM_CODEC));
+                    .persistent(GlobalPos.CODEC)
+                    .networkSynchronized(GlobalPos.STREAM_CODEC));
 
     private ModDataComponents() {
     }

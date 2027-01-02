@@ -16,6 +16,13 @@ import java.math.BigInteger;
 import java.util.HashSet;
 import java.util.Locale;
 import java.util.Set;
+import appeng.api.networking.IGrid;
+import appeng.blockentity.networking.CreativeEnergyCellBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity;
+import com.sakurarina.sakuramemorial.compat.appflux.AppFluxBridge;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import java.math.BigDecimal;
 
 /**
  * Shared constants, {@link BigInteger} overflow-proof utilities, and exemption rules
@@ -138,7 +145,7 @@ public final class GenesisTierHelper {
         if (baseAmount == null || baseAmount.signum() <= 0) {
             return BigInteger.ZERO;
         }
-        int mult = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getGenesisOutputMultiplier();
+        int mult = SakuraServerConfig.getGenesisOutputMultiplier();
         if (mult <= 1 || isExemptFromGenesisMultiplier(key)) {
             return baseAmount;
         }
@@ -220,7 +227,7 @@ public final class GenesisTierHelper {
     }
 
     public static BigInteger insertBigIntToGrid(
-            @Nullable appeng.api.networking.IGrid grid,
+            @Nullable IGrid grid,
             MEStorage fallbackStorage,
             AEKey what,
             BigInteger amount,
@@ -233,7 +240,7 @@ public final class GenesisTierHelper {
         BigInteger remaining = amount;
         if (grid != null) {
             for (var core : grid.getMachines(
-                    com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity.class)) {
+                    MnemosyneAthenaeumCoreBlockEntity.class)) {
                 if (remaining.signum() <= 0) {
                     break;
                 }
@@ -245,11 +252,11 @@ public final class GenesisTierHelper {
                 }
             }
             // Direct BigInteger FE insertion into Astral Convergence Spire FE cells when Applied Flux is loaded
-            if (remaining.signum() > 0 && com.sakurarina.sakuramemorial.compat.appflux.AppFluxBridge.isLoaded()) {
-                AEKey feKey = com.sakurarina.sakuramemorial.compat.appflux.AppFluxBridge.getFeFluxKey();
+            if (remaining.signum() > 0 && AppFluxBridge.isLoaded()) {
+                AEKey feKey = AppFluxBridge.getFeFluxKey();
                 if (feKey != null && feKey.equals(what)) {
                     for (var spire : grid.getMachines(
-                            com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity.class)) {
+                            AstralSpireControllerBlockEntity.class)) {
                         if (remaining.signum() <= 0) break;
                         if (spire != null && spire.isFormed() && spire.isGridOnline()) {
                             BigInteger accepted = spire.insertFeIntoTowerBig(remaining, mode == Actionable.SIMULATE);
@@ -373,15 +380,15 @@ public final class GenesisTierHelper {
      * Returns {@code true} if the given AE2 grid has an inexhaustible AE energy source
      * (AE2 vanilla Creative Energy Cell or a formed Astral Convergence Spire with a Genesis AE Energy Cell).
      */
-    public static boolean hasInfiniteAePower(@Nullable appeng.api.networking.IGrid grid) {
+    public static boolean hasInfiniteAePower(@Nullable IGrid grid) {
         if (grid == null) {
             return false;
         }
-        if (!grid.getMachines(appeng.blockentity.networking.CreativeEnergyCellBlockEntity.class).isEmpty()) {
+        if (!grid.getMachines(CreativeEnergyCellBlockEntity.class).isEmpty()) {
             return true;
         }
         for (var spire : grid.getMachines(
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity.class)) {
+                AstralSpireControllerBlockEntity.class)) {
             if (spire != null && spire.isFormed() && spire.isAeInfinite()) {
                 return true;
             }
@@ -395,7 +402,7 @@ public final class GenesisTierHelper {
      * AE battery is present, and sums Astral Spire AE cells in exact {@link BigInteger} so multi-Fathomless
      * or Genesis networks never truncate to {@code Long.MAX_VALUE} ({@code 9.2E}).
      */
-    public static BigInteger getNetworkAeEnergyStored(@Nullable appeng.api.networking.IGrid grid) {
+    public static BigInteger getNetworkAeEnergyStored(@Nullable IGrid grid) {
         if (grid == null) {
             return BigInteger.ZERO;
         }
@@ -405,7 +412,7 @@ public final class GenesisTierHelper {
         BigInteger spireExact = BigInteger.ZERO;
         double spireDouble = 0.0;
         for (var spire : grid.getMachines(
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity.class)) {
+                AstralSpireControllerBlockEntity.class)) {
             if (spire != null && spire.isFormed()) {
                 BigInteger s = spire.getTotalAeStored();
                 spireExact = spireExact.add(s);
@@ -417,7 +424,7 @@ public final class GenesisTierHelper {
         if (Double.isFinite(gridStored) && gridStored > 0.0) {
             double nonSpire = Math.max(0.0, gridStored - spireDouble);
             if (nonSpire > 0.0) {
-                otherStored = java.math.BigDecimal.valueOf(nonSpire).toBigInteger();
+                otherStored = BigDecimal.valueOf(nonSpire).toBigInteger();
             }
         }
         return spireExact.add(otherStored);
@@ -426,7 +433,7 @@ public final class GenesisTierHelper {
     /**
      * Overflow-proof {@link BigInteger} maximum AE energy capacity on {@code grid}.
      */
-    public static BigInteger getNetworkAeEnergyMax(@Nullable appeng.api.networking.IGrid grid) {
+    public static BigInteger getNetworkAeEnergyMax(@Nullable IGrid grid) {
         if (grid == null) {
             return BigInteger.ZERO;
         }
@@ -436,7 +443,7 @@ public final class GenesisTierHelper {
         BigInteger spireExact = BigInteger.ZERO;
         double spireDouble = 0.0;
         for (var spire : grid.getMachines(
-                com.sakurarina.sakuramemorial.block.entity.AstralSpireControllerBlockEntity.class)) {
+                AstralSpireControllerBlockEntity.class)) {
             if (spire != null && spire.isFormed()) {
                 BigInteger cap = spire.getTotalAeCapacity();
                 spireExact = spireExact.add(cap);
@@ -448,7 +455,7 @@ public final class GenesisTierHelper {
         if (Double.isFinite(gridMax) && gridMax > 0.0) {
             double nonSpire = Math.max(0.0, gridMax - spireDouble);
             if (nonSpire > 0.0) {
-                otherMax = java.math.BigDecimal.valueOf(nonSpire).toBigInteger();
+                otherMax = BigDecimal.valueOf(nonSpire).toBigInteger();
             }
         }
         return spireExact.add(otherMax);

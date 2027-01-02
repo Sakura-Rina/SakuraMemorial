@@ -8,6 +8,10 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 import java.util.HashMap;
 import java.util.Map;
+import com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageMedia;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageTier;
+import java.util.Set;
 
 public class ModLanguageProvider extends LanguageProvider {
 
@@ -184,10 +188,10 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.sakuramemorial.sakura_synthesizer", "Handles all recipes requiring inscriber presses or molds.");
         add("tooltip.sakuramemorial.sakura_collapsor", "Condenses large amounts of excess items and fluids into Matter Balls and Singularities.");
         add("tooltip.sakuramemorial.sakura_dreamweaver", "Handles recipes involving AE Keys or multi-fluid/chemical inputs and outputs.");
-        add("tooltip.sakuramemorial.sakura_fabricator", "Features a massive 9x9 input grid supporting Draconic Evolution Fusion Crafting, Avaritia, Extended Crafting, and other high-input recipes.");
+        add("tooltip.sakuramemorial.sakura_fabricator", "9x9 grid for high-input recipes (Draconic Fusion, Avaritia, Extended Crafting).");
         add("tooltip.sakuramemorial.sakura_memorial_drive", "High-capacity ME Drive with 40 storage cell slots.");
-        add("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "54-slot atomic Pattern Provider with native Sakura Memorial machine & custom AE Key support.");
-        add("tooltip.sakuramemorial.sakura_memorial_interface", "36-slot (9x4) generic ME Interface supporting items, fluids, chemicals, Sakura Memorial Keys, and CPU-first returns.");
+        add("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "54-slot atomic Pattern Provider with native custom AE Key support.");
+        add("tooltip.sakuramemorial.sakura_memorial_interface", "36-slot (9x4) generic ME Interface supporting all media and CPU-first returns.");
         add("gui.sakuramemorial.pattern_provider.blocking_on", "Blocking Mode: ON (Skip occupied targets)");
         add("gui.sakuramemorial.pattern_provider.blocking_off", "Blocking Mode: OFF");
         add("gui.sakuramemorial.pattern_provider.lock_none", "Lock Mode: Disabled");
@@ -427,7 +431,7 @@ public class ModLanguageProvider extends LanguageProvider {
         add("tooltip.sakuramemorial.creative_cell.desc", "Creative-only: infinitely provides all Sakura Memorial AE Keys");
         add("item.sakuramemorial.sakura_memorial_cell_housing", "Sakura Memorial Cell Housing");
         add("item.sakuramemorial.creative_sakura_memorial_cell", "Creative Sakura Memorial Cell");
-        for (com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier tier : com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.values()) {
+        for (SakuraStorageTier tier : SakuraStorageTier.values()) {
             add("item.sakuramemorial.sakura_memorial_storage_component_" + tier.suffix(),
                     tier.displaySuffix() + " Sakura Memorial Storage Component");
             add("item.sakuramemorial.sakura_memorial_storage_cell_" + tier.suffix(),
@@ -1836,10 +1840,10 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("tooltip.sakuramemorial.sakura_synthesizer", "用于处理所有需要压印模板或模具的配方。");
         translations.put("tooltip.sakuramemorial.sakura_collapsor", "将大量多余物品与流体坍缩压缩为物质球、奇点。");
         translations.put("tooltip.sakuramemorial.sakura_dreamweaver", "用于处理包含 AE 键或多流体/化学品输入输出的配方。");
-        translations.put("tooltip.sakuramemorial.sakura_fabricator", "搭载 9x9 超大输入阵列，支持龙之研究聚合合成、无尽贪婪或合成拓展等需要极端多材料输入的配方。");
+        translations.put("tooltip.sakuramemorial.sakura_fabricator", "9×9 输入阵列，支持龙之研究、无尽贪婪等超多原料配方。");
         translations.put("tooltip.sakuramemorial.sakura_memorial_drive", "拥有 40 格大空间的 ME 驱动器。");
-        translations.put("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "拥有 54 槽与整批原子发配的样板供应器，原生兼容繁樱幻忆机器与自定义 AE 键。");
-        translations.put("tooltip.sakuramemorial.sakura_memorial_interface", "拥有 36 组（9×4）设定/缓存槽的通用接口，支持物品、流体、化学品、繁樱幻忆键与 CPU 优先回流。");
+        translations.put("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "54 槽整批原子发配样板供应器，原生支持自定义 AE 键。");
+        translations.put("tooltip.sakuramemorial.sakura_memorial_interface", "36 组（9×4）全介质通用接口，支持 CPU 优先回流。");
         translations.put("gui.sakuramemorial.pattern_provider.blocking_on", "阻挡模式：开启（跳过非空目标）");
         translations.put("gui.sakuramemorial.pattern_provider.blocking_off", "阻挡模式：关闭");
         translations.put("gui.sakuramemorial.pattern_provider.lock_none", "锁定模式：关闭");
@@ -2071,7 +2075,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.ae_key_input", "AE 键输入（仅预览）");
         translations.put("gui.sakuramemorial.ae_key_output", "AE 键输出（仅预览）");
         translations.put("gui.sakuramemorial.ae_key_empty", "空");
-        for (com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier tier : com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.values()) {
+        for (SakuraStorageTier tier : SakuraStorageTier.values()) {
             translations.put("item.sakuramemorial.sakura_memorial_storage_component_" + tier.suffix(),
                     tier.displaySuffix() + " 繁樱幻忆存储组件");
             translations.put("item.sakuramemorial.sakura_memorial_storage_cell_" + tier.suffix(),
@@ -2109,7 +2113,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("item.sakuramemorial.blank_module", "空白模块");
         translations.put("item.sakuramemorial.filled_module", "已填充模块");
 
-        // 星界聚能塔（终局大型多方块结构）
+        // 星界聚能塔
         translations.put("block.sakuramemorial.astral_convergence_spire_casing", "星界聚能塔外壳");
         translations.put("block.sakuramemorial.astral_convergence_spire_core", "星界聚能塔核心");
         translations.put("block.sakuramemorial.astral_convergence_spire_blank_unit", "星界聚能塔空白单元");
@@ -2370,7 +2374,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("jei.sakuramemorial.multiblocks.lbl.apothic", "神化");
         translations.put("jei.sakuramemorial.multiblocks.tip.apothic_missing", "需要安装神化附魔模组（Apothic Enchanting）");
 
-        // 永冻圣殿（终局多方块结构，排在星界聚能塔之后）
+        // 永冻圣殿
         translations.put("gui.sakuramemorial.multiblock.expected.vfx_air", "空气（预留特效空间，必须清空）");
         translations.put("gui.sakuramemorial.multiblock.vfx.on", "特效渲染: 开启");
         translations.put("gui.sakuramemorial.multiblock.vfx.off", "特效渲染: 关闭");
@@ -2552,7 +2556,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.pantheon.jei.basic_title", "需要圣殿等级：基础");
         translations.put("gui.sakuramemorial.pantheon.jei.basic_desc", "• 任意已成型的永冻圣殿均可合成。");
 
-        // 织梦星盘（终局动态分裂合成 CPU 多方块结构，紧接永冻圣殿之后）
+        // 织梦星盘
         translations.put("block.sakuramemorial.somnium_planisphere_casing", "织梦星盘外壳");
         translations.put("block.sakuramemorial.somnium_planisphere_core", "织梦星盘核心");
         translations.put("block.sakuramemorial.somnium_planisphere_blank_unit", "织梦星盘空白单元");
@@ -2646,7 +2650,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.planisphere.confirm.err_offline", "ME 网络离线");
         translations.put("message.sakuramemorial.planisphere.none_online", "当前 ME 网络未检测到已成型且在线的织梦星盘。");
 
-        // 繁樱幻梦仙境（终局分子装配样板矩阵多方块结构，紧接织梦星盘之后）
+        // 繁樱幻梦仙境
         translations.put("block.sakuramemorial.sakura_wonderland_border_block", "繁樱幻梦仙境边境方块");
         translations.put("block.sakuramemorial.sakura_wonderland_border_barrier", "繁樱幻梦仙境边境屏障");
         translations.put("block.sakuramemorial.sakura_wonderland_core", "繁樱幻梦仙境核心");
@@ -3323,10 +3327,10 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("tooltip.sakuramemorial.sakura_synthesizer", "用於處理所有需要壓印模板或模具的配方。");
         translations.put("tooltip.sakuramemorial.sakura_collapsor", "將大量多餘物品與流體坍縮壓縮為物質球、奇點。");
         translations.put("tooltip.sakuramemorial.sakura_dreamweaver", "用於處理包含 AE 鍵或多流體/化學品輸入輸出的配方。");
-        translations.put("tooltip.sakuramemorial.sakura_fabricator", "搭載 9x9 超大輸入陣列，支援龍之研究聚合合成、無盡貪婪或合成拓展等需要極端多材料輸入的配方。");
+        translations.put("tooltip.sakuramemorial.sakura_fabricator", "9×9 輸入陣列，支援龍之研究、無盡貪婪等超多原料配方。");
         translations.put("tooltip.sakuramemorial.sakura_memorial_drive", "擁有 40 格大空間的 ME 驅動器。");
-        translations.put("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "擁有 54 槽與整批原子發配的樣板供應器，原生相容繁櫻幻憶機器與自訂 AE 鍵。");
-        translations.put("tooltip.sakuramemorial.sakura_memorial_interface", "擁有 36 組（9×4）設定／快取槽的通用接口，支援物品、流體、化學品、繁櫻幻憶鍵與 CPU 優先回流。");
+        translations.put("tooltip.sakuramemorial.sakura_memorial_pattern_provider", "54 槽整批原子發配樣板供應器，原生支援自訂 AE 鍵。");
+        translations.put("tooltip.sakuramemorial.sakura_memorial_interface", "36 組（9×4）全介質通用接口，支援 CPU 優先回流。");
         translations.put("gui.sakuramemorial.pattern_provider.blocking_on", "阻擋模式：開啟（跳過非空目標）");
         translations.put("gui.sakuramemorial.pattern_provider.blocking_off", "阻擋模式：關閉");
         translations.put("gui.sakuramemorial.pattern_provider.lock_none", "鎖定模式：關閉");
@@ -3558,7 +3562,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.ae_key_input", "AE 鍵輸入（僅預覽）");
         translations.put("gui.sakuramemorial.ae_key_output", "AE 鍵輸出（僅預覽）");
         translations.put("gui.sakuramemorial.ae_key_empty", "空");
-        for (com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier tier : com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.values()) {
+        for (SakuraStorageTier tier : SakuraStorageTier.values()) {
             translations.put("item.sakuramemorial.sakura_memorial_storage_component_" + tier.suffix(),
                     tier.displaySuffix() + " 繁櫻幻憶存儲組件");
             translations.put("item.sakuramemorial.sakura_memorial_storage_cell_" + tier.suffix(),
@@ -3596,7 +3600,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("item.sakuramemorial.blank_module", "空白模塊");
         translations.put("item.sakuramemorial.filled_module", "已填充模塊");
 
-        // 星界聚能塔（終局大型多方塊結構）
+        // 星界聚能塔
         translations.put("block.sakuramemorial.astral_convergence_spire_casing", "星界聚能塔外殼");
         translations.put("block.sakuramemorial.astral_convergence_spire_core", "星界聚能塔核心");
         translations.put("block.sakuramemorial.astral_convergence_spire_blank_unit", "星界聚能塔空白單元");
@@ -3857,7 +3861,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("jei.sakuramemorial.multiblocks.lbl.apothic", "神化");
         translations.put("jei.sakuramemorial.multiblocks.tip.apothic_missing", "需要安裝神化附魔模組（Apothic Enchanting）");
 
-        // 永凍聖殿（終局多方塊結構，排在星界聚能塔之後）
+        // 永凍聖殿
         translations.put("gui.sakuramemorial.multiblock.expected.vfx_air", "空氣（預留特效空間，必須清空）");
         translations.put("gui.sakuramemorial.multiblock.vfx.on", "特效渲染: 開啟");
         translations.put("gui.sakuramemorial.multiblock.vfx.off", "特效渲染: 關閉");
@@ -4039,7 +4043,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.pantheon.jei.basic_title", "需要聖殿等級：基礎");
         translations.put("gui.sakuramemorial.pantheon.jei.basic_desc", "• 任意已成型的永凍聖殿均可合成。");
 
-        // 織夢星盤（終局動態分裂合成 CPU 多方塊結構，緊接永凍聖殿之後）
+        // 織夢星盤
         translations.put("block.sakuramemorial.somnium_planisphere_casing", "織夢星盤外殼");
         translations.put("block.sakuramemorial.somnium_planisphere_core", "織夢星盤核心");
         translations.put("block.sakuramemorial.somnium_planisphere_blank_unit", "織夢星盤空白單元");
@@ -4133,7 +4137,7 @@ public class ModLanguageProvider extends LanguageProvider {
         translations.put("gui.sakuramemorial.planisphere.confirm.err_offline", "ME 網路離線");
         translations.put("message.sakuramemorial.planisphere.none_online", "目前 ME 網路未偵測到已成型且在線的織夢星盤。");
 
-        // 繁櫻幻夢仙境（終局分子裝配樣板矩陣多方塊結構，緊接織夢星盤之後）
+        // 繁櫻幻夢仙境
         translations.put("block.sakuramemorial.sakura_wonderland_border_block", "繁櫻幻夢仙境邊境方塊");
         translations.put("block.sakuramemorial.sakura_wonderland_border_barrier", "繁櫻幻夢仙境邊境屏障");
         translations.put("block.sakuramemorial.sakura_wonderland_core", "繁櫻幻夢仙境核心");
@@ -4558,7 +4562,7 @@ public class ModLanguageProvider extends LanguageProvider {
 
     private void addMnemosyneTranslations(boolean zhCn, boolean zhTw) {
         boolean zh = zhCn || zhTw;
-        // Clean multiblock GUI titles (without "Core" / "核心")
+        // Multiblock GUI titles
         add("gui.sakuramemorial.astral_spire.title", zh ? "星界聚能塔" : "Astral Convergence Spire");
         add("gui.sakuramemorial.pantheon.title", zhTw ? "永凍聖殿" : (zhCn ? "永冻圣殿" : "Permafrost Pantheon"));
         add("gui.sakuramemorial.planisphere.title", zhTw ? "織夢星盤" : (zhCn ? "织梦星盘" : "Somnium Planisphere"));
@@ -4672,15 +4676,15 @@ public class ModLanguageProvider extends LanguageProvider {
             add("block.sakuramemorial.mnemosyne_athenaeum_storage_everything", "Mnemosyne Athenaeum Everything Storage Unit");
         }
 
-        // 4×7 Tiered storage unit names (uniformly prefixed with multiblock name!)
+        // 4×7 Tiered storage unit names
         String[] tierZhTw = {"繁櫻", "霜華", "星宇", "幻憶", "奇蹟", "溟瀚", "創世"};
         String[] tierZhCn = {"繁樱", "霜华", "星宇", "幻忆", "奇迹", "溟瀚", "创世"};
         String[] tierEn = {"Sakura", "Glacial", "Astral", "Memorial", "Miracle", "Fathomless", "Genesis"};
         String[] mediaZhTw = {"物品", "流體", "化學", "特殊"};
         String[] mediaZhCn = {"物品", "流体", "化学", "特殊"};
         String[] mediaEn = {"Item", "Fluid", "Chemical", "Special"};
-        var mediaVals = com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageMedia.values();
-        var tierVals = com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageTier.values();
+        var mediaVals = MnemosyneStorageMedia.values();
+        var tierVals = MnemosyneStorageTier.values();
         for (int mi = 0; mi < mediaVals.length; mi++) {
             for (int ti = 0; ti < tierVals.length; ti++) {
                 String key = "block.sakuramemorial.mnemosyne_athenaeum_storage_"
@@ -4803,10 +4807,15 @@ public class ModLanguageProvider extends LanguageProvider {
         add("gui.sakuramemorial.pantheon.gui.tier_full_genesis", zhTw ? "等級：%s · 滿配創世" : (zhCn ? "等级：%s · 满配创世" : "Tier: %s · Full-Genesis"));
 
         // Sakura Wonderland whitelisted pattern transfer
-        add("gui.sakuramemorial.wonderland.transfer.title", zhTw ? "白名單樣板轉移 (modid)" : (zhCn ? "白名单样板转移 (modid)" : "Whitelist Pattern Transfer (modid)"));
+        add("gui.sakuramemorial.wonderland.transfer.title", zhTw ? "樣板轉移來源" : (zhCn ? "样板转移来源" : "Pattern Transfer Sources"));
         add("gui.sakuramemorial.wonderland.transfer.btn", zhTw ? "拉取合法分子樣板" : (zhCn ? "拉取合法分子样板" : "Transfer Valid Patterns"));
-        add("gui.sakuramemorial.wonderland.transfer.tip_1", zhTw ? "白名單樣板轉移" : (zhCn ? "白名单样板转移" : "Whitelist Pattern Transfer"));
-        add("gui.sakuramemorial.wonderland.transfer.tip_2", zhTw ? "僅從白名單模組的樣板供應器拉取合法分子裝配樣板（逗號分隔 modid）" : (zhCn ? "仅从白名单模组的样板供应器拉取合法分子装配样板（逗号分隔 modid）" : "Pulls valid molecular patterns only from whitelisted mod IDs (comma-separated)"));
+        add("gui.sakuramemorial.wonderland.transfer.select_all", zhTw ? "全選" : (zhCn ? "全选" : "All"));
+        add("gui.sakuramemorial.wonderland.transfer.select_default", zhTw ? "預設" : (zhCn ? "默认" : "Default"));
+        add("gui.sakuramemorial.wonderland.transfer.select_none", zhTw ? "清空" : (zhCn ? "清空" : "Clear"));
+        add("gui.sakuramemorial.wonderland.transfer.default_tag", zhTw ? "預設包含的 AE 來源模組" : (zhCn ? "默认包含的 AE 来源模组" : "Default AE source mod"));
+        add("gui.sakuramemorial.wonderland.transfer.no_mods", zhTw ? "未偵測到相容 AE 模組" : (zhCn ? "未检测到兼容 AE 模组" : "No AE-dependent mods detected"));
+        add("gui.sakuramemorial.wonderland.transfer.tip_1", zhTw ? "一鍵轉移分子樣板" : (zhCn ? "一键转移分子样板" : "One-Click Pattern Transfer"));
+        add("gui.sakuramemorial.wonderland.transfer.tip_2", zhTw ? "自動偵測依賴 AE 的模組清單，勾選來源後一鍵拉取合法分子裝配樣板" : (zhCn ? "自动检测依赖 AE 的模组清单，勾选来源后一键拉取合法分子装配样板" : "Auto-detects AE-dependent mods; check sources to transfer valid molecular patterns"));
         add("message.sakuramemorial.wonderland.transfer.offline", zhTw ? "轉移失敗：繁櫻幻境尚未連接線上 ME 網路。" : (zhCn ? "转移失败：繁樱幻境尚未连接在线 ME 网络。" : "Transfer failed: Sakura Wonderland is not online on an ME network."));
         add("message.sakuramemorial.wonderland.transfer.empty_whitelist", zhTw ? "白名單為空，已取消樣板轉移。" : (zhCn ? "白名单为空，已取消样板转移。" : "Mod whitelist is empty; transfer cancelled."));
         add("message.sakuramemorial.wonderland.transfer.result", zhTw ? "樣板轉移完成：已移入 %s 張分子樣板（略過重複 %s 張）。" : (zhCn ? "样板转移完成：已移入 %s 张分子样板（跳过重复 %s 张）。" : "Pattern transfer complete: moved %s patterns (%s duplicates skipped)."));
@@ -6635,9 +6644,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "仙境白兔蛋",
                 "仙境白兔蛋");
         addTri("tooltip.sakuramemorial.white_rabbit_egg", zhCn, zhTw,
-                "Summons the White Rabbit. Flees from players outside a formed Sakura Wonderland; stands politely inside.",
-                "召喚愛麗絲夢遊仙境的白兔。在已成型的繁櫻幻夢仙境外會慌張逃跑，進入仙境內則會乖乖站好。",
-                "召唤爱丽丝梦游仙境的白兔。在已成型的繁樱幻梦仙境外会慌张逃跑，进入仙境内则会乖乖站好。");
+                "Summons the White Rabbit (stays put inside a formed Sakura Wonderland).",
+                "召喚仙境白兔，僅於成型繁櫻幻夢仙境內停留。",
+                "召唤仙境白兔，仅于成型繁樱幻梦仙境内停留。");
         addTri("item.sakuramemorial.looking_glass_crystal", zhCn, zhTw,
                 "Looking-Glass Crystal",
                 "鏡花水晶",
@@ -6733,7 +6742,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("block.sakuramemorial.looking_glass_block", zhCn, zhTw, "Looking-Glass Block", "幻鏡琉璃", "幻镜琉璃");
         addTri("block.sakuramemorial.looking_glass_anchor", zhCn, zhTw, "Looking-Glass Return Mirror", "幻夢歸途鏡", "幻梦归途镜");
 
-        // ==================== Alice in Wonderland Phase 2: Mobs, Consumables & Messages ====================
+        // ==================== Alice in Wonderland: Mobs, Consumables & Messages ====================
         addTri("entity.sakuramemorial.card_soldier", zhCn, zhTw, "Card Soldier", "撲克牌士兵", "扑克牌士兵");
         addTri("entity.sakuramemorial.cheshire_cat", zhCn, zhTw, "Cheshire Cat", "柴郡貓", "柴郡猫");
         addTri("entity.sakuramemorial.mad_hatter", zhCn, zhTw, "Mad Hatter", "瘋帽匠", "疯帽匠");
@@ -6742,19 +6751,19 @@ public class ModLanguageProvider extends LanguageProvider {
 
         addTri("item.sakuramemorial.wonderland_tea", zhCn, zhTw, "Six-O'Clock Wonderland Tea", "永恆六點鐘紅茶", "永恒六点钟红茶");
         addTri("tooltip.sakuramemorial.wonderland_tea", zhCn, zhTw,
-                "Clears poison, wither, slowness, and weakness; grants Regeneration II & Absorption II.",
-                "清除中毒、凋零、緩速與虛弱效果，並賦予回復 II 與傷害吸收 II。",
-                "清除中毒、凋零、缓慢与虚弱效果，并赋予生命恢复 II 与伤害吸收 II。");
+                "Clears debuffs; grants Regeneration II & Absorption II.",
+                "淨化負面效果，賦予回復 II 與傷害吸收 II。",
+                "净化负面效果，赋予生命恢复 II 与伤害吸收 II。");
         addTri("item.sakuramemorial.eat_me_cake", zhCn, zhTw, "\"Eat Me\" Wonder-Cake", "「吃我」奇想變大蛋糕", "「吃我」奇想变大蛋糕");
         addTri("tooltip.sakuramemorial.eat_me_cake", zhCn, zhTw,
-                "Grows you to 1.65x height with extra reach, step height, and Strength (or reverses shrinking).",
-                "使身形放大至 1.65 倍，提升觸及距離、跨步高度與力量（縮小時則恢復原狀）。",
-                "使身形放大至 1.65 倍，提升触及距离、跨步高度与力量（缩小时则恢复原状）。");
+                "Grows to 1.65x with reach, step height & Strength (reverses shrink).",
+                "放大至 1.65 倍，提升觸及、跨步與力量。",
+                "放大至 1.65 倍，提升触及、跨步与力量。");
         addTri("item.sakuramemorial.drink_me_bottle", zhCn, zhTw, "\"Drink Me\" Shrinking Draught", "「喝我」縮身幻飲", "「喝我」缩身幻饮");
         addTri("tooltip.sakuramemorial.drink_me_bottle", zhCn, zhTw,
-                "Shrinks you to 0.5x height with Speed II and Jump Boost II (or reverses growth).",
-                "使身形縮小至 0.5 倍，並賦予速度 II 與跳躍提升 II（放大時則恢復原狀）。",
-                "使身形缩小至 0.5 倍，并赋予速度 II 与跳跃提升 II（放大时则恢复原状）。");
+                "Shrinks to 0.5x with Speed II & Jump Boost II (reverses growth).",
+                "縮身至 0.5 倍，附帶速度 II 與跳躍 II。",
+                "缩身至 0.5 倍，附带速度 II 与跳跃 II。");
 
         addTri("item.sakuramemorial.card_soldier_spawn_egg", zhCn, zhTw, "Card Soldier Spawn Egg", "撲克牌士兵生怪蛋", "扑克牌士兵刷怪蛋");
         addTri("tooltip.sakuramemorial.card_soldier_spawn_egg", zhCn, zhTw,
@@ -6763,9 +6772,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "召唤扑克牌士兵。黑桃与梅花士兵会把白玫瑰漆成红玫瑰。");
         addTri("item.sakuramemorial.cheshire_cat_spawn_egg", zhCn, zhTw, "Cheshire Cat Spawn Egg", "柴郡貓生怪蛋", "柴郡猫刷怪蛋");
         addTri("tooltip.sakuramemorial.cheshire_cat_spawn_egg", zhCn, zhTw,
-                "Summons the vanishing Cheshire Cat. Offer fish or Wonderland Tea for a blessing.",
-                "召喚會隱身露出微笑的柴郡貓。贈予魚或紅茶可獲得奇想祝福。",
-                "召唤会隐身露出微笑的柴郡猫。赠予鱼或红茶可获得奇想祝福。");
+                "Summons Cheshire Cat. Offer fish or tea for a blessing.",
+                "召喚柴郡貓；贈予魚或紅茶獲得奇想祝福。",
+                "召唤柴郡猫；赠予鱼或红茶获得奇想祝福。");
         addTri("item.sakuramemorial.mad_hatter_spawn_egg", zhCn, zhTw, "Mad Hatter Spawn Egg", "瘋帽匠生怪蛋", "疯帽匠刷怪蛋");
         addTri("tooltip.sakuramemorial.mad_hatter_spawn_egg", zhCn, zhTw,
                 "Summons the Mad Hatter. Trade a Looking-Glass Crystal for Unbirthday tea & treats.",
@@ -6773,14 +6782,14 @@ public class ModLanguageProvider extends LanguageProvider {
                 "召唤疯帽匠。交付镜花水晶即可换取非生日茶点。");
         addTri("item.sakuramemorial.march_hare_spawn_egg", zhCn, zhTw, "March Hare Spawn Egg", "三月兔生怪蛋", "三月兔刷怪蛋");
         addTri("tooltip.sakuramemorial.march_hare_spawn_egg", zhCn, zhTw,
-                "Summons the lively March Hare. Offer a Golden Carrot or Dandelion for gifts.",
-                "召喚活潑的三月兔。贈予金胡蘿蔔或蒲公英可換取茶香樹苗與玫瑰。",
-                "召唤活泼的三月兔。赠予金胡萝卜或蒲公英可换取茶香树苗与玫瑰。");
+                "Summons March Hare. Offer Golden Carrot or Dandelion for gifts.",
+                "召喚三月兔；贈予金胡蘿蔔或蒲公英換樹苗與玫瑰。",
+                "召唤三月兔；赠予金胡萝卜或蒲公英换树苗与玫瑰。");
         addTri("item.sakuramemorial.blue_caterpillar_spawn_egg", zhCn, zhTw, "Blue Caterpillar Spawn Egg", "智蟲生怪蛋", "智虫刷怪蛋");
         addTri("tooltip.sakuramemorial.blue_caterpillar_spawn_egg", zhCn, zhTw,
-                "Summons the Blue Caterpillar. Give a Blue or Pink Mushroom for \"Drink Me\" or \"Eat Me\".",
-                "召喚智蟲。給予藍蘑菇或粉蘑菇即可換取「喝我」或「吃我」魔藥茶點。",
-                "召唤智虫。给予蓝蘑菇或粉蘑菇即可换取「喝我」或「吃我」魔药茶点。");
+                "Summons Blue Caterpillar. Offer Blue/Pink Mushroom for size treats.",
+                "召喚智蟲；給藍／粉蘑菇換取縮身或變大茶點。",
+                "召唤智虫；给蓝／粉蘑菇换取缩身或变大茶点。");
 
         // Bed explosion protection & ritual hints
         addTri("message.sakuramemorial.wonderland.dream_need_pink_bed", zhCn, zhTw,
@@ -6846,7 +6855,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "「你……是……誰？帶一朵仙境藍蘑菇或粉蘑菇來吧。」",
                 "「你……是……谁？带一朵仙境蓝蘑菇或粉蘑菇来吧。」");
 
-        // Phase 3: Queen of Hearts Boss, Castle Prohibition & Trial Altar
+        // Queen of Hearts Boss, Castle Prohibition & Trial Altar
         addTri("entity.sakuramemorial.queen_of_hearts", zhCn, zhTw,
                 "Queen of Hearts",
                 "紅心皇后",
@@ -6898,9 +6907,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "對紅心審判祭壇右鍵兩次以修補城堡並召喚紅心皇后。",
                 "对红心审判祭坛右键两次以修补城堡并召唤红心皇后。");
         addTri("tooltip.sakuramemorial.heart_sovereign_core", zhCn, zhTw,
-                "Proof of conquering the Queen of Hearts. Required (×1) to forge the Genesis Codex.",
-                "戰勝紅心皇后的皇權證明。合成「創世原典」必需材料（×1）。",
-                "战胜红心皇后的皇权证明。合成「创世原典」必需材料（×1）。");
+                "Trophy of the Queen of Hearts. Required (×1) for Genesis Codex.",
+                "戰勝紅心皇后的證明；合成創世原典必需。",
+                "战胜红心皇后的证明；合成创世原典必需。");
         addTri("tooltip.sakuramemorial.queen_of_hearts_spawn_egg", zhCn, zhTw,
                 "Summons the Queen of Hearts (2,500 HP Royal Boss).",
                 "召喚紅心皇后（2,500 血量皇室首領）。",
@@ -7016,7 +7025,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "城堡禁制期間禁止從 ME 終端取出任何物品！",
                 "城堡禁制期间禁止从 ME 终端取出任何物品！");
 
-        // Phase 4: Loading Screen, New Entities, Blocks, Items & All 12 Structure Names
+        // Loading Screen, Entities, Blocks, Items & Structure Names
         addTri("screen.sakuramemorial.wonderland.entering_title", zhCn, zhTw,
                 "Falling Down the Rabbit Hole...",
                 "正在墜入兔子洞……",
@@ -7067,17 +7076,17 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("item.sakuramemorial.dodo_spawn_egg", zhCn, zhTw, "Dodo Spawn Egg", "渡渡鳥生怪蛋", "渡渡鸟刷怪蛋");
 
         addTri("tooltip.sakuramemorial.vorpal_sword", zhCn, zhTw,
-                "Deals 2.5× damage to the Jabberwock. Every 3rd strike deals Snicker-Snack bonus damage & drops skulls. Right-click to dash-slash!",
-                "對炸脖龍造成 2.5 倍傷害；每第 3 擊觸發額外重擊並必掉頭顱。右鍵可突進斬擊！",
-                "对炸脖龙造成 2.5 倍伤害；每第 3 击触发额外重击并必掉头颅。右键可突进斩击！");
+                "2.5× vs Jabberwock; 3rd hit deals bonus damage & drops skulls. R-Click: dash-slash.",
+                "對炸脖龍 2.5× 傷害；第 3 擊必掉頭顱，右鍵突進斬擊。",
+                "对炸脖龙 2.5× 伤害；第 3 击必掉头颅，右键突进斩击。");
         addTri("tooltip.sakuramemorial.white_queen_crown_charm", zhCn, zhTw,
-                "Right-click (60s CD) to cleanse debuffs, heal 12 HP, and gain Absorption III + Speed II.",
-                "右鍵（60 秒冷卻）淨化負面狀態、回復 12 生命，並獲得傷害吸收 III 與速度 II。",
-                "右键（60 秒冷却）净化负面状态、回复 12 生命，并获得伤害吸收 III 与速度 II。");
+                "R-Click (60s): cleanse debuffs, heal 12 HP, Absorption III & Speed II.",
+                "右鍵（60s）：淨化、回血 12，賦予吸收 III 與速度 II。",
+                "右键（60s）：净化、回血 12，赋予吸收 III 与速度 II。");
         addTri("tooltip.sakuramemorial.flamingo_mallet", zhCn, zhTw,
-                "Swing or right-click a Croquet Hedgehog to launch it harmlessly through golden wickets or enemies!",
-                "揮動或右鍵槌球刺蝟即可將牠安全擊飛，穿過金拱門得分或撞擊敵人！",
-                "挥动或右键槌球刺猬即可将它安全击飞，穿过金拱门得分或撞击敌人！");
+                "Hit or R-Click a Croquet Hedgehog to launch it at wickets or foes.",
+                "揮動或右鍵擊飛槌球刺蝟，穿過拱門或撞擊敵人。",
+                "挥动或右键击飞槌球刺猬，穿过拱门或撞击敌人。");
         addTri("tooltip.sakuramemorial.hedgehog_ball", zhCn, zhTw,
                 "Right-click a block to place a Croquet Hedgehog. Shift + empty-hand right-click to pick it back up!",
                 "右鍵方塊放置槌球刺蝟；潛行空手右鍵即可抱回背包！",
@@ -7168,7 +7177,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("structure.sakuramemorial.pool_of_tears", zhCn, zhTw, "Pool of Tears", "眼淚之池", "眼泪之池");
         addTri("structure.sakuramemorial.lobster_quadrille_cove", zhCn, zhTw, "Lobster Quadrille Cove", "龍蝦方塊舞礁岸", "龙虾方块舞礁岸");
 
-        // Phase 5: Keyhole Door, Pocket Watch, Music Disc, Beautiful Soup, Mock Turtle, Gryphon, White Queen & Red Queen
+        // Keyhole Door, Pocket Watch, Music Disc, Culinary & Looking-Glass Entities
         addTri("block.sakuramemorial.wonderland_keyhole_door", zhCn, zhTw, "Wonderland Keyhole Door", "仙境鑰匙孔小門", "仙境钥匙孔小门");
         addTri("item.sakuramemorial.white_rabbit_pocket_watch", zhCn, zhTw, "White Rabbit's Pocket Watch", "白兔的金色懷錶", "白兔的金色怀表");
         addTri("item.sakuramemorial.wonderland_music_disc", zhCn, zhTw, "Music Disc", "音樂唱片", "音乐唱片");
@@ -7193,17 +7202,17 @@ public class ModLanguageProvider extends LanguageProvider {
                 "永恒六点钟圆舞曲响起");
 
         addTri("tooltip.sakuramemorial.white_rabbit_pocket_watch", zhCn, zhTw,
-                "Pocket Watch Slot / Offhand: Speed I, Haste I & 400 AE/s trickle-charge (outside active Castles).",
-                "懷錶槽／副手：提供速度 I、挖掘加速 I，並於非封鎖區域每秒補充 400 AE。",
-                "怀表槽／副手：提供速度 I、急迫 I，并于非封锁区域每秒补充 400 AE。");
+                "Pocket Watch / Offhand: Speed I, Haste I & 400 AE/s recharge.",
+                "懷錶槽／副手：速度 I、急迫 I，每秒補 400 AE。",
+                "怀表槽／副手：速度 I、急迫 I，每秒补 400 AE。");
         addTri("tooltip.sakuramemorial.white_rabbit_pocket_watch.active", zhCn, zhTw,
-                "Right-click (25s CD): Late-for-Tea Dash with Speed III, Haste II & Slow Falling.",
-                "右鍵（冷卻 25 秒）：懷錶急行，獲得速度 III、挖掘加速 II 與緩降。",
-                "右键（冷却 25 秒）：怀表急行，获得速度 III、急迫 II 与缓降。");
+                "R-Click (25s): Speed III, Haste II & Slow Falling.",
+                "右鍵（25s）：獲得速度 III、急迫 II 與緩降。",
+                "右键（25s）：获得速度 III、急迫 II 与缓降。");
         addTri("tooltip.sakuramemorial.beautiful_soup", zhCn, zhTw,
-                "\"Soup of the evening, beautiful Soup!\" Grants Conduit Power, Dolphin's Grace & Resistance.",
-                "「夜晚的濃湯，絕妙的濃湯！」賦予海靈能量、海豚的恩惠與抗性提升。",
-                "「夜晚的浓汤，绝妙的浓汤！」赋予潮涌能量、海豚的恩惠与抗性提升。");
+                "Grants Conduit Power, Dolphin's Grace & Resistance.",
+                "賦予海靈能量、海豚的恩惠與抗性提升。",
+                "赋予潮涌能量、海豚的恩惠与抗性提升。");
 
         addTri("message.sakuramemorial.wonderland.keyhole_too_big", zhCn, zhTw,
                 "You're far too big! Drink a \"Drink Me\" potion to shrink to 0.5x and slip inside!",
@@ -7270,7 +7279,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "「要想到達別的地方，你至少得跑出兩倍快的速度！」試煉失敗。",
                 "「要想到达别的地方，你至少得跑出两倍快的速度！」试炼失败。");
 
-        // Phase 6: Wonderland x AE2 Devices, Tools, GUI & Messages
+        // Wonderland AE2 Devices, Tools, GUI & Messages
         addTri("block.sakuramemorial.looking_glass_pattern_provider", zhCn, zhTw,
                 "Looking-Glass Pattern Provider", "鏡像樣板供應器", "镜像样板供应器");
         addTri("block.sakuramemorial.cheshire_phase_connector", zhCn, zhTw,
@@ -7287,9 +7296,9 @@ public class ModLanguageProvider extends LanguageProvider {
                 "Chrono-Weather Watch Staff", "白兔天象懷錶杖", "白兔天象怀表杖");
 
         addTri("tooltip.sakuramemorial.looking_glass_binding_mirror", zhCn, zhTw,
-                "Shift+R-Click master Pattern Provider to select; R-Click mirror to bind/unbind; R-Click air to toggle Area Mode (32x32x32).",
-                "潛行右鍵母體樣板供應器記錄目標；右鍵鏡像進行綁定／解綁；右鍵空氣切換區域批次綁定（32×32×32）。",
-                "潜行右键母体样板供应器记录目标；右键镜像进行绑定／解绑；右键空气切换区域批量绑定（32×32×32）。");
+                "Shift+R-Click master; R-Click mirror to bind; R-Click air for Area Mode.",
+                "潛行右鍵記母體，右鍵鏡像綁定，右鍵空氣切換區域模式。",
+                "潜行右键记母体，右键镜像绑定，右键空气切换区域模式。");
         addTri("tooltip.sakuramemorial.looking_glass_binding_mirror.target", zhCn, zhTw,
                 "Recorded: %s (%s, %s, %s)", "已記錄：%s (%s, %s, %s)", "已记录：%s (%s, %s, %s)");
         addTri("tooltip.sakuramemorial.looking_glass_binding_mirror.mode_single", zhCn, zhTw,
@@ -7311,9 +7320,9 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("tooltip.sakuramemorial.cheshire_phase_linker.source", zhCn, zhTw,
                 "Pending Source: (%s, %s, %s)", "待配對起點：(%s, %s, %s)", "待配对起点：(%s, %s, %s)");
         addTri("tooltip.sakuramemorial.chrono_weather_staff", zhCn, zhTw,
-                "Right-click to open Celestial menu. Spends AE + one-time 4-suit blocks (inventory or linked ME).",
-                "右鍵開啟天象選單；消耗 AE 與四花色方塊（背包或無線 ME 網路）切換天氣與時間。",
-                "右键开启天象菜单；消耗 AE 与四花色方块（背包或无线 ME 网络）切换天气与时间。");
+                "R-Click: Celestial menu (spends AE + 4-suit blocks).",
+                "右鍵開啟天象選單，消耗 AE 與四花色切換天象。",
+                "右键开启天象菜单，消耗 AE 与四花色切换天象。");
         addTri("tooltip.sakuramemorial.chrono_weather_staff.energy", zhCn, zhTw,
                 "Energy: %s / %s AE", "能量：%s / %s AE", "能量：%s / %s AE");
         addTri("tooltip.sakuramemorial.chrono_weather_staff.linked", zhCn, zhTw,
@@ -7432,7 +7441,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("sakuramemorial.configuration.world_and_ae2.queen_castle.allowedExternalItems", zhCn, zhTw,
                 "Allowed External Items", "允許攜帶的外來物品白名單", "允许携带的外来物品白名单");
 
-        // Phase 7: Underground Wonderland Ores
+        // Underground Wonderland Ores
         addTri("block.sakuramemorial.sakura_ore", zhCn, zhTw,
                 "Sakura Ore", "繁櫻礦", "繁樱矿石");
         addTri("block.sakuramemorial.glacial_ore", zhCn, zhTw,
@@ -7440,7 +7449,7 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("block.sakuramemorial.astral_ore", zhCn, zhTw,
                 "Astral Ore", "星宇礦", "星宇矿石");
 
-        // Phase 7: Wonderland Animal Meats & Culinary Dishes
+        // Wonderland Animal Meats & Culinary Dishes
         addTri("item.sakuramemorial.raw_wonderland_hare", zhCn, zhTw,
                 "Raw Wonderland Hare", "生仙境野兔肉", "生仙境野兔肉");
         addTri("item.sakuramemorial.cooked_wonderland_hare", zhCn, zhTw,
@@ -7481,15 +7490,15 @@ public class ModLanguageProvider extends LanguageProvider {
         addTri("block.sakuramemorial.white_rabbit_plush", zhCn, zhTw,
                 "White Rabbit Pocket-Watch Plush", "白兔懷錶絨毛玩偶", "白兔怀表毛绒玩偶");
         addTri("tooltip.sakuramemorial.white_rabbit_plush", zhCn, zhTw,
-                "A cuddly keepsake from the White Rabbit's secret conservatory. Right-click to hear him tick!",
-                "來自白兔小屋縮小密室的紀念玩偶。右鍵會發出可愛的懷錶音效！",
-                "来自白兔小屋缩小密室的纪念玩偶。右键会发出可爱的怀表音效！");
+                "Secret conservatory keepsake. R-Click for a watch chime!",
+                "白兔密室紀念玩偶，右鍵發出懷錶音效。",
+                "白兔密室纪念玩偶，右键发出怀表音效。");
         addTri("block.sakuramemorial.royal_rose_teaset", zhCn, zhTw,
                 "Royal Rose Porcelain Tea Set", "紅心皇室薔薇茶具", "红心皇室蔷薇茶具");
         addTri("tooltip.sakuramemorial.royal_rose_teaset", zhCn, zhTw,
-                "A gilded keepsake from the Queen's secret vault. Right-click for a soothing sip of tea!",
-                "來自紅心城堡縮小密室的珍藏茶具。右鍵能獲得療癒的茶香祝福！",
-                "来自红心城堡缩小密室的珍藏茶具。右键能获得疗愈的茶香祝福！");
+                "Queen's vault keepsake. R-Click for a tea blessing!",
+                "紅心密室珍藏茶具，右鍵獲得茶香祝福。",
+                "红心密室珍藏茶具，右键获得茶香祝福。");
         addTri("block.sakuramemorial.author_fumo", zhCn, zhTw,
                 "Author Fumo Plushie", "作者玩偶", "作者玩偶");
         addTri("block.sakuramemorial.author_fumo.named", zhCn, zhTw,
@@ -7633,7 +7642,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "此維度時間固定，無法調整或鎖定時間（未消耗資源）。",
                 "此维度时间固定，无法调整或锁定时间（未消耗资源）。");
 
-        // Redesigned Wonderland AE2 GUI Localization Keys
+        // Wonderland AE2 GUI Localization Keys
         addTri("gui.sakuramemorial.wonderland.status_online", zhCn, zhTw,
                 "Online", "在線", "在线");
         addTri("gui.sakuramemorial.wonderland.status_offline", zhCn, zhTw,
@@ -7754,7 +7763,7 @@ public class ModLanguageProvider extends LanguageProvider {
                 "在飞牌与落红交织的穹顶下，骄傲的红心终于低头，喧嚣的庭园重归温柔静谧。");
     }
 
-    private static final java.util.Set<String> ALICE_WONDERLAND_ITEM_PATHS = java.util.Set.of(
+    private static final Set<String> ALICE_WONDERLAND_ITEM_PATHS = Set.of(
             "wonderland_tea", "eat_me_cake", "drink_me_bottle",
             "card_soldier_spawn_egg", "cheshire_cat_spawn_egg",
             "mad_hatter_spawn_egg", "march_hare_spawn_egg", "blue_caterpillar_spawn_egg",
@@ -7781,7 +7790,7 @@ public class ModLanguageProvider extends LanguageProvider {
         return ALICE_WONDERLAND_ITEM_PATHS.contains(path);
     }
 
-    private static final java.util.Set<String> ALICE_WONDERLAND_BLOCK_PATHS = java.util.Set.of(
+    private static final Set<String> ALICE_WONDERLAND_BLOCK_PATHS = Set.of(
             "wonderland_grass_block", "wonderland_soil", "wonderland_stone", "wonderland_cobblestone",
             "wonderland_stone_bricks", "wonderland_stone_brick_stairs", "wonderland_stone_brick_slab", "wonderland_stone_brick_wall",
             "looking_glass_ore", "sakura_ore", "glacial_ore", "astral_ore", "looking_glass_crystal_block",

@@ -72,6 +72,14 @@ import org.jetbrains.annotations.Nullable;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.ae2.SakuraInfiniteResourceStorage;
+import com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat;
+import java.math.BigDecimal;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /**
  * Master BlockEntity for the <b>Astral Convergence Spire</b> (星界聚能塔).
@@ -487,13 +495,13 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         }
         AstralSpireBlueprint.ValidationResult result = AstralSpireBlueprint.validate(level, worldPosition, getFacing());
         if (result.status() == MultiblockBlueprint.Status.UNLOADED) {
-            // Edge chunks not loaded yet: preserve formed state and retry later!
+            // Edge chunks not loaded yet: preserve formed state and retry later
             validationDirty = true;
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMultiblockUnloadedRetryIntervalTicks();
+            ticksUntilValidation = SakuraServerConfig.getMultiblockUnloadedRetryIntervalTicks();
             return;
         }
         validationDirty = false;
-        ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMultiblockRevalidateIntervalTicks();
+        ticksUntilValidation = SakuraServerConfig.getMultiblockRevalidateIntervalTicks();
 
         if (result.status() == MultiblockBlueprint.Status.VALID) {
             boolean wasFormed = this.formed;
@@ -793,13 +801,13 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
             this.activeCoolantTier = CoolantTier.NONE;
             this.currentTotalGenAePerTick = GenesisTierHelper.GENESIS_BIG_INT_UNBOUNDED;
             if (online) {
-                long bypAmount = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                long bypAmount = SakuraServerConfig
                         .getSpireByproductVoltaicAmount();
                 IGrid grid = mainNode.getGrid();
                 if (bypAmount > 0L && grid != null && mainNode.isActive()) {
                     GenesisTierHelper.insertBigIntBatched(
                             grid.getStorageService().getInventory(),
-                            com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VOLTAIC_SURGE,
+                            SakuraMemorialKey.VOLTAIC_SURGE,
                             BigInteger.valueOf(bypAmount).multiply(BigInteger.valueOf(64L)),
                             Actionable.MODULATE,
                             actionSource);
@@ -877,8 +885,8 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                 .add(BigInteger.valueOf(fuelAeThisTick));
         BigInteger totalGenAe = (activeCoolantTier == CoolantTier.NONE || activeCoolantMultiplier <= 0.0)
                 ? baseGen
-                : new java.math.BigDecimal(baseGen)
-                        .multiply(java.math.BigDecimal.valueOf(activeCoolantMultiplier))
+                : new BigDecimal(baseGen)
+                        .multiply(BigDecimal.valueOf(activeCoolantMultiplier))
                         .toBigInteger();
         this.currentTotalGenAePerTick = totalGenAe;
 
@@ -1030,7 +1038,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
             AstralSpireFuelHelper.CoolantSpec spec
     ) {
         if (!spec.hasByproduct() || spec.byproduct() == null
-                || !com.sakurarina.sakuramemorial.config.SakuraServerConfig.isSpireCoolantByproductBlockWhenFull()) {
+                || !SakuraServerConfig.isSpireCoolantByproductBlockWhenFull()) {
             return true;
         }
         AstralSpireFuelHelper.CoolantByproductSpec bp = spec.byproduct();
@@ -1048,7 +1056,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                         remaining -= Math.min(remaining, simMe);
                     }
                 } else if (PhasorChemicalBridge.isMekanismLoaded() && PhasorChemicalBridge.isAppMekLoaded()) {
-                    appeng.api.stacks.AEKey key = PhasorChemicalBridge.createAeKeyById(bp.id());
+                    AEKey key = PhasorChemicalBridge.createAeKeyById(bp.id());
                     if (key != null) {
                         long simMe = storage.insert(key, remaining, Actionable.SIMULATE, actionSource);
                         remaining -= Math.min(remaining, simMe);
@@ -1097,7 +1105,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                         remaining -= Math.min(remaining, inserted);
                     }
                 } else if (PhasorChemicalBridge.isMekanismLoaded() && PhasorChemicalBridge.isAppMekLoaded()) {
-                    appeng.api.stacks.AEKey key = PhasorChemicalBridge.createAeKeyById(bp.id());
+                    AEKey key = PhasorChemicalBridge.createAeKeyById(bp.id());
                     if (key != null) {
                         long inserted = storage.insert(key, remaining, Actionable.MODULATE, actionSource);
                         remaining -= Math.min(remaining, inserted);
@@ -1365,11 +1373,11 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
 
     private int tryPullSolidCoolantIntoUnit(
             MEStorage storage,
-            net.minecraft.world.item.Item item,
+            Item item,
             ItemStackHandler inv,
             int need
     ) {
-        if (item == net.minecraft.world.item.Items.AIR || need <= 0) {
+        if (item == Items.AIR || need <= 0) {
             return 0;
         }
         ItemStack template = new ItemStack(item);
@@ -1689,7 +1697,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                         }
                         continue;
                     }
-                    if (!com.sakurarina.sakuramemorial.config.SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
+                    if (!SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
                         continue;
                     }
                     if (tank.getFluidAmount() < defaultUnitMb) {
@@ -1758,7 +1766,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                         }
                         continue;
                     }
-                    if (!com.sakurarina.sakuramemorial.config.SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
+                    if (!SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
                         continue;
                     }
                     double ticksPerMb = PhasorChemicalBridge.getGeneratorChemicalBurnTicksPerMb(chem,
@@ -1832,7 +1840,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
     }
 
     // ==================== Separate Cell Storage & On-Demand Pulling (NO long
-    // Overflow!) ====================
+    // Overflow-Safe) ====================
 
     public BigInteger getTotalAeStored() {
         if (!formed || level == null) {
@@ -2067,7 +2075,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
      * and finite FE cells exposing overflow-proof {@link BigInteger} capacity via {@link IBigIntegerMEStorage}).
      */
     private final class AstralSpireFeNetworkStorage
-            implements IBigIntegerMEStorage, com.sakurarina.sakuramemorial.ae2.SakuraInfiniteResourceStorage {
+            implements IBigIntegerMEStorage, SakuraInfiniteResourceStorage {
 
         @Override
         public boolean isInfiniteSupply() {
@@ -2135,7 +2143,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         }
     }
 
-    // ==================== IAEPowerStorage (Delegates Directly to AE Cells!)
+    // ==================== IAEPowerStorage (Delegates Directly to AE Cells)
     // ====================
 
     private void emitPowerEvent(PowerEventType type) {
@@ -2248,12 +2256,12 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         double cy = corePos.getY() + 0.5;
         double cz = corePos.getZ() + 0.5;
 
-        if (com.sakurarina.sakuramemorial.config.SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
+        if (SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
             return;
         }
         if (visualState == VisualState.STANDBY) {
             if (rand.nextInt(10) == 0) {
-                int standbyCount = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+                int standbyCount = SakuraClientConfig
                         .scaleParticleCount(1, rand);
                 for (int i = 0; i < standbyCount; i++) {
                     double angle = rand.nextDouble() * Math.PI * 2.0;
@@ -2271,7 +2279,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         // GENERATING or FULL: Swirling Sakura petals + cosmic stardust inside the 7×7
         // well
         int baseCount = (visualState == VisualState.FULL) ? 4 : 3;
-        int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(baseCount, rand);
+        int count = SakuraClientConfig.scaleParticleCount(baseCount, rand);
         for (int i = 0; i < count; i++) {
             double angle = rand.nextDouble() * Math.PI * 2.0;
             double rad = 1.0 + rand.nextDouble() * 2.3;
@@ -2293,7 +2301,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         // Purely decorative downward stardust thruster plume beneath bottom nozzle
         // (zero damage/block destruction)
         if (visualState == VisualState.GENERATING && rand.nextInt(2) == 0) {
-            int plumeCount = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(1, rand);
+            int plumeCount = SakuraClientConfig.scaleParticleCount(1, rand);
             BlockPos nozzlePos = MultiblockBlueprint.toWorldPos(worldPosition,
                     AstralSpireBlueprint.THRUSTER_NOZZLE_LOCAL, facing);
             for (int i = 0; i < plumeCount; i++) {
@@ -2370,8 +2378,8 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
             return;
         }
         long threshold = Math.max(1_000L,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductAeThreshold());
-        long bypAmount = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductVoltaicAmount();
+                SakuraServerConfig.getSpireByproductAeThreshold());
+        long bypAmount = SakuraServerConfig.getSpireByproductVoltaicAmount();
         if (bypAmount <= 0L) {
             return;
         }
@@ -2385,7 +2393,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
                 BigInteger outAmt = divRem[0].multiply(BigInteger.valueOf(bypAmount));
                 GenesisTierHelper.insertBigIntBatched(
                         grid.getStorageService().getInventory(),
-                        com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VOLTAIC_SURGE,
+                        SakuraMemorialKey.VOLTAIC_SURGE,
                         outAmt,
                         Actionable.MODULATE,
                         actionSource);
@@ -2423,7 +2431,7 @@ public class AstralSpireControllerBlockEntity extends BlockEntity
         activeCoolantTicksRemaining = Math.max(0, tag.getInt("T3CoolantTicks"));
         activeCoolantTier = CoolantTier.fromRank(tag.getInt("ActiveCoolant"));
         if (tag.contains("ByproductAeAccum")) {
-            generatedAeByproductAccumulator = com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat
+            generatedAeByproductAccumulator = AstralSpireEnergyFormat
                     .parseSafe(tag.getString("ByproductAeAccum")).max(BigInteger.ZERO);
         }
         activeCoolantMultiplier = tag.contains("ActiveCoolantMult")

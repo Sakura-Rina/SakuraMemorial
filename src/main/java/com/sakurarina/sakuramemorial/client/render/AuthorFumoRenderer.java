@@ -31,6 +31,7 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.world.item.BlockItem;
 
 /**
  * Renders the sitting 3D chibi Author Fumo plushie using either the live Mojang player skin
@@ -70,7 +71,7 @@ public class AuthorFumoRenderer implements BlockEntityRenderer<AuthorFumoBlockEn
                                          MultiBufferSource buffer, int packedLight, int packedOverlay) {
                     ResourceLocation fixedSkin = null;
                     boolean witchHat = false;
-                    if (stack.getItem() instanceof net.minecraft.world.item.BlockItem bi
+                    if (stack.getItem() instanceof BlockItem bi
                             && bi.getBlock() instanceof AuthorFumoBlock fb) {
                         fixedSkin = fb.getFixedSkinTexture();
                         witchHat = fb.hasWitchHat();

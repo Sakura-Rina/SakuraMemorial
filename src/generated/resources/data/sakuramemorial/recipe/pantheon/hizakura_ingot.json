@@ -4,6 +4,10 @@
   "item_inputs": [
     {
       "count": 64,
+      "item": "sakuramemorial:sakura_ingot"
+    },
+    {
+      "count": 64,
       "item": "minecraft:iron_ingot"
     },
     {

@@ -23,6 +23,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Astral Pedestal (星空展示台):
@@ -134,7 +135,7 @@ public class AstralPedestalBlock extends Block implements EntityBlock {
                     true
             );
             level.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MACHINE_INTERACT.get(), SoundSource.BLOCKS, 0.85F, nowRotating ? 1.08F : 0.92F);
+                    ModSounds.MACHINE_INTERACT.get(), SoundSource.BLOCKS, 0.85F, nowRotating ? 1.08F : 0.92F);
         }
     }
 

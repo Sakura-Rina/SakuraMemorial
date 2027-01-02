@@ -18,6 +18,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.item.SakuraNameStyle;
 
 /**
  * Dedicated ME Storage Cell (1k ~ 256M) that exclusively whitelists all
@@ -45,7 +46,7 @@ public class SakuraMemorialStorageCellItem extends BasicStorageCell {
 
     @Override
     public Component getName(ItemStack stack) {
-        return com.sakurarina.sakuramemorial.item.SakuraNameStyle.forStorageTier(tier).apply(super.getName(stack));
+        return SakuraNameStyle.forStorageTier(tier).apply(super.getName(stack));
     }
 
     @Override

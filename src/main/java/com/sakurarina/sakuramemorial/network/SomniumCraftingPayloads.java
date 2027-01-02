@@ -21,6 +21,14 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
+import appeng.api.networking.crafting.ICraftingCPU;
+import appeng.api.networking.crafting.ICraftingPlan;
+import appeng.api.storage.ISubMenuHost;
+import appeng.menu.ISubMenu;
+import com.sakurarina.sakuramemorial.ae2.crafting.ISomniumCraftingCpu;
+import com.sakurarina.sakuramemorial.util.SakuraNumberParser;
+import java.math.BigInteger;
+import net.minecraft.network.chat.Component;
 
 /**
  * Cohesive network payloads for the <b>Somnium Planisphere</b> exclusive Confirm-Order GUI
@@ -63,7 +71,7 @@ public final class SomniumCraftingPayloads {
                     if (payload.sourceMode != AUTO_IF_SOLE_OR_ONLY_FITTING
                             && payload.sourceMode != AUTO_STATUS_IF_SOLE) {
                         sp.displayClientMessage(
-                                net.minecraft.network.chat.Component.translatable("message.sakuramemorial.planisphere.none_online"),
+                                Component.translatable("message.sakuramemorial.planisphere.none_online"),
                                 true
                         );
                     }
@@ -72,8 +80,8 @@ public final class SomniumCraftingPayloads {
 
                 if (payload.sourceMode == AUTO_STATUS_IF_SOLE) {
                     boolean hasOtherCpu = false;
-                    for (appeng.api.networking.crafting.ICraftingCPU cpu : grid.getCraftingService().getCpus()) {
-                        if (!(cpu instanceof com.sakurarina.sakuramemorial.ae2.crafting.ISomniumCraftingCpu)) {
+                    for (ICraftingCPU cpu : grid.getCraftingService().getCpus()) {
+                        if (!(cpu instanceof ISomniumCraftingCpu)) {
                             hasOtherCpu = true;
                             break;
                         }
@@ -96,8 +104,8 @@ public final class SomniumCraftingPayloads {
                     long requiredBytes = resolveRequiredBytes(ccm);
                     boolean hasOtherCpu = false;
                     boolean otherCpuCanFit = false;
-                    for (appeng.api.networking.crafting.ICraftingCPU cpu : grid.getCraftingService().getCpus()) {
-                        if (cpu instanceof com.sakurarina.sakuramemorial.ae2.crafting.ISomniumCraftingCpu) {
+                    for (ICraftingCPU cpu : grid.getCraftingService().getCpus()) {
+                        if (cpu instanceof ISomniumCraftingCpu) {
                             continue;
                         }
                         hasOtherCpu = true;
@@ -116,9 +124,9 @@ public final class SomniumCraftingPayloads {
                 long amount = 1L;
                 @Nullable Runnable returnToOrigin = null;
                 if (sp.containerMenu instanceof CraftConfirmMenu ccm) {
-                    appeng.api.storage.ISubMenuHost originHost = ccm.getHost();
+                    ISubMenuHost originHost = ccm.getHost();
                     if (originHost != null) {
-                        final appeng.menu.ISubMenu originSubMenu = ccm;
+                        final ISubMenu originSubMenu = ccm;
                         returnToOrigin = () -> originHost.returnToMainMenu(sp, originSubMenu);
                     }
                     what = readField(ccm, "whatToCraft", AEKey.class);
@@ -128,7 +136,7 @@ public final class SomniumCraftingPayloads {
                     }
                     if (what == null && ccm.getPlan() != null && !ccm.getPlan().getEntries().isEmpty()) {
                         // Fall back cleanly if AE2 plan was already produced
-                        var plan = readField(ccm, "result", appeng.api.networking.crafting.ICraftingPlan.class);
+                        var plan = readField(ccm, "result", ICraftingPlan.class);
                         if (plan != null && plan.finalOutput() != null) {
                             what = plan.finalOutput().what();
                             amount = Math.max(1L, plan.finalOutput().amount());
@@ -154,17 +162,17 @@ public final class SomniumCraftingPayloads {
             this(containerId, action, indexOrFlag, amount, searchQuery, "");
         }
 
-        public java.math.BigInteger resolveAmountBig() {
+        public BigInteger resolveAmountBig() {
             if (amountBig != null && !amountBig.isEmpty()) {
                 try {
-                    java.math.BigInteger bi = new java.math.BigInteger(amountBig);
+                    BigInteger bi = new BigInteger(amountBig);
                     if (bi.signum() > 0) {
                         return bi;
                     }
                 } catch (NumberFormatException ignored) {
                 }
             }
-            return java.math.BigInteger.valueOf(Math.max(1L, amount));
+            return BigInteger.valueOf(Math.max(1L, amount));
         }
 
         public static final int ACTION_SELECT_CRAFTABLE = 0;
@@ -267,9 +275,9 @@ public final class SomniumCraftingPayloads {
                 buf.writeVarLong(stored);
                 buf.writeVarLong(craft);
                 buf.writeVarLong(missing);
-                buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(storedBig, 16000), 16384);
-                buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(craftBig, 16000), 16384);
-                buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(missingBig, 16000), 16384);
+                buf.writeUtf(SakuraNumberParser.compactBigSyncStr(storedBig, 16000), 16384);
+                buf.writeUtf(SakuraNumberParser.compactBigSyncStr(craftBig, 16000), 16384);
+                buf.writeUtf(SakuraNumberParser.compactBigSyncStr(missingBig, 16000), 16384);
             }
 
             static ReportRow read(RegistryFriendlyByteBuf buf) {
@@ -383,9 +391,9 @@ public final class SomniumCraftingPayloads {
             for (CycleRow c : p.cycleRows) c.write(buf);
             buf.writeVarInt(p.craftables.size());
             for (CraftableRow cf : p.craftables) cf.write(buf);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(p.requestedAmountBig, 16000), 16384);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(p.deliveredAmountBig, 16000), 16384);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(p.planBytesBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(p.requestedAmountBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(p.deliveredAmountBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(p.planBytesBig, 16000), 16384);
         }
 
         private static SyncOrderPayload read(RegistryFriendlyByteBuf buf) {
@@ -485,7 +493,7 @@ public final class SomniumCraftingPayloads {
     }
 
     private static long resolveRequiredBytes(CraftConfirmMenu ccm) {
-        var result = readField(ccm, "result", appeng.api.networking.crafting.ICraftingPlan.class);
+        var result = readField(ccm, "result", ICraftingPlan.class);
         if (result != null) {
             return Math.max(0L, result.bytes());
         }

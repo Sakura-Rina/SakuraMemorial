@@ -12,6 +12,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import net.minecraft.util.Mth;
 
 /**
  * C2S payload sent from {@link com.sakurarina.sakuramemorial.client.screen.CosmiliteOmniToolScreen}
@@ -49,10 +51,10 @@ public record UpdateCosmiliteOmniToolConfigPayload(
                 return;
             }
             CosmiliteOmniToolData incoming = payload.data();
-            int clampedLimit = net.minecraft.util.Mth.clamp(
+            int clampedLimit = Mth.clamp(
                     incoming.chainLimit(),
                     CosmiliteOmniToolData.MIN_CHAIN_LIMIT,
-                    com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                    SakuraServerConfig.getToolMaxChainLimit());
             CosmiliteOmniToolData sanitized = new CosmiliteOmniToolData(
                     incoming.pickaxe(), incoming.axe(), incoming.shovel(), incoming.hoe(),
                     incoming.shears(), incoming.brush(), incoming.wrench(), incoming.flintAndSteel(),

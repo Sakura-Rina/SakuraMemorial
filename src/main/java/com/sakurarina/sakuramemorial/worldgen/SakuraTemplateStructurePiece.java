@@ -27,6 +27,15 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProc
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorList;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 import net.neoforged.neoforge.common.world.PieceBeardifierModifier;
+import com.sakurarina.sakuramemorial.entity.ModEntities;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper;
+import com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData;
+import com.sakurarina.sakuramemorial.worlddata.WonderlandKeyholeVaultSavedData;
+import java.util.List;
+import net.minecraft.core.Holder;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate;
 
 /**
  * {@link TemplateStructurePiece} implementation with NeoForge {@link PieceBeardifierModifier}
@@ -104,8 +113,8 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
         return context.registryAccess()
                 .lookup(Registries.PROCESSOR_LIST)
                 .flatMap(reg -> reg.get(ResourceKey.create(Registries.PROCESSOR_LIST, id)))
-                .map(net.minecraft.core.Holder::value)
-                .orElse(new StructureProcessorList(java.util.List.of()));
+                .map(Holder::value)
+                .orElse(new StructureProcessorList(List.of()));
     }
 
     private static StructurePlaceSettings makeSettings(Rotation rotation, StructureProcessorList processorList) {
@@ -166,27 +175,27 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
         // kind: 0=WhiteRabbit, 1=MadHatter, 2=MarchHare, 3=BlueCaterpillar, 4=CheshireCat, 5=CardSoldier
     }
 
-    private java.util.List<ResidentSlot> getWonderlandResidents() {
+    private List<ResidentSlot> getWonderlandResidents() {
         if (this.templateName.endsWith("white_rabbit_house")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(12, 2, 23), 0, 0)
             );
         }
         if (this.templateName.endsWith("mad_tea_party_pavilion")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(6, 3, 9), 1, 0),
                     new ResidentSlot(new BlockPos(13, 3, 7), 2, 0),
                     new ResidentSlot(new BlockPos(16, 3, 11), 10, 0)
             );
         }
         if (this.templateName.endsWith("caterpillar_mushroom_sanctuary")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(11, 13, 11), 3, 0),
                     new ResidentSlot(new BlockPos(16, 14, 10), 4, 0)
             );
         }
         if (this.templateName.endsWith("queen_croquet_palace")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(64, 3, 18), 5, 0),
                     new ResidentSlot(new BlockPos(72, 3, 18), 5, 1),
                     new ResidentSlot(new BlockPos(64, 3, 46), 5, 2),
@@ -199,10 +208,10 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
             );
         }
         if (this.templateName.endsWith("jabberwock_tumtum_lair")) {
-            return java.util.List.of(new ResidentSlot(new BlockPos(15, 3, 20), 7, 0));
+            return List.of(new ResidentSlot(new BlockPos(15, 3, 20), 7, 0));
         }
         if (this.templateName.endsWith("looking_glass_chess_board")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(8, 3, 22), 8, 0),
                     new ResidentSlot(new BlockPos(14, 3, 22), 8, 1),
                     new ResidentSlot(new BlockPos(20, 3, 22), 8, 2),
@@ -211,26 +220,26 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
             );
         }
         if (this.templateName.endsWith("humpty_high_wall")) {
-            return java.util.List.of(new ResidentSlot(new BlockPos(14, 12, 9), 9, 0));
+            return List.of(new ResidentSlot(new BlockPos(14, 12, 9), 9, 0));
         }
         if (this.templateName.endsWith("pool_of_tears")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(5, 5, 14), 11, 0),
                     new ResidentSlot(new BlockPos(23, 5, 14), 11, 0)
             );
         }
         if (this.templateName.endsWith("lobster_quadrille_cove")) {
-            return java.util.List.of(
+            return List.of(
                     new ResidentSlot(new BlockPos(12, 4, 10), 12, 0),
                     new ResidentSlot(new BlockPos(18, 4, 10), 13, 0)
             );
         }
-        return java.util.List.of();
+        return List.of();
     }
 
     private void registerWonderlandKeyholeVault(WorldGenLevel level) {
-        net.minecraft.server.level.ServerLevel serverLevel = level.getLevel();
-        var vaultData = com.sakurarina.sakuramemorial.worlddata.WonderlandKeyholeVaultSavedData.get(serverLevel);
+        ServerLevel serverLevel = level.getLevel();
+        var vaultData = WonderlandKeyholeVaultSavedData.get(serverLevel);
         if (this.templateName.endsWith("white_rabbit_house")) {
             BlockPos min = transformLocal(new BlockPos(18, 1, 9));
             BlockPos max = transformLocal(new BlockPos(25, 6, 14));
@@ -253,21 +262,21 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
     }
 
     private BlockPos transformLocal(BlockPos local) {
-        return net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+        return StructureTemplate
                 .transform(local, Mirror.NONE, this.rotation, BlockPos.ZERO)
                 .offset(this.templatePosition);
     }
 
     private void spawnWonderlandResidents(WorldGenLevel level, BoundingBox box) {
-        net.minecraft.server.level.ServerLevel serverLevel = level.getLevel();
+        ServerLevel serverLevel = level.getLevel();
         java.util.UUID castleId = null;
         if (this.templateName.endsWith("queen_croquet_palace")) {
-            var castle = com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData
+            var castle = WonderlandCastleSavedData
                     .get(serverLevel)
                     .getOrRegisterCastle(this.templatePosition, this.rotation, this.boundingBox);
             castleId = castle.castleId;
         }
-        java.util.List<ResidentSlot> slots = getWonderlandResidents();
+        List<ResidentSlot> slots = getWonderlandResidents();
         if (slots.isEmpty()) {
             return;
         }
@@ -277,31 +286,31 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
                 continue;
             }
             ResidentSlot slot = slots.get(i);
-            BlockPos worldPos = net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplate
+            BlockPos worldPos = StructureTemplate
                     .transform(slot.localPos(), Mirror.NONE, this.rotation, BlockPos.ZERO)
                     .offset(this.templatePosition);
             if (!box.isInside(worldPos)) {
                 continue;
             }
             this.spawnedResidentsMask |= bit;
-            net.minecraft.world.entity.Mob mob = switch (slot.kind()) {
-                case 0 -> com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_RABBIT.get().create(serverLevel);
-                case 1 -> com.sakurarina.sakuramemorial.entity.ModEntities.MAD_HATTER.get().create(serverLevel);
-                case 2 -> com.sakurarina.sakuramemorial.entity.ModEntities.MARCH_HARE.get().create(serverLevel);
-                case 3 -> com.sakurarina.sakuramemorial.entity.ModEntities.BLUE_CATERPILLAR.get().create(serverLevel);
-                case 4 -> com.sakurarina.sakuramemorial.entity.ModEntities.CHESHIRE_CAT.get().create(serverLevel);
+            Mob mob = switch (slot.kind()) {
+                case 0 -> ModEntities.WHITE_RABBIT.get().create(serverLevel);
+                case 1 -> ModEntities.MAD_HATTER.get().create(serverLevel);
+                case 2 -> ModEntities.MARCH_HARE.get().create(serverLevel);
+                case 3 -> ModEntities.BLUE_CATERPILLAR.get().create(serverLevel);
+                case 4 -> ModEntities.CHESHIRE_CAT.get().create(serverLevel);
                 case 5 -> {
-                    var cs = com.sakurarina.sakuramemorial.entity.ModEntities.CARD_SOLDIER.get().create(serverLevel);
+                    var cs = ModEntities.CARD_SOLDIER.get().create(serverLevel);
                     if (cs != null) {
                         cs.setSuit(slot.suit());
                     }
                     yield cs;
                 }
                 case 6 -> {
-                    var queen = com.sakurarina.sakuramemorial.entity.ModEntities.QUEEN_OF_HEARTS.get().create(serverLevel);
+                    var queen = ModEntities.QUEEN_OF_HEARTS.get().create(serverLevel);
                     if (queen != null && castleId != null) {
                         queen.bindToCastle(castleId);
-                        var sd = com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData.get(serverLevel);
+                        var sd = WonderlandCastleSavedData.get(serverLevel);
                         var rec = sd.getCastleById(castleId);
                         if (rec != null) {
                             rec.activeQueenId = queen.getUUID();
@@ -310,22 +319,22 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
                     }
                     yield queen;
                 }
-                case 7 -> com.sakurarina.sakuramemorial.entity.ModEntities.JABBERWOCK.get().create(serverLevel);
+                case 7 -> ModEntities.JABBERWOCK.get().create(serverLevel);
                 case 8 -> {
-                    var cp = com.sakurarina.sakuramemorial.entity.ModEntities.CHESS_PIECE.get().create(serverLevel);
+                    var cp = ModEntities.CHESS_PIECE.get().create(serverLevel);
                     if (cp != null) {
                         cp.setRole(slot.suit());
                         cp.setBlackSide(true);
                     }
                     yield cp;
                 }
-                case 9 -> com.sakurarina.sakuramemorial.entity.ModEntities.HUMPTY_DUMPTY.get().create(serverLevel);
-                case 10 -> com.sakurarina.sakuramemorial.entity.ModEntities.DORMOUSE.get().create(serverLevel);
-                case 11 -> com.sakurarina.sakuramemorial.entity.ModEntities.DODO.get().create(serverLevel);
-                case 12 -> com.sakurarina.sakuramemorial.entity.ModEntities.MOCK_TURTLE.get().create(serverLevel);
-                case 13 -> com.sakurarina.sakuramemorial.entity.ModEntities.GRYPHON.get().create(serverLevel);
-                case 14 -> com.sakurarina.sakuramemorial.entity.ModEntities.WHITE_QUEEN.get().create(serverLevel);
-                case 15 -> com.sakurarina.sakuramemorial.entity.ModEntities.RED_QUEEN.get().create(serverLevel);
+                case 9 -> ModEntities.HUMPTY_DUMPTY.get().create(serverLevel);
+                case 10 -> ModEntities.DORMOUSE.get().create(serverLevel);
+                case 11 -> ModEntities.DODO.get().create(serverLevel);
+                case 12 -> ModEntities.MOCK_TURTLE.get().create(serverLevel);
+                case 13 -> ModEntities.GRYPHON.get().create(serverLevel);
+                case 14 -> ModEntities.WHITE_QUEEN.get().create(serverLevel);
+                case 15 -> ModEntities.RED_QUEEN.get().create(serverLevel);
                 default -> null;
             };
             if (mob != null) {
@@ -337,7 +346,7 @@ public final class SakuraTemplateStructurePiece extends TemplateStructurePiece i
                 int homeRadius = (slot.kind() == 0 && this.templateName.endsWith("white_rabbit_house"))
                         ? 12
                         : getResidentHomeRadius(slot.kind());
-                com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.bindHome(
+                WonderlandHomeHelper.bindHome(
                         mob, homePos, homeRadius);
                 level.addFreshEntityWithPassengers(mob);
             }

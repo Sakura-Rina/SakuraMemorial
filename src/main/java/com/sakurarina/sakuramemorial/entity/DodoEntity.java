@@ -30,6 +30,8 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
 
 /**
  * The Dodo of the Pool of Tears — hosts the famous Caucus-Race where everybody wins and all get prizes!
@@ -63,7 +65,7 @@ public class DodoEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.8D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -134,7 +136,7 @@ public class DodoEntity extends PathfinderMob {
                     case 3 -> new ItemStack(Items.GOLDEN_CARROT);
                     default -> new ItemStack(ModItems.LOOKING_GLASS_CRYSTAL.get());
                 };
-                Component prizeLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+                Component prizeLabel = AliceWonderlandSizeEvents
                         .giveRewardAndFormatName(sp, prize);
                 sl.playSound(null, sp.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 0.85F, 1.15F);
                 sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, sp.getX(), sp.getY() + 1.0, sp.getZ(), 20, 0.5, 0.5, 0.5, 0.15);

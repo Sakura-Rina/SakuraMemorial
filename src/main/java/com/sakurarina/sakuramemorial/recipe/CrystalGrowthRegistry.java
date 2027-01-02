@@ -17,6 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Collections;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
+import net.neoforged.neoforge.items.ItemStackHandler;
 
 /**
  * Unified crystal growth catalog for Sakura Germinator (both machine execution and JEI display).
@@ -33,7 +38,7 @@ public final class CrystalGrowthRegistry {
     private static final List<CrystalFamily> FAMILIES = buildFamilies();
 
     public static List<CrystalFamily> getAllFamilies() {
-        return java.util.Collections.unmodifiableList(FAMILIES);
+        return Collections.unmodifiableList(FAMILIES);
     }
 
     private CrystalGrowthRegistry() {
@@ -554,8 +559,8 @@ public final class CrystalGrowthRegistry {
                 ModuleRecipeGroups.ingredientOf(moduleGroup),
                 Optional.of(catalyst),
                 List.of(),
-                Optional.of(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(
-                        net.minecraft.world.level.material.Fluids.WATER, CRYSTAL_GROWTH_WATER_MB)),
+                Optional.of(SizedFluidIngredient.of(
+                        Fluids.WATER, CRYSTAL_GROWTH_WATER_MB)),
                 List.of(out),
                 Optional.empty(),
                 1500.0,
@@ -601,7 +606,7 @@ public final class CrystalGrowthRegistry {
     );
 
     public static Optional<MachineDynamicMatch> matchAe2csSeedGrowth(
-            net.neoforged.neoforge.items.ItemStackHandler inputItems,
+            ItemStackHandler inputItems,
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
@@ -655,7 +660,7 @@ public final class CrystalGrowthRegistry {
                     SakuraMachineMode.FLUID_INFUSION,
                     moduleIng,
                     Optional.empty(),
-                    List.of(new net.neoforged.neoforge.common.crafting.SizedIngredient(Ingredient.of(seedItem), 1)),
+                    List.of(new SizedIngredient(Ingredient.of(seedItem), 1)),
                     Optional.empty(),
                     List.of(new ItemStack(crystalItem, 1)),
                     Optional.empty(),

@@ -27,6 +27,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Sampling environment card used inside the Sakura Starbreaker's 4×4 input grid
@@ -97,7 +98,7 @@ public class EnvironmentCardItem extends Item implements IDynamicNameItem {
                 if (existing != null) {
                     stack.remove(ModDataComponents.ENVIRONMENT_CARD_DATA.get());
                     serverLevel.playSound(null, player.blockPosition(),
-                            com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.75F, 0.85F);
+                            ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.75F, 0.85F);
                     player.displayClientMessage(
                             Component.translatable("tooltip.sakuramemorial.env_card.msg.cleared")
                                     .withStyle(ChatFormatting.YELLOW),
@@ -129,7 +130,7 @@ public class EnvironmentCardItem extends Item implements IDynamicNameItem {
                 stack.set(ModDataComponents.ENVIRONMENT_CARD_DATA.get(),
                         new EnvironmentCardData(biomeId.toString(), 0, false, rgb, true));
                 serverLevel.playSound(null, pos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
                 player.displayClientMessage(
                         Component.translatable("tooltip.sakuramemorial.env_card.msg.sampled_biome",
                                 formatBiomeDisplay(biomeId, rgb)),
@@ -142,7 +143,7 @@ public class EnvironmentCardItem extends Item implements IDynamicNameItem {
                 stack.set(ModDataComponents.ENVIRONMENT_CARD_DATA.get(),
                         new EnvironmentCardData(dimId.toString(), 0, false, rgb, true));
                 serverLevel.playSound(null, player.blockPosition(),
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
                 player.displayClientMessage(
                         Component.translatable("tooltip.sakuramemorial.env_card.msg.sampled_dimension",
                                 formatDimensionDisplay(dimId, rgb)),
@@ -158,7 +159,7 @@ public class EnvironmentCardItem extends Item implements IDynamicNameItem {
                 stack.set(ModDataComponents.ENVIRONMENT_CARD_DATA.get(),
                         new EnvironmentCardData("", sampledY, isTop, rgb, true));
                 serverLevel.playSound(null, player.blockPosition(),
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
                 player.displayClientMessage(
                         Component.translatable("tooltip.sakuramemorial.env_card.msg.sampled_height",
                                 formatHeightDisplay(sampledY, isTop)),

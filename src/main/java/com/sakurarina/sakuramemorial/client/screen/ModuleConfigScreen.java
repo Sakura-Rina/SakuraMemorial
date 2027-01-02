@@ -214,7 +214,7 @@ public class ModuleConfigScreen extends Screen {
             }
             return true;
         }
-        // Interactive scrollbar track click (strictly separate from list item hitbox!)
+        // Scrollbar track click handling separate from list item bounds
         boolean hasBar = filteredEntries.size() > visibleRows;
         int barX = listLeft + listWidth - SCROLLBAR_W;
         if (button == 0 && hasBar && mouseX >= barX && mouseX <= listLeft + listWidth

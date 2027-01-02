@@ -40,6 +40,7 @@ import net.neoforged.neoforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * ME-connected Four-Suit Celestial Anchor.
@@ -174,7 +175,7 @@ public class FourSuitCelestialAnchorBlockEntity extends BlockEntity implements I
         else selectedWeatherIdx = action.weatherIndex();
         action.applyToLevel(sl, true);
         sl.playSound(null, worldPosition,
-                com.sakurarina.sakuramemorial.sound.ModSounds.CHRONO_WEATHER_CAST.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
+                ModSounds.CHRONO_WEATHER_CAST.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, worldPosition.getX() + 0.5, worldPosition.getY() + 1.2, worldPosition.getZ() + 0.5, 20, 0.5, 0.5, 0.5, 0.06);
         sp.displayClientMessage(Component.translatable("message.sakuramemorial.wonderland.celestial_applied", Component.translatable(action.translationKey)).withStyle(ChatFormatting.AQUA), true);
         setChanged();
@@ -214,7 +215,7 @@ public class FourSuitCelestialAnchorBlockEntity extends BlockEntity implements I
         updateBlockState();
         setChanged();
         sl.playSound(null, worldPosition,
-                com.sakurarina.sakuramemorial.sound.ModSounds.MACHINE_INTERACT.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
+                ModSounds.MACHINE_INTERACT.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
         sp.displayClientMessage(Component.translatable("message.sakuramemorial.wonderland.anchor_locked",
                 Component.translatable(act.translationKey)).withStyle(ChatFormatting.GOLD), true);
     }

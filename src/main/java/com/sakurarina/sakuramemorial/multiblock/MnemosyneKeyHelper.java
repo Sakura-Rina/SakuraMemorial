@@ -24,6 +24,7 @@ import java.lang.reflect.Method;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import net.minecraft.core.Holder;
 
 /**
  * Shared {@link AEKey} extraction, display-wrapping, and cross-mod enumeration helper
@@ -218,7 +219,7 @@ public final class MnemosyneKeyHelper {
                     break;
                 }
             }
-            var stackCtor = chemStackCls.getConstructor(net.minecraft.core.Holder.class, long.class);
+            var stackCtor = chemStackCls.getConstructor(Holder.class, long.class);
             if (ofMethod == null) {
                 return;
             }

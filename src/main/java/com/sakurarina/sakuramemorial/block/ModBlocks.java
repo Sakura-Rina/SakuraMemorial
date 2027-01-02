@@ -29,6 +29,38 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge;
+import com.sakurarina.sakuramemorial.item.AstralSpireEnergyCellBlockItem;
+import com.sakurarina.sakuramemorial.item.AuthorFumoBlockItem;
+import com.sakurarina.sakuramemorial.item.ModDataComponents;
+import com.sakurarina.sakuramemorial.item.SakuraEnergyCellBlockItem;
+import com.sakurarina.sakuramemorial.item.SakuraMachineBlockItem;
+import com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType;
+import com.sakurarina.sakuramemorial.item.tooltip.InfiniteResourceTooltipComponent;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind;
+import com.sakurarina.sakuramemorial.worldgen.ModWorldgen;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.Optional;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.valueproviders.UniformInt;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.inventory.tooltip.TooltipComponent;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.block.DropExperienceBlock;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.SaplingBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.common.ItemAbilities;
+import net.neoforged.neoforge.common.ItemAbility;
 
 public class ModBlocks {
 
@@ -266,7 +298,7 @@ public class ModBlocks {
                                         riuriBaseProperties().pushReaction(PushReaction.DESTROY)),
                         SakuraNameStyle.SAKURA_MEMORIAL, true);
 
-        // ==================== 9. 機器核心（嚴格依進度排序：繁櫻 -> 霜櫻 -> 幻憶） ====================
+        // ==================== 9. 機器核心（繁櫻 -> 霜櫻 -> 幻憶） ====================
         public static final DeferredBlock<Block> SAKURA_MACHINE_CORE = registerBlock("sakura_machine_core",
                         () -> new Block(sakuraBaseProperties()),
                         SakuraNameStyle.SAKURA, false);
@@ -292,7 +324,7 @@ public class ModBlocks {
                                         .emissiveRendering((state, getter, pos) -> true)),
                         SakuraNameStyle.SAKURA_MEMORIAL, true);
 
-        // ==================== 10. 星空展示台 -> 3 個氛圍塔柱（位於母岩之前） ====================
+        // ==================== 10. 星空展示台與氛圍塔柱 ====================
         public static final DeferredBlock<AstralPedestalBlock> ASTRAL_PEDESTAL = registerBlock("astral_pedestal",
                         () -> new AstralPedestalBlock(BlockBehaviour.Properties.of()
                                         .strength(8f, 1200f)
@@ -384,7 +416,7 @@ public class ModBlocks {
                         () -> new AmethystClusterBlock(7.0F, 3.0F, clusterProperties(5, SoundType.AMETHYST_CLUSTER)),
                         SakuraNameStyle.SAKURA, false);
 
-        // 2-7. 基礎與功能站
+        // 基礎與功能站
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_GENERATOR = registerMachine(
                         SakuraMachineType.SAKURA_GENERATOR);
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_GALVANIZER = registerMachine(
@@ -406,7 +438,7 @@ public class ModBlocks {
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_STARBREAKER = registerMachine(
                         SakuraMachineType.SAKURA_STARBREAKER);
 
-        // 4.2 - 4.11 模塊驅動加工機器
+        // 模塊驅動加工機器
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_POLYMERIZER = registerMachine(
                         SakuraMachineType.SAKURA_POLYMERIZER);
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_REFLUENTOR = registerMachine(
@@ -428,7 +460,7 @@ public class ModBlocks {
         public static final DeferredBlock<SakuraMachineBlock> SAKURA_FABRICATOR = registerMachine(
                         SakuraMachineType.SAKURA_FABRICATOR);
 
-        // 4.12 儲存系統
+        // 儲存系統
         public static final DeferredBlock<SakuraMemorialDriveBlock> SAKURA_MEMORIAL_DRIVE = registerBlock(
                         "sakura_memorial_drive", SakuraMemorialDriveBlock::new, SakuraNameStyle.MACHINE_DRIVE, false);
         public static final DeferredBlock<SakuraMemorialPatternProviderBlock> SAKURA_MEMORIAL_PATTERN_PROVIDER = registerBlock(
@@ -468,62 +500,62 @@ public class ModBlocks {
                         SakuraNameStyle.ASTRAL_SPIRE_CASING, true);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_BLANK_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.BLANK);
+                        AstralSpireUnitKind.BLANK);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_COOLANT_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.COOLANT);
+                        AstralSpireUnitKind.COOLANT);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_SOLID_FUEL_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.SOLID_FUEL);
+                        AstralSpireUnitKind.SOLID_FUEL);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_FLUID_FUEL_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.FLUID_FUEL);
+                        AstralSpireUnitKind.FLUID_FUEL);
 
         @org.jetbrains.annotations.Nullable
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_CHEMICAL_FUEL_UNIT = registerConditionalSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.CHEMICAL_FUEL);
+                        AstralSpireUnitKind.CHEMICAL_FUEL);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_DOWNLOAD_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.DOWNLOAD);
+                        AstralSpireUnitKind.DOWNLOAD);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_UPLOAD_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.UPLOAD);
+                        AstralSpireUnitKind.UPLOAD);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_LINK_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.LINK);
+                        AstralSpireUnitKind.LINK);
 
         public static final DeferredBlock<AstralSpireUnitBlock> ASTRAL_CONVERGENCE_SPIRE_ANCHOR_UNIT = registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.ANCHOR);
+                        AstralSpireUnitKind.ANCHOR);
 
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_SAKURA = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_SAKURA);
+                        AstralSpireCellTier.AE_SAKURA);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_GLACIAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_GLACIAL);
+                        AstralSpireCellTier.AE_GLACIAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_ASTRAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_ASTRAL);
+                        AstralSpireCellTier.AE_ASTRAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_MEMORIAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_MEMORIAL);
+                        AstralSpireCellTier.AE_MEMORIAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_MIRACLE = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_MIRACLE);
+                        AstralSpireCellTier.AE_MIRACLE);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_FATHOMLESS = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_FATHOMLESS);
+                        AstralSpireCellTier.AE_FATHOMLESS);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_AE_CELL_GENESIS = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.AE_GENESIS);
+                        AstralSpireCellTier.AE_GENESIS);
 
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_SAKURA = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_SAKURA);
+                        AstralSpireCellTier.FE_SAKURA);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_GLACIAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_GLACIAL);
+                        AstralSpireCellTier.FE_GLACIAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_ASTRAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_ASTRAL);
+                        AstralSpireCellTier.FE_ASTRAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_MEMORIAL = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_MEMORIAL);
+                        AstralSpireCellTier.FE_MEMORIAL);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_MIRACLE = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_MIRACLE);
+                        AstralSpireCellTier.FE_MIRACLE);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_FATHOMLESS = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_FATHOMLESS);
+                        AstralSpireCellTier.FE_FATHOMLESS);
         public static final DeferredBlock<AstralSpireEnergyCellBlock> ASTRAL_CONVERGENCE_SPIRE_FE_CELL_GENESIS = registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.FE_GENESIS);
+                        AstralSpireCellTier.FE_GENESIS);
 
         // ==================== 13. 終局大型多方塊：永凍聖殿（Core -> Casing -> Glass -> Blank -> Single-tier -> Grouped-tier） ====================
         public static final DeferredBlock<PermafrostPantheonControllerBlock> PERMAFROST_PANTHEON_CONTROLLER = registerBlock(
@@ -546,88 +578,88 @@ public class ModBlocks {
                         SakuraNameStyle.PERMAFROST_GLASS, true);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_BLANK_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.BLANK);
+                        PermafrostPantheonUnitKind.BLANK);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_ITEM_INPUT_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.ITEM_INPUT);
+                        PermafrostPantheonUnitKind.ITEM_INPUT);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_ITEM_OUTPUT_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.ITEM_OUTPUT);
+                        PermafrostPantheonUnitKind.ITEM_OUTPUT);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_FLUID_INPUT_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.FLUID_INPUT);
+                        PermafrostPantheonUnitKind.FLUID_INPUT);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_FLUID_OUTPUT_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.FLUID_OUTPUT);
+                        PermafrostPantheonUnitKind.FLUID_OUTPUT);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PATTERN_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PATTERN);
+                        PermafrostPantheonUnitKind.PATTERN);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_MODULE_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.MODULE);
+                        PermafrostPantheonUnitKind.MODULE);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_CATALYST_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.CATALYST);
+                        PermafrostPantheonUnitKind.CATALYST);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_UPLOAD_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.UPLOAD);
+                        PermafrostPantheonUnitKind.UPLOAD);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_LINK_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.LINK);
+                        PermafrostPantheonUnitKind.LINK);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_ANCHOR_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.ANCHOR);
+                        PermafrostPantheonUnitKind.ANCHOR);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_LIGHTNING_COLLAPSE_MATRIX_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.LIGHTNING_COLLAPSE_MATRIX);
+                        PermafrostPantheonUnitKind.LIGHTNING_COLLAPSE_MATRIX);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_MULTIPLICATION_UNIT = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.MULTIPLICATION);
+                        PermafrostPantheonUnitKind.MULTIPLICATION);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_SAKURA = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_SAKURA);
+                        PermafrostPantheonUnitKind.SPEED_SAKURA);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_GLACIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_GLACIAL);
+                        PermafrostPantheonUnitKind.SPEED_GLACIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_ASTRAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_ASTRAL);
+                        PermafrostPantheonUnitKind.SPEED_ASTRAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_MEMORIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_MEMORIAL);
+                        PermafrostPantheonUnitKind.SPEED_MEMORIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_MIRACLE = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_MIRACLE);
+                        PermafrostPantheonUnitKind.SPEED_MIRACLE);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_FATHOMLESS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_FATHOMLESS);
+                        PermafrostPantheonUnitKind.SPEED_FATHOMLESS);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_SPEED_UNIT_GENESIS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.SPEED_GENESIS);
+                        PermafrostPantheonUnitKind.SPEED_GENESIS);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_SAKURA = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_SAKURA);
+                        PermafrostPantheonUnitKind.PARALLEL_SAKURA);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_GLACIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_GLACIAL);
+                        PermafrostPantheonUnitKind.PARALLEL_GLACIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_ASTRAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_ASTRAL);
+                        PermafrostPantheonUnitKind.PARALLEL_ASTRAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_MEMORIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_MEMORIAL);
+                        PermafrostPantheonUnitKind.PARALLEL_MEMORIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_MIRACLE = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_MIRACLE);
+                        PermafrostPantheonUnitKind.PARALLEL_MIRACLE);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_FATHOMLESS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_FATHOMLESS);
+                        PermafrostPantheonUnitKind.PARALLEL_FATHOMLESS);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_PARALLEL_UNIT_GENESIS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.PARALLEL_GENESIS);
+                        PermafrostPantheonUnitKind.PARALLEL_GENESIS);
 
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_SAKURA = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_SAKURA);
+                        PermafrostPantheonUnitKind.THREAD_SAKURA);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_GLACIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_GLACIAL);
+                        PermafrostPantheonUnitKind.THREAD_GLACIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_ASTRAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_ASTRAL);
+                        PermafrostPantheonUnitKind.THREAD_ASTRAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_MEMORIAL = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_MEMORIAL);
+                        PermafrostPantheonUnitKind.THREAD_MEMORIAL);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_MIRACLE = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_MIRACLE);
+                        PermafrostPantheonUnitKind.THREAD_MIRACLE);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_FATHOMLESS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_FATHOMLESS);
+                        PermafrostPantheonUnitKind.THREAD_FATHOMLESS);
         public static final DeferredBlock<PermafrostPantheonUnitBlock> PERMAFROST_PANTHEON_THREAD_UNIT_GENESIS = registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.THREAD_GENESIS);
+                        PermafrostPantheonUnitKind.THREAD_GENESIS);
 
         // ==================== 14. 終局大型多方塊：織夢星盤（Core -> Casing -> Blank -> Single-tier -> Grouped-tier） ====================
         public static final DeferredBlock<SomniumPlanisphereControllerBlock> SOMNIUM_PLANISPHERE_CONTROLLER = registerBlock(
@@ -645,49 +677,49 @@ public class ModBlocks {
                         SakuraNameStyle.SOMNIUM_CASING, true);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_BLANK_UNIT = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.BLANK);
+                        SomniumPlanisphereUnitKind.BLANK);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_THREAD_UNIT = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.THREAD);
+                        SomniumPlanisphereUnitKind.THREAD);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_LINK_UNIT = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.LINK);
+                        SomniumPlanisphereUnitKind.LINK);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_ANCHOR_UNIT = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.ANCHOR);
+                        SomniumPlanisphereUnitKind.ANCHOR);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_IGNORE_COMPONENT_UNIT = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.IGNORE_COMPONENT);
+                        SomniumPlanisphereUnitKind.IGNORE_COMPONENT);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_SAKURA = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_SAKURA);
+                        SomniumPlanisphereUnitKind.STORAGE_SAKURA);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_GLACIAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_GLACIAL);
+                        SomniumPlanisphereUnitKind.STORAGE_GLACIAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_ASTRAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_ASTRAL);
+                        SomniumPlanisphereUnitKind.STORAGE_ASTRAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_MEMORIAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_MEMORIAL);
+                        SomniumPlanisphereUnitKind.STORAGE_MEMORIAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_MIRACLE = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_MIRACLE);
+                        SomniumPlanisphereUnitKind.STORAGE_MIRACLE);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_FATHOMLESS = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_FATHOMLESS);
+                        SomniumPlanisphereUnitKind.STORAGE_FATHOMLESS);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_STORAGE_UNIT_GENESIS = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.STORAGE_GENESIS);
+                        SomniumPlanisphereUnitKind.STORAGE_GENESIS);
 
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_SAKURA = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_SAKURA);
+                        SomniumPlanisphereUnitKind.PARALLEL_SAKURA);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_GLACIAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_GLACIAL);
+                        SomniumPlanisphereUnitKind.PARALLEL_GLACIAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_ASTRAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_ASTRAL);
+                        SomniumPlanisphereUnitKind.PARALLEL_ASTRAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_MEMORIAL = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_MEMORIAL);
+                        SomniumPlanisphereUnitKind.PARALLEL_MEMORIAL);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_MIRACLE = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_MIRACLE);
+                        SomniumPlanisphereUnitKind.PARALLEL_MIRACLE);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_FATHOMLESS = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_FATHOMLESS);
+                        SomniumPlanisphereUnitKind.PARALLEL_FATHOMLESS);
         public static final DeferredBlock<SomniumPlanisphereUnitBlock> SOMNIUM_PLANISPHERE_PARALLEL_UNIT_GENESIS = registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.PARALLEL_GENESIS);
+                        SomniumPlanisphereUnitKind.PARALLEL_GENESIS);
 
         // ==================== 15. 終局大型多方塊：繁櫻幻夢仙境（Core -> Border/Barrier -> Blank -> Single-tier -> Grouped-tier） ====================
         public static final DeferredBlock<SakuraWonderlandCoreBlock> SAKURA_WONDERLAND_CORE = registerBlock(
@@ -706,64 +738,64 @@ public class ModBlocks {
                         SakuraNameStyle.WONDERLAND_BARRIER, true);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_BLANK_UNIT = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.BLANK);
+                        SakuraWonderlandUnitKind.BLANK);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PATTERN_UNIT = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PATTERN);
+                        SakuraWonderlandUnitKind.PATTERN);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_UPLOAD_UNIT = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.UPLOAD);
+                        SakuraWonderlandUnitKind.UPLOAD);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_LINK_UNIT = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.LINK);
+                        SakuraWonderlandUnitKind.LINK);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_ANCHOR_UNIT = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.ANCHOR);
+                        SakuraWonderlandUnitKind.ANCHOR);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_SAKURA = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_SAKURA);
+                        SakuraWonderlandUnitKind.SPEED_SAKURA);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_GLACIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_GLACIAL);
+                        SakuraWonderlandUnitKind.SPEED_GLACIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_ASTRAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_ASTRAL);
+                        SakuraWonderlandUnitKind.SPEED_ASTRAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_MEMORIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_MEMORIAL);
+                        SakuraWonderlandUnitKind.SPEED_MEMORIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_MIRACLE = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_MIRACLE);
+                        SakuraWonderlandUnitKind.SPEED_MIRACLE);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_FATHOMLESS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_FATHOMLESS);
+                        SakuraWonderlandUnitKind.SPEED_FATHOMLESS);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_SPEED_UNIT_GENESIS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.SPEED_GENESIS);
+                        SakuraWonderlandUnitKind.SPEED_GENESIS);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_SAKURA = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_SAKURA);
+                        SakuraWonderlandUnitKind.PARALLEL_SAKURA);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_GLACIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_GLACIAL);
+                        SakuraWonderlandUnitKind.PARALLEL_GLACIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_ASTRAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_ASTRAL);
+                        SakuraWonderlandUnitKind.PARALLEL_ASTRAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_MEMORIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_MEMORIAL);
+                        SakuraWonderlandUnitKind.PARALLEL_MEMORIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_MIRACLE = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_MIRACLE);
+                        SakuraWonderlandUnitKind.PARALLEL_MIRACLE);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_FATHOMLESS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_FATHOMLESS);
+                        SakuraWonderlandUnitKind.PARALLEL_FATHOMLESS);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_PARALLEL_UNIT_GENESIS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.PARALLEL_GENESIS);
+                        SakuraWonderlandUnitKind.PARALLEL_GENESIS);
 
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_SAKURA = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_SAKURA);
+                        SakuraWonderlandUnitKind.THREAD_SAKURA);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_GLACIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_GLACIAL);
+                        SakuraWonderlandUnitKind.THREAD_GLACIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_ASTRAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_ASTRAL);
+                        SakuraWonderlandUnitKind.THREAD_ASTRAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_MEMORIAL = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_MEMORIAL);
+                        SakuraWonderlandUnitKind.THREAD_MEMORIAL);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_MIRACLE = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_MIRACLE);
+                        SakuraWonderlandUnitKind.THREAD_MIRACLE);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_FATHOMLESS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_FATHOMLESS);
+                        SakuraWonderlandUnitKind.THREAD_FATHOMLESS);
         public static final DeferredBlock<SakuraWonderlandUnitBlock> SAKURA_WONDERLAND_THREAD_UNIT_GENESIS = registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.THREAD_GENESIS);
+                        SakuraWonderlandUnitKind.THREAD_GENESIS);
 
         // ==================== 16. 終局大型多方塊：幻憶秘閣（Mnemosyne Athenaeum, 47x47x47） ====================
         public static final DeferredBlock<MnemosyneAthenaeumCoreBlock> MNEMOSYNE_ATHENAEUM_CORE = registerBlock(
@@ -805,7 +837,7 @@ public class ModBlocks {
                         MnemosyneNodeBlock::new,
                         SakuraNameStyle.MNEMOSYNE_NODE, true);
 
-        public static final java.util.Map<com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> MNEMOSYNE_UNITS =
+        public static final Map<MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> MNEMOSYNE_UNITS =
                         registerAllMnemosyneUnits();
 
         // ==================== 17. 愛麗絲夢遊仙境維度（Alice in Wonderland） ====================
@@ -876,10 +908,10 @@ public class ModBlocks {
                                         .mapColor(MapColor.COLOR_LIGHT_GRAY)),
                         SakuraNameStyle.WONDERLAND_BARRIER, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.DropExperienceBlock> LOOKING_GLASS_ORE = registerBlock(
+        public static final DeferredBlock<DropExperienceBlock> LOOKING_GLASS_ORE = registerBlock(
                         "looking_glass_ore",
-                        () -> new net.minecraft.world.level.block.DropExperienceBlock(
-                                        net.minecraft.util.valueproviders.UniformInt.of(3, 6),
+                        () -> new DropExperienceBlock(
+                                        UniformInt.of(3, 6),
                                         BlockBehaviour.Properties.of()
                                                         .strength(3.0F, 5.0F)
                                                         .requiresCorrectToolForDrops()
@@ -898,10 +930,10 @@ public class ModBlocks {
                                         .mapColor(MapColor.COLOR_PINK)),
                         SakuraNameStyle.SAKURA, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.DropExperienceBlock> GLACIAL_ORE = registerBlock(
+        public static final DeferredBlock<DropExperienceBlock> GLACIAL_ORE = registerBlock(
                         "glacial_ore",
-                        () -> new net.minecraft.world.level.block.DropExperienceBlock(
-                                        net.minecraft.util.valueproviders.UniformInt.of(3, 7),
+                        () -> new DropExperienceBlock(
+                                        UniformInt.of(3, 7),
                                         BlockBehaviour.Properties.of()
                                                         .strength(3.5F, 6.0F)
                                                         .requiresCorrectToolForDrops()
@@ -945,12 +977,12 @@ public class ModBlocks {
                         "tumtum_log",
                         () -> new RotatedPillarBlock(tumtumWoodProperties()) {
                                 @Override
-                                public net.minecraft.world.level.block.state.BlockState getToolModifiedState(
-                                                net.minecraft.world.level.block.state.BlockState state,
-                                                net.minecraft.world.item.context.UseOnContext context,
-                                                net.neoforged.neoforge.common.ItemAbility itemAbility,
+                                public BlockState getToolModifiedState(
+                                                BlockState state,
+                                                UseOnContext context,
+                                                ItemAbility itemAbility,
                                                 boolean simulate) {
-                                        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) {
+                                        if (itemAbility == ItemAbilities.AXE_STRIP) {
                                                 return STRIPPED_TUMTUM_LOG.get().defaultBlockState()
                                                                 .setValue(AXIS, state.getValue(AXIS));
                                         }
@@ -963,12 +995,12 @@ public class ModBlocks {
                         "tumtum_wood",
                         () -> new RotatedPillarBlock(tumtumWoodProperties()) {
                                 @Override
-                                public net.minecraft.world.level.block.state.BlockState getToolModifiedState(
-                                                net.minecraft.world.level.block.state.BlockState state,
-                                                net.minecraft.world.item.context.UseOnContext context,
-                                                net.neoforged.neoforge.common.ItemAbility itemAbility,
+                                public BlockState getToolModifiedState(
+                                                BlockState state,
+                                                UseOnContext context,
+                                                ItemAbility itemAbility,
                                                 boolean simulate) {
-                                        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) {
+                                        if (itemAbility == ItemAbilities.AXE_STRIP) {
                                                 return STRIPPED_TUMTUM_WOOD.get().defaultBlockState()
                                                                 .setValue(AXIS, state.getValue(AXIS));
                                         }
@@ -1026,12 +1058,12 @@ public class ModBlocks {
                         "tea_blossom_log",
                         () -> new RotatedPillarBlock(teaBlossomWoodProperties()) {
                                 @Override
-                                public net.minecraft.world.level.block.state.BlockState getToolModifiedState(
-                                                net.minecraft.world.level.block.state.BlockState state,
-                                                net.minecraft.world.item.context.UseOnContext context,
-                                                net.neoforged.neoforge.common.ItemAbility itemAbility,
+                                public BlockState getToolModifiedState(
+                                                BlockState state,
+                                                UseOnContext context,
+                                                ItemAbility itemAbility,
                                                 boolean simulate) {
-                                        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) {
+                                        if (itemAbility == ItemAbilities.AXE_STRIP) {
                                                 return STRIPPED_TEA_BLOSSOM_LOG.get().defaultBlockState()
                                                                 .setValue(AXIS, state.getValue(AXIS));
                                         }
@@ -1044,12 +1076,12 @@ public class ModBlocks {
                         "tea_blossom_wood",
                         () -> new RotatedPillarBlock(teaBlossomWoodProperties()) {
                                 @Override
-                                public net.minecraft.world.level.block.state.BlockState getToolModifiedState(
-                                                net.minecraft.world.level.block.state.BlockState state,
-                                                net.minecraft.world.item.context.UseOnContext context,
-                                                net.neoforged.neoforge.common.ItemAbility itemAbility,
+                                public BlockState getToolModifiedState(
+                                                BlockState state,
+                                                UseOnContext context,
+                                                ItemAbility itemAbility,
                                                 boolean simulate) {
-                                        if (itemAbility == net.neoforged.neoforge.common.ItemAbilities.AXE_STRIP) {
+                                        if (itemAbility == ItemAbilities.AXE_STRIP) {
                                                 return STRIPPED_TEA_BLOSSOM_WOOD.get().defaultBlockState()
                                                                 .setValue(AXIS, state.getValue(AXIS));
                                         }
@@ -1093,9 +1125,9 @@ public class ModBlocks {
                         () -> new TrapDoorBlock(ModBlockSetTypes.TEA_BLOSSOM, teaBlossomWoodProperties().noOcclusion()),
                         SakuraNameStyle.WONDERLAND_CORE, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> TUMTUM_LEAVES = registerBlock(
+        public static final DeferredBlock<LeavesBlock> TUMTUM_LEAVES = registerBlock(
                         "tumtum_leaves",
-                        () -> new net.minecraft.world.level.block.LeavesBlock(BlockBehaviour.Properties.of()
+                        () -> new LeavesBlock(BlockBehaviour.Properties.of()
                                         .strength(0.2F)
                                         .randomTicks()
                                         .sound(SoundType.CHERRY_LEAVES)
@@ -1107,9 +1139,9 @@ public class ModBlocks {
                                         .mapColor(MapColor.COLOR_PURPLE)),
                         SakuraNameStyle.WONDERLAND_BARRIER, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.LeavesBlock> TEA_BLOSSOM_LEAVES = registerBlock(
+        public static final DeferredBlock<LeavesBlock> TEA_BLOSSOM_LEAVES = registerBlock(
                         "tea_blossom_leaves",
-                        () -> new net.minecraft.world.level.block.LeavesBlock(BlockBehaviour.Properties.of()
+                        () -> new LeavesBlock(BlockBehaviour.Properties.of()
                                         .strength(0.2F)
                                         .randomTicks()
                                         .sound(SoundType.CHERRY_LEAVES)
@@ -1121,10 +1153,10 @@ public class ModBlocks {
                                         .mapColor(MapColor.COLOR_PINK)),
                         SakuraNameStyle.WONDERLAND_CORE, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.SaplingBlock> TUMTUM_SAPLING = registerBlock(
+        public static final DeferredBlock<SaplingBlock> TUMTUM_SAPLING = registerBlock(
                         "tumtum_sapling",
-                        () -> new net.minecraft.world.level.block.SaplingBlock(
-                                        com.sakurarina.sakuramemorial.worldgen.ModWorldgen.TUMTUM_TREE_GROWER,
+                        () -> new SaplingBlock(
+                                        ModWorldgen.TUMTUM_TREE_GROWER,
                                         BlockBehaviour.Properties.of()
                                                         .noCollission()
                                                         .randomTicks()
@@ -1133,10 +1165,10 @@ public class ModBlocks {
                                                         .pushReaction(PushReaction.DESTROY)),
                         SakuraNameStyle.WONDERLAND_BARRIER, false);
 
-        public static final DeferredBlock<net.minecraft.world.level.block.SaplingBlock> TEA_BLOSSOM_SAPLING = registerBlock(
+        public static final DeferredBlock<SaplingBlock> TEA_BLOSSOM_SAPLING = registerBlock(
                         "tea_blossom_sapling",
-                        () -> new net.minecraft.world.level.block.SaplingBlock(
-                                        com.sakurarina.sakuramemorial.worldgen.ModWorldgen.TEA_BLOSSOM_TREE_GROWER,
+                        () -> new SaplingBlock(
+                                        ModWorldgen.TEA_BLOSSOM_TREE_GROWER,
                                         BlockBehaviour.Properties.of()
                                                         .noCollission()
                                                         .randomTicks()
@@ -1214,21 +1246,21 @@ public class ModBlocks {
         public static final DeferredBlock<WonderlandRoseBlock> WONDERLAND_RED_ROSE = registerBlock(
                         "wonderland_red_rose",
                         () -> new WonderlandRoseBlock(
-                                        net.minecraft.world.effect.MobEffects.REGENERATION, 5.0F,
+                                        MobEffects.REGENERATION, 5.0F,
                                         wonderlandFlowerProperties(), null),
                         SakuraNameStyle.TIER_SUPREME, false);
 
         public static final DeferredBlock<WonderlandRoseBlock> WONDERLAND_PAINTED_ROSE = registerBlock(
                         "wonderland_painted_rose",
                         () -> new WonderlandRoseBlock(
-                                        net.minecraft.world.effect.MobEffects.LUCK, 8.0F,
+                                        MobEffects.LUCK, 8.0F,
                                         wonderlandFlowerProperties(), WONDERLAND_RED_ROSE),
                         SakuraNameStyle.WONDERLAND_CORE, false);
 
         public static final DeferredBlock<WonderlandRoseBlock> WONDERLAND_WHITE_ROSE = registerBlock(
                         "wonderland_white_rose",
                         () -> new WonderlandRoseBlock(
-                                        net.minecraft.world.effect.MobEffects.NIGHT_VISION, 5.0F,
+                                        MobEffects.NIGHT_VISION, 5.0F,
                                         wonderlandFlowerProperties(), WONDERLAND_PAINTED_ROSE),
                         SakuraNameStyle.MNEMOSYNE_CASING, false);
 
@@ -1372,84 +1404,84 @@ public class ModBlocks {
         public static final DeferredBlock<AuthorFumoBlock> AUTHOR_FUMO = registerAuthorFumoBlock("author_fumo", null, false);
         public static final DeferredBlock<AuthorFumoBlock> RIURI_FUMO = registerAuthorFumoBlock(
                         "riuri_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/riuri_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> SHIORI_FUMO = registerAuthorFumoBlock(
                         "shiori_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/shiori_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> VIVIAN_FUMO = registerAuthorFumoBlock(
                         "vivian_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/vivian_fumo.png"),
                         true);
         public static final DeferredBlock<AuthorFumoBlock> FROSTELLA_FUMO = registerAuthorFumoBlock(
                         "frostella_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/frostella_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> AYA_FUMO = registerAuthorFumoBlock(
                         "aya_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/aya_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> ANN_FUMO = registerAuthorFumoBlock(
                         "ann_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/ann_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> FREYNIA_FUMO = registerAuthorFumoBlock(
                         "freynia_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/freynia_fumo.png"),
                         false);
 
         // Fumo Plushies (2/2): Twilight Wars Original Heroines (9) — Shadow -> Royal -> Mercenary -> Ice Spirit
         public static final DeferredBlock<AuthorFumoBlock> SHADOW_MISTRESS_FUMO = registerAuthorFumoBlock(
                         "shadow_mistress_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/shadow_mistress_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> YINXIN_FUMO = registerAuthorFumoBlock(
                         "yinxin_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/yinxin_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> ARTEMIS_FUMO = registerAuthorFumoBlock(
                         "artemis_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/artemis_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> FLAMING_SPIRIT_FUMO = registerAuthorFumoBlock(
                         "flaming_spirit_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/flaming_spirit_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> MERCENARY_F_FUMO = registerAuthorFumoBlock(
                         "mercenary_f_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/mercenary_f_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> GINA_FUMO = registerAuthorFumoBlock(
                         "gina_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/gina_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> ZHIMENG_FUMO = registerAuthorFumoBlock(
                         "zhimeng_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/zhimeng_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> EDITH_FUMO = registerAuthorFumoBlock(
                         "edith_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/edith_fumo.png"),
                         false);
         public static final DeferredBlock<AuthorFumoBlock> ICY_FUMO = registerAuthorFumoBlock(
                         "icy_fumo",
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
+                        ResourceLocation.fromNamespaceAndPath(
                                         SakuraMemorial.MOD_ID, "textures/entity/icy_fumo.png"),
                         false);
 
@@ -1458,7 +1490,7 @@ public class ModBlocks {
                         TwinStarQuantumBridgeBlock::new,
                         SakuraNameStyle.WONDERLAND_CORE, true);
 
-        // Phase 6: Wonderland x AE2 Devices
+        // Wonderland AE2 Devices
         public static final DeferredBlock<LookingGlassPatternProviderBlock> LOOKING_GLASS_PATTERN_PROVIDER = registerBlock(
                         "looking_glass_pattern_provider",
                         LookingGlassPatternProviderBlock::new,
@@ -1598,7 +1630,7 @@ public class ModBlocks {
                 ALL_BLOCKS.add(block);
                 SakuraNameStyle style = SakuraNameStyle.forMachine(machineType);
                 BLOCK_ITEMS.register(machineType.getId(),
-                                () -> new com.sakurarina.sakuramemorial.item.SakuraMachineBlockItem(
+                                () -> new SakuraMachineBlockItem(
                                                 block.get(), style.applyTo(new Item.Properties())));
                 machineType.bindBlock(block);
                 return block;
@@ -1610,14 +1642,14 @@ public class ModBlocks {
                 ALL_BLOCKS.add(block);
                 SakuraNameStyle style = SakuraNameStyle.forEnergyCell(tier);
                 BLOCK_ITEMS.register(tier.getId(),
-                                () -> new com.sakurarina.sakuramemorial.item.SakuraEnergyCellBlockItem(
+                                () -> new SakuraEnergyCellBlockItem(
                                                 block.get(), style.applyTo(new Item.Properties().stacksTo(1))));
                 tier.bindBlock(block);
                 return block;
         }
 
         private static DeferredBlock<AstralSpireUnitBlock> registerSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind kind) {
+                        AstralSpireUnitKind kind) {
                 DeferredBlock<AstralSpireUnitBlock> block = registerBlock(
                                 kind.getId(),
                                 () -> new AstralSpireUnitBlock(kind),
@@ -1629,8 +1661,8 @@ public class ModBlocks {
 
         @org.jetbrains.annotations.Nullable
         private static DeferredBlock<AstralSpireUnitBlock> registerConditionalSpireUnit(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind kind) {
-                if (kind.requiresMekanism() && !com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge.isMekanismLoaded()) {
+                        AstralSpireUnitKind kind) {
+                if (kind.requiresMekanism() && !PhasorChemicalBridge.isMekanismLoaded()) {
                         kind.bindBlock(null);
                         return null;
                 }
@@ -1638,12 +1670,12 @@ public class ModBlocks {
         }
 
         private static DeferredBlock<AstralSpireEnergyCellBlock> registerSpireEnergyCell(
-                        com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier tier) {
+                        AstralSpireCellTier tier) {
                 DeferredBlock<AstralSpireEnergyCellBlock> block = BLOCKS.register(tier.getId(),
                                 () -> new AstralSpireEnergyCellBlock(tier));
                 ALL_BLOCKS.add(block);
                 BLOCK_ITEMS.register(tier.getId(),
-                                () -> new com.sakurarina.sakuramemorial.item.AstralSpireEnergyCellBlockItem(
+                                () -> new AstralSpireEnergyCellBlockItem(
                                                 block.get(),
                                                 tier.getNameStyle().applyTo(new Item.Properties().fireResistant().stacksTo(1))));
                 tier.bindBlock(block);
@@ -1651,7 +1683,7 @@ public class ModBlocks {
         }
 
         private static DeferredBlock<PermafrostPantheonUnitBlock> registerPantheonUnit(
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind kind) {
+                        PermafrostPantheonUnitKind kind) {
                 DeferredBlock<PermafrostPantheonUnitBlock> block = registerBlock(
                                 kind.getId(),
                                 () -> new PermafrostPantheonUnitBlock(kind),
@@ -1662,7 +1694,7 @@ public class ModBlocks {
         }
 
         private static DeferredBlock<SomniumPlanisphereUnitBlock> registerPlanisphereUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind kind) {
+                        SomniumPlanisphereUnitKind kind) {
                 DeferredBlock<SomniumPlanisphereUnitBlock> block = registerBlock(
                                 kind.getId(),
                                 () -> new SomniumPlanisphereUnitBlock(kind),
@@ -1672,10 +1704,10 @@ public class ModBlocks {
                 return block;
         }
 
-        private static java.util.Map<com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> registerAllMnemosyneUnits() {
-                java.util.Map<com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> map =
-                                new java.util.EnumMap<>(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.class);
-                for (var kind : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.values()) {
+        private static Map<MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> registerAllMnemosyneUnits() {
+                Map<MnemosyneUnitKind, DeferredBlock<MnemosyneAthenaeumUnitBlock>> map =
+                                new EnumMap<>(MnemosyneUnitKind.class);
+                for (var kind : MnemosyneUnitKind.values()) {
                         if (!kind.isAvailable()) {
                                 kind.bindBlock(null);
                                 continue;
@@ -1688,30 +1720,30 @@ public class ModBlocks {
                                                 kind.getNameStyle().applyTo(new Item.Properties().fireResistant()),
                                                 kind.getNameStyle()) {
                                         @Override
-                                        public net.minecraft.network.chat.Component getStaticGradientName(
-                                                        net.minecraft.world.item.ItemStack stack) {
-                                                if (kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_CUSTOM) {
-                                                        var spec = stack.get(com.sakurarina.sakuramemorial.item.ModDataComponents.CUSTOM_INFINITE_SPEC.get());
+                                        public Component getStaticGradientName(
+                                                        ItemStack stack) {
+                                                if (kind == MnemosyneUnitKind.INFINITE_CUSTOM) {
+                                                        var spec = stack.get(ModDataComponents.CUSTOM_INFINITE_SPEC.get());
                                                         if (spec != null && !spec.customTitle().isEmpty()) {
                                                                 return kind.getNameStyle().apply(
-                                                                                net.minecraft.network.chat.Component.literal(spec.customTitle()));
+                                                                                Component.literal(spec.customTitle()));
                                                         }
                                                 }
                                                 return super.getStaticGradientName(stack);
                                         }
 
                                         @Override
-                                        public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage(
-                                                        net.minecraft.world.item.ItemStack stack) {
-                                                java.util.List<appeng.api.stacks.AEKey> keys;
-                                                if (kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_CUSTOM) {
-                                                        var spec = stack.get(com.sakurarina.sakuramemorial.item.ModDataComponents.CUSTOM_INFINITE_SPEC.get());
-                                                        keys = spec != null ? spec.resolveKeys() : java.util.List.of();
+                                        public Optional<TooltipComponent> getTooltipImage(
+                                                        ItemStack stack) {
+                                                List<AEKey> keys;
+                                                if (kind == MnemosyneUnitKind.INFINITE_CUSTOM) {
+                                                        var spec = stack.get(ModDataComponents.CUSTOM_INFINITE_SPEC.get());
+                                                        keys = spec != null ? spec.resolveKeys() : List.of();
                                                 } else {
-                                                        keys = com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType
+                                                        keys = SakuraInfiniteCellType
                                                                         .resolveGroupKeys(kind.getInfiniteThemeGroup());
                                                 }
-                                                return com.sakurarina.sakuramemorial.item.tooltip.InfiniteResourceTooltipComponent
+                                                return InfiniteResourceTooltipComponent
                                                                 .create(keys);
                                         }
                                 });
@@ -1719,7 +1751,7 @@ public class ModBlocks {
                         } else {
                                 block = registerBlock(
                                                 kind.getId(),
-                                                () -> kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.LECTERN
+                                                () -> kind == MnemosyneUnitKind.LECTERN
                                                                 ? new MnemosyneLecternBlock()
                                                                 : new MnemosyneAthenaeumUnitBlock(kind),
                                                 kind.getNameStyle(),
@@ -1732,7 +1764,7 @@ public class ModBlocks {
         }
 
         private static DeferredBlock<SakuraWonderlandUnitBlock> registerWonderlandUnit(
-                        com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind kind) {
+                        SakuraWonderlandUnitKind kind) {
                 DeferredBlock<SakuraWonderlandUnitBlock> block = registerBlock(
                                 kind.getId(),
                                 () -> new SakuraWonderlandUnitBlock(kind),
@@ -1744,12 +1776,12 @@ public class ModBlocks {
 
         private static DeferredBlock<AuthorFumoBlock> registerAuthorFumoBlock(
                         String name,
-                        @org.jetbrains.annotations.Nullable net.minecraft.resources.ResourceLocation fixedSkinTexture,
+                        @org.jetbrains.annotations.Nullable ResourceLocation fixedSkinTexture,
                         boolean hasWitchHat) {
                 DeferredBlock<AuthorFumoBlock> block = BLOCKS.register(name,
                                 () -> new AuthorFumoBlock(fixedSkinTexture, hasWitchHat));
                 ALL_BLOCKS.add(block);
-                BLOCK_ITEMS.register(name, () -> new com.sakurarina.sakuramemorial.item.AuthorFumoBlockItem(
+                BLOCK_ITEMS.register(name, () -> new AuthorFumoBlockItem(
                                 block.get(),
                                 SakuraNameStyle.WONDERLAND_CORE.applyTo(new Item.Properties().fireResistant().stacksTo(1))));
                 return block;

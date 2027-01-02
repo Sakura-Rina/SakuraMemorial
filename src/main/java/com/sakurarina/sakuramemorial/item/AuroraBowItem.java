@@ -60,6 +60,9 @@ import org.joml.Vector3f;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
 
 /**
  * Aurora Bow (棱光晶弓) — Endgame AE-powered crystalline bow with four distinct arrow modes.
@@ -158,7 +161,7 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int pulseInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int pulseInterval = SakuraServerConfig
                 .getWirelessRefillIntervalTicks();
         if (serverLevel.getGameTime() % pulseInterval != 0) {
             return;
@@ -171,7 +174,7 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         if (currentPower >= MAX_POWER - 1e-6) {
             return;
         }
-        double refillAe = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double refillAe = SakuraServerConfig
                 .computeWirelessAeRefillPerPulse(MAX_POWER);
         double needed = Math.min(MAX_POWER - currentPower, refillAe);
         double extracted = grid.getEnergyService().extractAEPower(needed, Actionable.MODULATE, PowerMultiplier.CONFIG);
@@ -258,7 +261,8 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         boolean creative = player.getAbilities().instabuild;
         int multishotLevel = getEnchantLevel(stack, level, Enchantments.MULTISHOT);
         boolean multishot = multishotLevel > 0;
-        double energyCost = multishot ? MULTISHOT_ENERGY_COST : NORMAL_ENERGY_COST;
+        double energyCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, level, multishot ? MULTISHOT_ENERGY_COST : NORMAL_ENERGY_COST);
 
         if (!creative && getAECurrentPower(stack) < energyCost) {
             player.displayClientMessage(
@@ -285,14 +289,14 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         if (!creative) {
             extractAEPower(stack, energyCost, Actionable.MODULATE);
         }
-        int leftCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int leftCd = SakuraServerConfig
                 .getAuroraBowCrystalArrowCooldownTicks();
         if (leftCd > 0) {
             player.getCooldowns().addCooldown(this, leftCd);
         }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 0.95F,
+                ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 0.95F,
                 0.96F + level.getRandom().nextFloat() * 0.12F);
     }
 
@@ -320,7 +324,9 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // Sneak + Right-Click: Rebound Arrow
         if (player.isShiftKeyDown()) {
-            if (!creative && getAECurrentPower(stack) < REBOUND_ENERGY_COST) {
+            double reboundCost = UnbreakingEnergyHelper.applyDiscount(
+                    stack, level, REBOUND_ENERGY_COST);
+            if (!creative && getAECurrentPower(stack) < reboundCost) {
                 if (!level.isClientSide) {
                     player.displayClientMessage(
                             Component.translatable("message.sakuramemorial.aurora_bow.no_energy_rebound")
@@ -358,8 +364,8 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
             serverLevel.addFreshEntity(arrow);
 
             if (!creative) {
-                extractAEPower(stack, REBOUND_ENERGY_COST, Actionable.MODULATE);
-                int reboundCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                extractAEPower(stack, reboundCost, Actionable.MODULATE);
+                int reboundCd = SakuraServerConfig
                         .getAuroraBowReboundArrowCooldownTicks();
                 if (reboundCd > 0) {
                     AuroraBowEvents.setReboundCooldown(player.getUUID(), now + reboundCd);
@@ -368,7 +374,7 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
             }
 
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 0.95F, 1.08F);
+                    ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 0.95F, 1.08F);
             player.swing(hand, true);
             return InteractionResultHolder.consume(stack);
         }
@@ -386,13 +392,13 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         int usedTicks = getUseDuration(stack, livingEntity) - remainingUseDuration;
         if (usedTicks == SHORT_PRESS_MAX_TICKS + 1) {
             serverLevel.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_CHARGE.get(), SoundSource.PLAYERS, 0.75F, 0.96F);
+                    ModSounds.AURORA_BOW_CHARGE.get(), SoundSource.PLAYERS, 0.75F, 0.96F);
             serverLevel.sendParticles(CYAN_CHARGE_DUST,
                     livingEntity.getX(), livingEntity.getY() + 1.1, livingEntity.getZ(),
                     6, 0.35, 0.35, 0.35, 0.0);
         } else if (usedTicks == SKY_FULL_CHARGE_TICKS) {
             serverLevel.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_CHARGE.get(), SoundSource.PLAYERS, 0.9F, 1.08F);
+                    ModSounds.AURORA_BOW_CHARGE.get(), SoundSource.PLAYERS, 0.9F, 1.08F);
             serverLevel.sendParticles(BLUE_CHARGE_DUST,
                     livingEntity.getX(), livingEntity.getY() + 1.2, livingEntity.getZ(),
                     14, 0.45, 0.45, 0.45, 0.0);
@@ -421,7 +427,9 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
     }
 
     private void performExplosiveArrow(ServerLevel level, Player player, ItemStack stack, boolean creative, long now) {
-        if (!creative && getAECurrentPower(stack) < EXPLOSIVE_ENERGY_COST) {
+        double explosiveCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, level, EXPLOSIVE_ENERGY_COST);
+        if (!creative && getAECurrentPower(stack) < explosiveCost) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.aurora_bow.no_energy_explosive")
                             .withStyle(ChatFormatting.RED),
@@ -450,8 +458,8 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         level.addFreshEntity(arrow);
 
         if (!creative) {
-            extractAEPower(stack, EXPLOSIVE_ENERGY_COST, Actionable.MODULATE);
-            int explosiveCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            extractAEPower(stack, explosiveCost, Actionable.MODULATE);
+            int explosiveCd = SakuraServerConfig
                     .getAuroraBowExplosiveArrowCooldownTicks();
             if (explosiveCd > 0) {
                 AuroraBowEvents.setExplosiveCooldown(player.getUUID(), now + explosiveCd);
@@ -460,7 +468,7 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 1.05F, 0.90F);
+                ModSounds.AURORA_BOW_SHOOT.get(), SoundSource.PLAYERS, 1.05F, 0.90F);
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
                 SoundEvents.FIRECHARGE_USE, SoundSource.PLAYERS, 0.50F, 1.25F);
     }
@@ -490,9 +498,11 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
                 SKY_MIN_ARROWS + (int) Math.round(chargeProgress * (SKY_MAX_ARROWS - SKY_MIN_ARROWS)),
                 SKY_MIN_ARROWS, SKY_MAX_ARROWS);
 
+        double perSkyArrowCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, level, SKY_ARROW_ENERGY_COST);
         int affordableArrows = creative
                 ? desiredArrows
-                : (int) Math.floor((getAECurrentPower(stack) + 1e-6) / SKY_ARROW_ENERGY_COST);
+                : (int) Math.floor((getAECurrentPower(stack) + 1e-6) / perSkyArrowCost);
         if (!creative && affordableArrows < SKY_MIN_ARROWS) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.aurora_bow.no_energy_sky")
@@ -531,8 +541,8 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         if (!creative) {
-            extractAEPower(stack, actualArrows * SKY_ARROW_ENERGY_COST, Actionable.MODULATE);
-            int skyCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            extractAEPower(stack, actualArrows * perSkyArrowCost, Actionable.MODULATE);
+            int skyCd = SakuraServerConfig
                     .getAuroraBowSkyArrowCooldownTicks();
             if (skyCd > 0) {
                 AuroraBowEvents.setSkyCooldown(player.getUUID(), now + skyCd);
@@ -541,7 +551,7 @@ public class AuroraBowItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.AURORA_BOW_THUNDER.get(), SoundSource.PLAYERS, 1.05F, 1.0F);
+                ModSounds.AURORA_BOW_THUNDER.get(), SoundSource.PLAYERS, 1.05F, 1.0F);
     }
 
     private record SkyTarget(Vec3 pos, double topY) {

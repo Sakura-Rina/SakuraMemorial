@@ -13,6 +13,7 @@ import appeng.menu.me.crafting.CraftingStatus;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
+import java.math.BigInteger;
 
 /**
  * Internal bridge interface implemented by both the primary {@link SomniumMainCraftingCpu}
@@ -39,8 +40,8 @@ public interface ISomniumCraftingCpu extends ICraftingCPU {
         return getCoProcessors();
     }
 
-    default java.math.BigInteger getCoProcessorsBig() {
-        return java.math.BigInteger.valueOf(Math.max(0L, getCoProcessorsLong()));
+    default BigInteger getCoProcessorsBig() {
+        return BigInteger.valueOf(Math.max(0L, getCoProcessorsLong()));
     }
 
     void addListener(Consumer<AEKey> listener);

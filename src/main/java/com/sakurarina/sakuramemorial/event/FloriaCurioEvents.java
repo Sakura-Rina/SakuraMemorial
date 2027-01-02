@@ -70,7 +70,7 @@ public final class FloriaCurioEvents {
             return;
         }
 
-        // 0. Strip any leftover permanent +80 max-HP modifier from archived Floria Haven dimension saves
+        // 0. Remove legacy permanent +80 max-health modifier if present on existing player saves
         stripLegacyFloriaMaxHealth(player);
 
         // 1. Life Ring: +50% max health (clamped to current MAX_HEALTH attribute ceiling, default 1024)
@@ -78,7 +78,7 @@ public final class FloriaCurioEvents {
         AttributeInstance maxHp = player.getAttribute(Attributes.MAX_HEALTH);
         if (maxHp != null) {
             if (hasLifeRing) {
-                // Compute base without our modifier to calculate clean +50% bonus capped by attribute ceiling
+                // Compute base max health excluding this modifier to apply the +50% bonus within the attribute ceiling
                 AttributeModifier existing = maxHp.getModifier(LIFE_RING_MOD_ID);
                 if (existing != null) {
                     maxHp.removeModifier(LIFE_RING_MOD_ID);

@@ -29,6 +29,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler;
+import com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge;
+import net.minecraft.core.component.DataComponents;
 
 /**
  * Reverse bottling (emptying / draining) engine & JEI collector for Sakura Vacuum Station (繁櫻真空站).
@@ -49,7 +52,7 @@ public final class SakuraVacuumRecipeHelper {
             Level level,
             ItemStackHandler inputItems,
             FluidTank outputFluidTank,
-            @org.jetbrains.annotations.Nullable com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler chemicalHandler,
+            @org.jetbrains.annotations.Nullable IPhasorChemicalHandler chemicalHandler,
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
@@ -71,7 +74,7 @@ public final class SakuraVacuumRecipeHelper {
 
             // 2a. Water Bottle -> Glass Bottle + 250 mB Water
             if (stack.is(Items.POTION)) {
-                PotionContents contents = stack.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+                PotionContents contents = stack.get(DataComponents.POTION_CONTENTS);
                 if (contents != null && contents.is(Potions.WATER)) {
                     int maxBatch = Math.min(maxParallel, stack.getCount());
                     for (int b = maxBatch; b >= 1; b--) {
@@ -160,7 +163,7 @@ public final class SakuraVacuumRecipeHelper {
         // 3. Mekanism Chemical Containers -> Chemical Output Tank
         if (chemicalHandler != null) {
             Optional<MachineDynamicMatch> chemMatch =
-                    com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+                    PhasorChemicalBridge
                             .matchChemicalContainerVacuum(inputItems, chemicalHandler, maxParallel, sink);
             if (chemMatch.isPresent()) {
                 return chemMatch;

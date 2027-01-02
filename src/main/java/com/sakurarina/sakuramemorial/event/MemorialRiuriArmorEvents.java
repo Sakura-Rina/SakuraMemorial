@@ -42,6 +42,10 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData;
 
 /**
  * Handles all runtime mechanics of the Memorial Riuri Armor Set:
@@ -301,7 +305,7 @@ public final class MemorialRiuriArmorEvents {
         // Exception: allow post-totem invulnerability to also protect against
         // Queen of Hearts' Royal Guillotine Execution.
         if (isBypassDamage(source)) {
-            if (source.is(com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity.ROYAL_EXECUTION)
+            if (source.is(QueenOfHeartsEntity.ROYAL_EXECUTION)
                     && isInTotemInvulnerability(player)) {
                 event.setCanceled(true);
             }
@@ -343,7 +347,7 @@ public final class MemorialRiuriArmorEvents {
         // Execution,
         // otherwise it drains all armor AE and blocks Phantom of the Past totem
         // activation!
-        if (source.is(com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity.ROYAL_EXECUTION)) {
+        if (source.is(QueenOfHeartsEntity.ROYAL_EXECUTION)) {
             return;
         }
         if (!MemorialRiuriArmorItem.isFullSetActive(player)) {
@@ -374,8 +378,8 @@ public final class MemorialRiuriArmorEvents {
 
         boolean isMagic = isMagicOrSonicDamage(source);
         double costPerPoint = isMagic
-                ? com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMemorialRiuriMagicDamageAePerPoint()
-                : com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMemorialRiuriDirectDamageAePerPoint();
+                ? SakuraServerConfig.getMemorialRiuriMagicDamageAePerPoint()
+                : SakuraServerConfig.getMemorialRiuriDirectDamageAePerPoint();
         double extracted;
         float overflowDamage;
         if (costPerPoint <= 0.0) {
@@ -405,7 +409,7 @@ public final class MemorialRiuriArmorEvents {
 
             // ActionBar notification with absorbed damage & AE cost (silenced intentionally
             // during active Queen combat)
-            boolean suppressHudInQueenTrial = com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData
+            boolean suppressHudInQueenTrial = WonderlandCastleSavedData
                     .isPlayerInActiveQueenCombat(serverLevel, player.getUUID(), player.blockPosition());
             if (!suppressHudInQueenTrial) {
                 NumberFormat intFmt = NumberFormat.getIntegerInstance(Locale.ROOT);
@@ -447,7 +451,7 @@ public final class MemorialRiuriArmorEvents {
         double z = player.getZ();
 
         level.playSound(null, x, y, z,
-                com.sakurarina.sakuramemorial.sound.ModSounds.ARMOR_SHIELD_ABSORB.get(),
+                ModSounds.ARMOR_SHIELD_ABSORB.get(),
                 SoundSource.PLAYERS,
                 isMagicDamage ? 0.85F : 0.72F,
                 (isMagicDamage ? 0.90F : 1.02F) + rand.nextFloat() * 0.12F);
@@ -466,7 +470,7 @@ public final class MemorialRiuriArmorEvents {
         // to be caught by Phantom of the Past.
         DamageSource source = event.getSource();
         if (isBypassDamage(source)
-                && !source.is(com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity.ROYAL_EXECUTION)) {
+                && !source.is(QueenOfHeartsEntity.ROYAL_EXECUTION)) {
             return;
         }
         if (!MemorialRiuriArmorItem.isFullSetActive(player)) {
@@ -504,7 +508,7 @@ public final class MemorialRiuriArmorEvents {
         player.level().broadcastEntityEvent(player, EntityEvent.TALISMAN_ACTIVATE);
         if (player.level() instanceof ServerLevel sl) {
             sl.playSound(null, player.getX(), player.getY() + 1.0, player.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.MEMORIAL_TOTEM_TRIGGER.get(),
+                    ModSounds.MEMORIAL_TOTEM_TRIGGER.get(),
                     SoundSource.PLAYERS, 1.05F, 1.0F);
         }
 
@@ -513,7 +517,7 @@ public final class MemorialRiuriArmorEvents {
         TOTEM_INVULN_UNTIL_TICK.put(player.getUUID(), now + TOTEM_INVULN_TICKS);
 
         // Enter configured cooldown and sync to client (0 = no cooldown)
-        int totemCooldown = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int totemCooldown = SakuraServerConfig
                 .getMemorialRiuriTotemCooldownTicks();
         setTotemReadyTick(player, totemCooldown > 0 ? now + totemCooldown : 0L);
         PacketDistributor.sendToPlayer(player, new SyncMemorialRiuriCooldownPayload(totemCooldown));

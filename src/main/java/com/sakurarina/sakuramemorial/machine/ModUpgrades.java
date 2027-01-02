@@ -6,6 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.compat.appflux.AppFluxBridge;
+import com.sakurarina.sakuramemorial.item.ModItems;
 
 /**
  * Registers AE2 upgrade card compatibility for each Sakura machine individually.
@@ -25,7 +28,7 @@ public final class ModUpgrades {
     }
 
     private static void registerForChronoWatchAccelerator() {
-        var block = com.sakurarina.sakuramemorial.block.ModBlocks.CHRONO_WATCH_ACCELERATOR.get();
+        var block = ModBlocks.CHRONO_WATCH_ACCELERATOR.get();
         String tooltipGroup = "block.sakuramemorial.chrono_watch_accelerator";
         for (ResourceLocation upgradeId : MachineUpgradeStats.getAllUpgradeIds()) {
             Optional<Item> upgradeItem = BuiltInRegistries.ITEM.getOptional(upgradeId);
@@ -40,7 +43,7 @@ public final class ModUpgrades {
     }
 
     private static void registerForAstralSpire() {
-        var controller = com.sakurarina.sakuramemorial.block.ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get();
+        var controller = ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get();
         String tooltipGroup = "block.sakuramemorial.astral_convergence_spire_core";
         for (ResourceLocation upgradeId : MachineUpgradeStats.getAllUpgradeIds()) {
             Optional<Item> upgradeItem = BuiltInRegistries.ITEM.getOptional(upgradeId);
@@ -48,8 +51,8 @@ public final class ModUpgrades {
                 if (MachineUpgradeStats.isEnergyCard(item)) {
                     return; // Energy Cards are strictly forbidden on Astral Convergence Spire Controller
                 }
-                if (item == com.sakurarina.sakuramemorial.item.ModItems.AE_OUTPUT_CARD.get()
-                        && !com.sakurarina.sakuramemorial.compat.appflux.AppFluxBridge.isLoaded()) {
+                if (item == ModItems.AE_OUTPUT_CARD.get()
+                        && !AppFluxBridge.isLoaded()) {
                     return; // AE Output Card only supported when Applied Flux is loaded
                 }
                 Upgrades.add(item, controller, 4, tooltipGroup);

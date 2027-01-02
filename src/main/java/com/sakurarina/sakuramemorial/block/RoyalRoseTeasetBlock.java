@@ -29,6 +29,7 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Royal Rose Porcelain Tea Set souvenir found exclusively in the Queen of
@@ -99,7 +100,7 @@ public class RoyalRoseTeasetBlock extends HorizontalDirectionalBlock implements 
             Player player, BlockHitResult hitResult) {
         if (!level.isClientSide && level instanceof ServerLevel sl) {
             sl.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.TEASET_CHIME.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
+                    ModSounds.TEASET_CHIME.get(), SoundSource.BLOCKS, 0.95F, 1.0F);
             player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
             sl.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
                     pos.getX() + 0.5, pos.getY() + 0.72, pos.getZ() + 0.5, 4, 0.12, 0.15, 0.12, 0.015);

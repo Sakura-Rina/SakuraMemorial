@@ -67,7 +67,7 @@ item_ids:
 
 ### 1. 緋櫻錠（Hizakura Ingot）
 - **物品**：<ItemLink id="sakuramemorial:hizakura_ingot" />（幻憶級以上永凍聖殿，耗能 `65,536,000 AE`）
-- **材料**：原版與 AE2 共 **24 種** 錠、晶體、粉末與矽各 `64` 個（鐵錠、銅錠、金錠、獄髓錠、鑽石、綠寶石、青金石、地獄石英、紫水晶碎片、海磷碎片、海磷晶體、迴響碎片、紅石粉、螢石粉、火藥、烈焰粉、糖、骨粉、賽特斯石英水晶、充能賽特斯石英水晶、福魯伊克斯水晶、隕石粉、終界粉、矽），再搭配 `1` 個 <ItemLink id="sakuramemorial:heart_sovereign_core" />。
+- **材料**：繁櫻錠與原版、AE2 共 **25 種** 錠、晶體、粉末與矽各 `64` 個（繁櫻錠、鐵錠、銅錠、金錠、獄髓錠、鑽石、綠寶石、青金石、地獄石英、紫水晶碎片、海磷碎片、海磷晶體、迴響碎片、紅石粉、螢石粉、火藥、烈焰粉、糖、骨粉、賽特斯石英水晶、充能賽特斯石英水晶、福魯伊克斯水晶、隕石粉、終界粉、矽），再搭配 `1` 個 <ItemLink id="sakuramemorial:heart_sovereign_core" />。
 
 ### 2. 幻夢餘燼（Ashes of Dream）
 - **物品**：<ItemLink id="sakuramemorial:dream_ashes" />（幻憶級以上永凍聖殿，耗能 `65,536,000 AE`）
@@ -164,7 +164,7 @@ item_ids:
 | [幻憶秘閣](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_fathomless" /> ×1 | ×1 | 創世級 |
 | [幻憶秘閣](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_fathomless" /> ×1 | ×1 | 創世級 |
 | [幻憶秘閣](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_fathomless" /> ×1 | ×1 | 創世級 |
-| [幻憶秘閣](../multiblocks/mnemosyne_athenaeum.md) *（安裝通用機械＋應用機械學時）* | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_fathomless" /> ×1 | ×1 | 創世級 |
+| [幻憶秘閣](../multiblocks/mnemosyne_athenaeum.md) *（安裝通用機械＋應用機械學時）* | **幻憶秘閣創世化學存儲單元** | **幻憶秘閣溟瀚化學存儲單元** ×1 | ×1 | 創世級 |
 
 ### 2. 創世級滿配聖殿配方（共 8 種）
 以下配方皆需於 **創世級滿配永凍聖殿** 合成（速度／並行／線程全數為創世級、無空白單元、288 格塞滿樣板、模塊或催化劑單元、前排無輸入輸出單元）：

@@ -10,6 +10,8 @@ import org.lwjgl.glfw.GLFW;
 
 import java.math.BigInteger;
 import java.util.function.Consumer;
+import appeng.api.config.CpuSelectionMode;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Shared expandable popup panel attached to the left sidebar of multiblock controllers
@@ -94,8 +96,8 @@ public final class ReserveEnergyPopup {
     }
 
     @org.jetbrains.annotations.Nullable
-    public net.minecraft.client.renderer.Rect2i getBoundsRect() {
-        return open ? new net.minecraft.client.renderer.Rect2i(panelX, panelY, PANEL_W, PANEL_H) : null;
+    public Rect2i getBoundsRect() {
+        return open ? new Rect2i(panelX, panelY, PANEL_W, PANEL_H) : null;
     }
 
     public boolean isOpen() {
@@ -193,7 +195,7 @@ public final class ReserveEnergyPopup {
         if (!open || button != 0) {
             return false;
         }
-        // Let clicks on the EditBox itself flow through to Screen.mouseClicked so caret/focus works!
+        // Forward EditBox clicks to Screen.mouseClicked for caret and focus handling
         if (inputBox != null && inputBox.isMouseOver(mouseX, mouseY)) {
             return false;
         }
@@ -297,7 +299,7 @@ public final class ReserveEnergyPopup {
                 hasIllegal ? MultiblockGuiDraw.IC_CLEAR_ON_R : MultiblockGuiDraw.IC_CLEAR_OFF_R);
     }
 
-    public static void drawModeIcon(GuiGraphics g, int tx, int ty, appeng.api.config.CpuSelectionMode mode) {
+    public static void drawModeIcon(GuiGraphics g, int tx, int ty, CpuSelectionMode mode) {
         switch (mode) {
             case PLAYER_ONLY -> MultiblockGuiDraw.drawSidebarIcon(g, tx, ty,
                     MultiblockGuiDraw.IC_MODE_PLAYER_C, MultiblockGuiDraw.IC_MODE_PLAYER_R);

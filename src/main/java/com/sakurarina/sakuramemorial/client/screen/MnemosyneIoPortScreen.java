@@ -16,6 +16,9 @@ import org.lwjgl.glfw.GLFW;
 
 import java.math.BigInteger;
 import java.util.List;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereTier;
+import java.math.RoundingMode;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn Luminous Ivory Marble &amp; Sky-Blue GUI for the <b>Mnemosyne IO Port</b> ({@code 232×212}).
@@ -47,7 +50,7 @@ public class MnemosyneIoPortScreen extends AbstractContainerScreen<MnemosyneIoPo
     }
 
     @org.jetbrains.annotations.Nullable
-    public net.minecraft.client.renderer.Rect2i getReservePopupRect() {
+    public Rect2i getReservePopupRect() {
         return reservePopup != null ? reservePopup.getBoundsRect() : null;
     }
 
@@ -106,7 +109,7 @@ public class MnemosyneIoPortScreen extends AbstractContainerScreen<MnemosyneIoPo
     private static String formatRateForBox(BigInteger val) {
         String s = val.toString();
         return s.length() > 16
-                ? com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereTier.formatBigAmount(val)
+                ? SomniumPlanisphereTier.formatBigAmount(val)
                 : s;
     }
 
@@ -122,7 +125,7 @@ public class MnemosyneIoPortScreen extends AbstractContainerScreen<MnemosyneIoPo
         if (rateBox == null) return;
         var parsedOpt = SakuraNumberParser.parseBigDecimal(rateBox.getValue(), false);
         BigInteger parsed = parsedOpt.isPresent()
-                ? parsedOpt.get().setScale(0, java.math.RoundingMode.DOWN).toBigInteger().max(BigInteger.ONE)
+                ? parsedOpt.get().setScale(0, RoundingMode.DOWN).toBigInteger().max(BigInteger.ONE)
                 : menu.getRatePerTickBig().max(BigInteger.ONE);
         rateBox.setValue(formatRateForBox(parsed));
         PacketDistributor.sendToServer(new MnemosynePayloads.ConfigureIoPort(
@@ -189,7 +192,7 @@ public class MnemosyneIoPortScreen extends AbstractContainerScreen<MnemosyneIoPo
                 MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + APPLY_BTN_X, topPos + APPLY_BTN_Y, APPLY_BTN_W, APPLY_BTN_H),
                 false, MnemosyneCoreScreen.ACCENT_PINK, MnemosyneCoreScreen.TEXT_DARK);
 
-        String effStr = com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereTier
+        String effStr = SomniumPlanisphereTier
                 .formatBigAmount(menu.getEffectiveRateBig());
         String throttleText = menu.isThrottled()
                 ? Component.translatable("gui.sakuramemorial.mnemosyne.io_throttled", effStr).getString()

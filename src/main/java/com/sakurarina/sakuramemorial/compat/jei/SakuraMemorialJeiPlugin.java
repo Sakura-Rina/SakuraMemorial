@@ -68,13 +68,99 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import appeng.client.gui.AEBaseScreen;
+import appeng.core.definitions.AEParts;
+import appeng.menu.slot.FakeSlot;
+import com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity;
+import com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity;
+import com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen;
+import com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen;
+import com.sakurarina.sakuramemorial.client.screen.ChronoWatchAcceleratorScreen;
+import com.sakurarina.sakuramemorial.client.screen.FourSuitCelestialAnchorScreen;
+import com.sakurarina.sakuramemorial.client.screen.LookingGlassPatternProviderScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneCoreScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneIoPortScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneNodeScreen;
+import com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen;
+import com.sakurarina.sakuramemorial.client.screen.MultiblockLinkScreen;
+import com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen;
+import com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraMemorialDriveScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraMemorialPatternProviderScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandCoreScreen;
+import com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandPatternUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen;
+import com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen;
+import com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge;
+import com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.FluxDustRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.mekanism.DreamweaverChemicalBridge;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeBridge;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.item.SakuraModuleItem;
+import com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu;
+import com.sakurarina.sakuramemorial.menu.ModMenus;
+import com.sakurarina.sakuramemorial.menu.SakuraMachineMenu;
+import com.sakurarina.sakuramemorial.network.MnemosynePayloads;
+import com.sakurarina.sakuramemorial.network.SakuraInterfacePayloads;
+import com.sakurarina.sakuramemorial.network.SetAstralSpireDownloadFilterPayload;
+import com.sakurarina.sakuramemorial.network.SetSomniumIgnoreFilterPayload;
+import com.sakurarina.sakuramemorial.network.TransferSakuraMachineRecipePayload;
+import com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
+import com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe;
+import com.sakurarina.sakuramemorial.recipe.PlantCultivationRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraBottlingRecipeHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper;
+import com.sakurarina.sakuramemorial.recipe.WireMoldRecipeHelper;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+import net.minecraft.world.item.crafting.CraftingRecipe;
+import net.minecraft.world.item.crafting.SmithingRecipe;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 /**
  * JEI integration plugin for Sakura Memorial.
  * - All processing machines use dedicated Sakura Memorial JEI categories that clearly display the
  *   required Function Slot module/mold/press, without polluting vanilla or other mods' JEI categories.
- * - Sakura Calciner: vanilla Smelting, Blasting, Smoking, and Campfire Cooking catalysts removed.
- * - Sakura Synthesizer: Smithing catalyst removed.
+ * - Sakura Calciner and Sakura Synthesizer display adapted vanilla smelting and smithing recipes
+ *   inside their dedicated categories rather than on vanilla workstation categories.
  */
 @JeiPlugin
 public class SakuraMemorialJeiPlugin implements IModPlugin {
@@ -198,8 +284,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         // Ensure all wildcard Tag-driven caches are freshly scanned against the synced client tags
         SoftModRecipeBridge.refreshDynamicTagCaches();
         VanillaPackingRecipeHelper.invalidateTagCache();
-        com.sakurarina.sakuramemorial.recipe.PlantCultivationRegistry.invalidateCache();
-        com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.invalidateCache();
+        PlantCultivationRegistry.invalidateCache();
+        SakuraEmporiumRegistry.invalidateCache();
         Map<SakuraMachineType, List<SakuraJeiRecipe>> byMachine = new EnumMap<>(SakuraMachineType.class);
         for (SakuraMachineType type : RECIPE_TYPES.keySet()) {
             byMachine.put(type, new ArrayList<>());
@@ -208,7 +294,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         // 1. Custom SakuraMachineRecipes (sorted deterministically with Memorial Riuri Armor right after Cosmilite Omni-Tool)
         List<RecipeHolder<SakuraMachineRecipe>> customHolders = new ArrayList<>(
                 level.getRecipeManager().getAllRecipesFor(ModRecipes.SAKURA_MACHINE_TYPE.get()));
-        customHolders.sort(java.util.Comparator
+        customHolders.sort(Comparator
                 .comparingInt((RecipeHolder<SakuraMachineRecipe> h) -> getCustomJeiOrderPriority(h.id()))
                 .thenComparing(h -> h.id().toString()));
         for (RecipeHolder<SakuraMachineRecipe> holder : customHolders) {
@@ -228,7 +314,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         // 3. Sakura Germinator: unified crystal growth catalog + dynamic plant cultivation catalog
         byMachine.get(SakuraMachineType.SAKURA_GERMINATOR).addAll(CrystalGrowthRegistry.collectJeiRecipes());
         byMachine.get(SakuraMachineType.SAKURA_GERMINATOR).addAll(
-                com.sakurarina.sakuramemorial.recipe.PlantCultivationRegistry.collectJeiRecipes());
+                PlantCultivationRegistry.collectJeiRecipes());
 
         // 4. AE2 Inscriber (3 modes: Press -> Synthesizer, Crushing -> Disintegrator, Combining -> Polymerizer)
         // Displayed in Sakura Memorial's own machine JEI categories instead of AE2's Inscriber catalysts.
@@ -243,7 +329,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 SoftModRecipeBridge.collectAllTheOresSynthesizerJeiRecipes(synthesizerRecipes));
         // Universal Tag-driven Wire Mold recipes (c:wires/<mat> from c:ingots/<mat>)
         synthesizerRecipes.addAll(
-                com.sakurarina.sakuramemorial.recipe.WireMoldRecipeHelper.collectJeiRecipes(synthesizerRecipes));
+                WireMoldRecipeHelper.collectJeiRecipes(synthesizerRecipes));
 
         // AllTheOres molten fluid casting & solid/raw-ore melting recipes for Sakura Phasor
         byMachine.get(SakuraMachineType.SAKURA_PHASOR)
@@ -253,7 +339,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 .addAll(SoftModRecipeBridge.collectEcoLargeWorkingStationJeiRecipes(level));
         // Heavy Water Module: 1,000 mB Water -> 1,000 mB Mekanism Heavy Water (dedicated Phasor JEI page)
         if (ModList.get().isLoaded("mekanism")) {
-            net.minecraft.world.level.material.Fluid heavyWater =
+            Fluid heavyWater =
                     BuiltInRegistries.FLUID.get(ResourceLocation.parse("mekanism:heavy_water"));
             if (heavyWater != Fluids.EMPTY) {
                 byMachine.get(SakuraMachineType.SAKURA_PHASOR).add(new SakuraJeiRecipe(
@@ -263,7 +349,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         Optional.of(SizedFluidIngredient.of(Fluids.WATER, 1000)),
                         List.of(),
                         Optional.of(new FluidStack(heavyWater, 1000)),
-                        com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+                        MekanismRecipeCompat
                                 .computeMachineEnergyAe("electricPump", 100L, 200),
                         20, null, null
                 ));
@@ -300,113 +386,113 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
         // Cross-mod AE2 addons, Mekanism/Mekmm & ExtendedCrafting / Avaritia / Farmer's Delight / Avaritia Delight
         collectCrossModAddonJeiRecipes(level, byMachine);
-        for (SakuraJeiRecipe mekRecipe : com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeBridge.collectJeiRecipes(level)) {
+        for (SakuraJeiRecipe mekRecipe : MekanismRecipeBridge.collectJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(mekRecipe.machine());
             if (target != null) {
                 target.add(mekRecipe);
             }
         }
-        for (SakuraJeiRecipe t45 : com.sakurarina.sakuramemorial.compat.external.ExtendedCraftingAndDelightRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe t45 : ExtendedCraftingAndDelightRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(t45.machine());
             if (target != null) {
                 target.add(t45);
             }
         }
-        for (SakuraJeiRecipe ieRecipe : com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe ieRecipe : ImmersiveEngineeringRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(ieRecipe.machine());
             if (target != null) {
                 target.add(ieRecipe);
             }
         }
-        for (SakuraJeiRecipe ifRecipe : com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe ifRecipe : IndustrialForegoingRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(ifRecipe.machine());
             if (target != null) {
                 target.add(ifRecipe);
             }
         }
-        for (SakuraJeiRecipe maRecipe : com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe maRecipe : MysticalAgricultureRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(maRecipe.machine());
             if (target != null) {
                 target.add(maRecipe);
             }
         }
-        for (SakuraJeiRecipe oriRecipe : com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe oriRecipe : OritechRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(oriRecipe.machine());
             if (target != null) {
                 target.add(oriRecipe);
             }
         }
-        for (SakuraJeiRecipe pncRecipe : com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe pncRecipe : PneumaticCraftRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(pncRecipe.machine());
             if (target != null) {
                 target.add(pncRecipe);
             }
         }
-        for (SakuraJeiRecipe erRecipe : com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe erRecipe : ExtremeReactorsRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(erRecipe.machine());
             if (target != null) {
                 target.add(erRecipe);
             }
         }
-        for (SakuraJeiRecipe fluxRecipe : com.sakurarina.sakuramemorial.compat.external.FluxDustRecipeCompat.collectAllJeiRecipes()) {
+        for (SakuraJeiRecipe fluxRecipe : FluxDustRecipeCompat.collectAllJeiRecipes()) {
             List<SakuraJeiRecipe> target = byMachine.get(fluxRecipe.machine());
             if (target != null) {
                 target.add(fluxRecipe);
             }
         }
-        for (SakuraJeiRecipe ncRecipe : com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe ncRecipe : NuclearCraftRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(ncRecipe.machine());
             if (target != null) {
                 target.add(ncRecipe);
             }
         }
         byMachine.get(SakuraMachineType.SAKURA_DISINTEGRATOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat.collectSingleInputJeiRecipes(
+                OccultismRecipeCompat.collectSingleInputJeiRecipes(
                         level, "occultism:crushing", ModuleRecipeGroups.OCCULTISM_CRUSHING,
                         SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING, 1000.0, 40));
         byMachine.get(SakuraMachineType.SAKURA_DISINTEGRATOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat.collectSingleInputJeiRecipes(
+                OccultismRecipeCompat.collectSingleInputJeiRecipes(
                         level, "occultism:crystallize", ModuleRecipeGroups.OCCULTISM_CRYSTALLIZE,
                         SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING, 1000.0, 40));
         byMachine.get(SakuraMachineType.SAKURA_DISINTEGRATOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat.collectSingleInputJeiRecipes(
+                OccultismRecipeCompat.collectSingleInputJeiRecipes(
                         level, "occultism:miner", ModuleRecipeGroups.OCCULTISM_MINER,
                         SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING, 2000.0, 60));
         byMachine.get(SakuraMachineType.SAKURA_REFLUENTOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat.collectSingleInputJeiRecipes(
+                OccultismRecipeCompat.collectSingleInputJeiRecipes(
                         level, "occultism:spirit_fire", ModuleRecipeGroups.OCCULTISM_SPIRIT_FIRE,
                         SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.ENLIGHTENING, 800.0, 20));
         byMachine.get(SakuraMachineType.SAKURA_FABRICATOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.OccultismRecipeCompat.collectRitualJeiRecipes(level));
+                OccultismRecipeCompat.collectRitualJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_DREAMWEAVER).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat.collectHephaestusForgeJeiRecipes(level));
+                ForbiddenArcanusRecipeCompat.collectHephaestusForgeJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_DREAMWEAVER).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat.collectEssenceConversionJeiRecipes());
+                ForbiddenArcanusRecipeCompat.collectEssenceConversionJeiRecipes());
         byMachine.get(SakuraMachineType.SAKURA_DREAMWEAVER).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat.collectAllJeiRecipes(level));
+                ArsNouveauRecipeCompat.collectAllJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_CALCINER).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat.collectClibanoJeiRecipes(level));
-        for (SakuraJeiRecipe malumRecipe : com.sakurarina.sakuramemorial.compat.external.MalumRecipeCompat.collectAllJeiRecipes(level)) {
+                ForbiddenArcanusRecipeCompat.collectClibanoJeiRecipes(level));
+        for (SakuraJeiRecipe malumRecipe : MalumRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(malumRecipe.machine());
             if (target != null) {
                 target.add(malumRecipe);
             }
         }
         byMachine.get(SakuraMachineType.SAKURA_PHASOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat.collectBloodInfuserJeiRecipes(level));
+                EvilCraftRecipeCompat.collectBloodInfuserJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_REFLUENTOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.EvilCraftRecipeCompat.collectEnvironmentalAccumulatorJeiRecipes(level));
+                EvilCraftRecipeCompat.collectEnvironmentalAccumulatorJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_DISINTEGRATOR).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat.collectSalvagingJeiRecipes(level));
+                ApotheosisRecipeCompat.collectSalvagingJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_DREAMWEAVER).addAll(
-                com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat.collectInfusionJeiRecipes(level));
-        for (SakuraJeiRecipe pbRecipe : com.sakurarina.sakuramemorial.compat.external.ProductiveBeesRecipeCompat.collectAllJeiRecipes(level)) {
+                ApotheosisRecipeCompat.collectInfusionJeiRecipes(level));
+        for (SakuraJeiRecipe pbRecipe : ProductiveBeesRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(pbRecipe.machine());
             if (target != null) {
                 target.add(pbRecipe);
             }
         }
-        for (SakuraJeiRecipe adAstraRecipe : com.sakurarina.sakuramemorial.compat.external.AdAstraRecipeCompat.collectAllJeiRecipes(level)) {
+        for (SakuraJeiRecipe adAstraRecipe : AdAstraRecipeCompat.collectAllJeiRecipes(level)) {
             List<SakuraJeiRecipe> target = byMachine.get(adAstraRecipe.machine());
             if (target != null) {
                 target.add(adAstraRecipe);
@@ -423,13 +509,13 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
         // 6c. Sakura Bottling Station & Sakura Vacuum Station & Sakura Tideveil
         byMachine.get(SakuraMachineType.SAKURA_BOTTLING_STATION)
-                .addAll(com.sakurarina.sakuramemorial.recipe.SakuraBottlingRecipeHelper.collectJeiRecipes());
+                .addAll(SakuraBottlingRecipeHelper.collectJeiRecipes());
         byMachine.get(SakuraMachineType.SAKURA_VACUUM_STATION)
-                .addAll(com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper.collectJeiRecipes(level));
+                .addAll(SakuraVacuumRecipeHelper.collectJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_TIDEVEIL)
-                .addAll(com.sakurarina.sakuramemorial.recipe.SakuraTideveilRegistry.collectJeiRecipes(level));
+                .addAll(SakuraTideveilRegistry.collectJeiRecipes(level));
         byMachine.get(SakuraMachineType.SAKURA_EMPORIUM)
-                .addAll(com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.collectJeiRecipes(level));
+                .addAll(SakuraEmporiumRegistry.collectJeiRecipes(level));
 
         // 7. Sakura Fabricator: Draconic Evolution Fusion Crafting (when loaded)
         if (ModList.get().isLoaded(DraconicEvolutionCompat.MOD_ID)) {
@@ -457,7 +543,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                     new GenericStack(SakuraMemorialKey.SAKURA_MEMORIAL, 8000L)
             ));
             if (ModList.get().isLoaded("data_energistics")) {
-                appeng.api.stacks.AEKey deXp = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExperienceKey();
+                AEKey deXp = SakuraStarbreakerSpecialHelper.getExperienceKey();
                 if (deXp != null) {
                     dreamweaverRecipes.add(new SakuraJeiRecipe(
                             SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING,
@@ -472,7 +558,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                             SakuraMemorial.MOD_ID, "dreamweaver_default/data_energistics_experience_chrono_echo"
                     )));
                 }
-                appeng.api.stacks.AEKey deBlood = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getBloodKey();
+                AEKey deBlood = SakuraStarbreakerSpecialHelper.getBloodKey();
                 if (deBlood != null) {
                     dreamweaverRecipes.add(new SakuraJeiRecipe(
                             SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING,
@@ -489,8 +575,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 }
             }
             if (ModList.get().isLoaded("ae2lt")) {
-                appeng.api.stacks.AEKey hvKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
-                appeng.api.stacks.AEKey ehvKey = com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
+                AEKey hvKey = SakuraStarbreakerSpecialHelper.getHighVoltageLightningKey();
+                AEKey ehvKey = SakuraStarbreakerSpecialHelper.getExtremeHighVoltageLightningKey();
                 if (hvKey != null) {
                     dreamweaverRecipes.add(new SakuraJeiRecipe(
                             SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING,
@@ -500,7 +586,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                             64_000.0, 100, null, null
                     ).withGenericKeyInputs(List.of(new GenericStack(
                             SakuraMemorialKey.VOLTAIC_SURGE,
-                            com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher.AE2LT_HV_VOLTAIC_COST
+                            DreamweaverRecipeMatcher.AE2LT_HV_VOLTAIC_COST
                     ))).withGenericKeyOutputs(List.of(new GenericStack(hvKey, 1L)))
                     .withRecipeId(ResourceLocation.fromNamespaceAndPath(
                             SakuraMemorial.MOD_ID, "dreamweaver_default/voltaic_surge_to_hv_lightning"
@@ -514,8 +600,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                             List.of(), Optional.empty(),
                             512_000.0, 200, null, null
                     ).withGenericKeyInputs(List.of(
-                            new GenericStack(hvKey, com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher.AE2LT_EHV_HV_COST),
-                            new GenericStack(SakuraMemorialKey.VOLTAIC_SURGE, com.sakurarina.sakuramemorial.recipe.DreamweaverRecipeMatcher.AE2LT_EHV_VOLTAIC_COST)
+                            new GenericStack(hvKey, DreamweaverRecipeMatcher.AE2LT_EHV_HV_COST),
+                            new GenericStack(SakuraMemorialKey.VOLTAIC_SURGE, DreamweaverRecipeMatcher.AE2LT_EHV_VOLTAIC_COST)
                     )).withGenericKeyOutputs(List.of(new GenericStack(ehvKey, 1L)))
                     .withRecipeId(ResourceLocation.fromNamespaceAndPath(
                             SakuraMemorial.MOD_ID, "dreamweaver_default/hv_lightning_to_ehv_lightning"
@@ -523,9 +609,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 }
             }
             if (ModList.get().isLoaded("create")) {
-                dreamweaverRecipes.addAll(com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.collectCompactingJeiRecipes(level));
-                dreamweaverRecipes.addAll(com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.collectSequencedAssemblyJeiRecipes(level));
-                for (SakuraJeiRecipe createRecipe : com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.collectOtherCreateJeiRecipes(level)) {
+                dreamweaverRecipes.addAll(CreateRecipeCompat.collectCompactingJeiRecipes(level));
+                dreamweaverRecipes.addAll(CreateRecipeCompat.collectSequencedAssemblyJeiRecipes(level));
+                for (SakuraJeiRecipe createRecipe : CreateRecipeCompat.collectOtherCreateJeiRecipes(level)) {
                     List<SakuraJeiRecipe> target = byMachine.get(createRecipe.machine());
                     if (target != null) {
                         target.add(createRecipe);
@@ -540,17 +626,17 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         registration.addRecipes(SakuraGeneratorJeiCategory.RECIPE_TYPE, SakuraGeneratorJeiCategory.collectEntries());
         registration.addRecipes(AstralSpireJeiCategory.RECIPE_TYPE, AstralSpireJeiCategory.collectEntries());
 
-        // Permafrost Pantheon exclusive recipes (ordered with Pattern Unit strictly first!)
-        List<RecipeHolder<com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe>> pantheonRecipes =
+        // Permafrost Pantheon exclusive recipes (ordered with Pattern Unit first)
+        List<RecipeHolder<PermafrostPantheonRecipe>> pantheonRecipes =
                 new ArrayList<>(level.getRecipeManager().getAllRecipesFor(ModRecipes.PERMAFROST_PANTHEON_TYPE.get()));
-        pantheonRecipes.sort(java.util.Comparator
-                .comparingInt((RecipeHolder<com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe> h) -> h.value().order())
+        pantheonRecipes.sort(Comparator
+                .comparingInt((RecipeHolder<PermafrostPantheonRecipe> h) -> h.value().order())
                 .thenComparing(h -> h.id().toString()));
         registration.addRecipes(PermafrostPantheonJeiCategory.RECIPE_TYPE, pantheonRecipes);
         registration.addRecipes(MultiblocksJeiCategory.RECIPE_TYPE, MultiblocksJeiCategory.collectEntries());
         registration.addRecipes(AnnihilationHarvestJeiCategory.RECIPE_TYPE, AnnihilationHarvestJeiCategory.collectEntries());
         registration.addRecipes(VanillaToolRightClickJeiCategory.RECIPE_TYPE,
-                com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerRightClickHelper.buildAllJeiEntries(level));
+                SakuraStarbreakerRightClickHelper.buildAllJeiEntries(level));
         registration.addRecipes(InfiniteResourceJeiCategory.RECIPE_TYPE, InfiniteResourceJeiCategory.collectEntries(level));
     }
 
@@ -600,9 +686,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             List<SakuraJeiRecipe> out
     ) {
         Ingredient fn = ModuleRecipeGroups.ingredientOf(moduleGroup);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache
                 .getSortedExternalRecipes(level, recipeTypeId)) {
-            if (!(holder.value() instanceof net.minecraft.world.item.crafting.AbstractCookingRecipe recipe)) {
+            if (!(holder.value() instanceof AbstractCookingRecipe recipe)) {
                 continue;
             }
             if (recipe.isSpecial() || recipe.getIngredients().isEmpty() || recipe.getIngredients().getFirst().isEmpty()) {
@@ -614,7 +700,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
             int cookTime = Math.max(1, recipe.getCookingTime());
             double energyAe = cookTime
-                    * com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.VANILLA_SMELT_AE_PER_TICK;
+                    * SakuraMachineBlockEntity.VANILLA_SMELT_AE_PER_TICK;
             ResourceLocation synthId = ResourceLocation.fromNamespaceAndPath(
                     SakuraMemorial.MOD_ID,
                     idPrefix + "/" + holder.id().getNamespace() + "_" + holder.id().getPath().replace('/', '_')
@@ -680,7 +766,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
     }
 
     private static void addInscriberRecipesDeduplicated(List<SakuraJeiRecipe> target, List<SakuraJeiRecipe> incoming) {
-        java.util.Set<Item> existingOutputs = new java.util.HashSet<>();
+        Set<Item> existingOutputs = new HashSet<>();
         for (SakuraJeiRecipe existing : target) {
             if (existing.itemOutputs().size() == 1 && !existing.itemOutputs().getFirst().isEmpty()) {
                 existingOutputs.add(existing.itemOutputs().getFirst().getItem());
@@ -744,7 +830,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             registration.addRecipeCatalyst(pantheonController.copy(), entry.getValue());
         }
         registration.addRecipeCatalyst(new ItemStack(SakuraMachineType.SAKURA_GENERATOR.getBlock()), SakuraGeneratorJeiCategory.RECIPE_TYPE);
-        if (com.sakurarina.sakuramemorial.config.SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
+        if (SakuraServerConfig.isSpireInheritBasicGeneratorFuels()) {
             registration.addRecipeCatalyst(new ItemStack(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get()), SakuraGeneratorJeiCategory.RECIPE_TYPE);
         }
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get()), AstralSpireJeiCategory.RECIPE_TYPE);
@@ -763,16 +849,16 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.PERMAFROST_PANTHEON_ITEM_INPUT_UNIT.get()), PermafrostPantheonJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.PERMAFROST_PANTHEON_FLUID_INPUT_UNIT.get()), PermafrostPantheonJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModItems.DREAMWAND.get()), MultiblocksJeiCategory.RECIPE_TYPE);
-        registration.addRecipeCatalyst(new ItemStack(appeng.core.definitions.AEParts.ANNIHILATION_PLANE), AnnihilationHarvestJeiCategory.RECIPE_TYPE);
+        registration.addRecipeCatalyst(new ItemStack(AEParts.ANNIHILATION_PLANE), AnnihilationHarvestJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SAKURA_STARBREAKER.get()), AnnihilationHarvestJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.SAKURA_STARBREAKER.get()), VanillaToolRightClickJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.createFilled(
-                        com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.VANILLA_TOOL_RIGHT_CLICK),
+                ModuleRecipeGroups.createFilled(
+                        ModuleRecipeGroups.VANILLA_TOOL_RIGHT_CLICK),
                 VanillaToolRightClickJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.createFilled(
-                        com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.WAXING),
+                ModuleRecipeGroups.createFilled(
+                        ModuleRecipeGroups.WAXING),
                 VanillaToolRightClickJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get()), AnnihilationHarvestJeiCategory.RECIPE_TYPE);
         registration.addRecipeCatalyst(new ItemStack(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get()), AnnihilationHarvestJeiCategory.RECIPE_TYPE);
@@ -927,7 +1013,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 if (resolved.isEmpty()) {
                     return List.of();
                 }
-                int count = com.sakurarina.sakuramemorial.block.entity.SakuraMachineBlockEntity.WHITELIST_SLOTS;
+                int count = SakuraMachineBlockEntity.WHITELIST_SLOTS;
                 List<Target<I>> targets = new ArrayList<>(count);
                 for (int i = 0; i < count; i++) {
                     final int slotIdx = i;
@@ -955,10 +1041,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGhostIngredientHandler(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen.class, new IGhostIngredientHandler<>() {
+        registration.addGhostIngredientHandler(SakuraMemorialInterfaceScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen gui,
+                    SakuraMemorialInterfaceScreen gui,
                     ITypedIngredient<I> ingredient,
                     boolean doStart
             ) {
@@ -984,8 +1070,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         public void accept(I value) {
                             GenericStack dropped = convertJeiIngredientToGenericStack(value);
                             if (dropped != null && dropped.what() != null && dropped.amount() > 0L) {
-                                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                        new com.sakurarina.sakuramemorial.network.SakuraInterfacePayloads.SetInterfaceConfigPayload(
+                                PacketDistributor.sendToServer(
+                                        new SakuraInterfacePayloads.SetInterfaceConfigPayload(
                                                 gui.getMenu().containerId, globalSlot, dropped));
                             }
                         }
@@ -999,9 +1085,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SakuraMemorialInterfaceScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialInterfaceScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SakuraMemorialInterfaceScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 areas.add(new Rect2i(
                         screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
@@ -1022,9 +1108,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             registerFallbackAe2GhostHandler(registration);
         }
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialDriveScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SakuraMemorialDriveScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialDriveScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SakuraMemorialDriveScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 areas.add(new Rect2i(
                         screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
@@ -1039,9 +1125,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialPatternProviderScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SakuraMemorialPatternProviderScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SakuraMemorialPatternProviderScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SakuraMemorialPatternProviderScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 areas.add(new Rect2i(
                         screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
@@ -1056,9 +1142,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(AstralSpireControllerScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(AstralSpireControllerScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1071,7 +1157,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
             @Override
             public Collection<IGuiClickableArea> getGuiClickableAreas(
-                    com.sakurarina.sakuramemorial.client.screen.AstralSpireControllerScreen screen,
+                    AstralSpireControllerScreen screen,
                     double guiMouseX,
                     double guiMouseY
             ) {
@@ -1095,9 +1181,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(AstralSpireDownloadScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(AstralSpireDownloadScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1109,9 +1195,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SomniumIgnoreComponentUnitScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SomniumIgnoreComponentUnitScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1123,22 +1209,22 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGhostIngredientHandler(com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen.class, new IGhostIngredientHandler<>() {
+        registration.addGhostIngredientHandler(SomniumIgnoreComponentUnitScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    com.sakurarina.sakuramemorial.client.screen.SomniumIgnoreComponentUnitScreen gui,
+                    SomniumIgnoreComponentUnitScreen gui,
                     ITypedIngredient<I> ingredient,
                     boolean doStart
             ) {
                 Object raw = ingredient.getIngredient();
                 if (!(raw instanceof ItemStack stack) || stack.isEmpty()
-                        || !com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity
+                        || !SomniumPlanisphereUnitBlockEntity
                                 .isAllowedIgnoreWhitelistItem(stack.getItem())) {
                     return List.of();
                 }
                 ResourceLocation itemId = BuiltInRegistries.ITEM.getKey(stack.getItem());
-                List<Target<I>> targets = new ArrayList<>(com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity.IGNORE_WHITELIST_SLOTS);
-                for (int i = 0; i < com.sakurarina.sakuramemorial.block.entity.SomniumPlanisphereUnitBlockEntity.IGNORE_WHITELIST_SLOTS; i++) {
+                List<Target<I>> targets = new ArrayList<>(SomniumPlanisphereUnitBlockEntity.IGNORE_WHITELIST_SLOTS);
+                for (int i = 0; i < SomniumPlanisphereUnitBlockEntity.IGNORE_WHITELIST_SLOTS; i++) {
                     final int slotIdx = i;
                     final Rect2i area = gui.getGhostSlotRect(slotIdx);
                     targets.add(new Target<>() {
@@ -1149,8 +1235,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
                         @Override
                         public void accept(I value) {
-                            net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                    new com.sakurarina.sakuramemorial.network.SetSomniumIgnoreFilterPayload(
+                            PacketDistributor.sendToServer(
+                                    new SetSomniumIgnoreFilterPayload(
                                             gui.getMenu().containerId, slotIdx, false, false, itemId));
                         }
                     });
@@ -1163,10 +1249,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGhostIngredientHandler(com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen.class, new IGhostIngredientHandler<>() {
+        registration.addGhostIngredientHandler(AstralSpireDownloadScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    com.sakurarina.sakuramemorial.client.screen.AstralSpireDownloadScreen gui,
+                    AstralSpireDownloadScreen gui,
                     ITypedIngredient<I> ingredient,
                     boolean doStart
             ) {
@@ -1192,8 +1278,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         public void accept(I value) {
                             ResourceLocation id = resolveSpireDownloadId(value, cat);
                             if (id != null) {
-                                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                        new com.sakurarina.sakuramemorial.network.SetAstralSpireDownloadFilterPayload(
+                                PacketDistributor.sendToServer(
+                                        new SetAstralSpireDownloadFilterPayload(
                                                 gui.getMenu().containerId, cat, slotIdx, false, id));
                             }
                         }
@@ -1207,9 +1293,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(PermafrostPantheonControllerScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(PermafrostPantheonControllerScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 int wh = screen.getWingHeight();
                 if (wh > 0) {
@@ -1229,7 +1315,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
             @Override
             public Collection<IGuiClickableArea> getGuiClickableAreas(
-                    com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonControllerScreen screen,
+                    PermafrostPantheonControllerScreen screen,
                     double guiMouseX,
                     double guiMouseY
             ) {
@@ -1253,9 +1339,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonUnitScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(PermafrostPantheonUnitScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.PermafrostPantheonUnitScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(PermafrostPantheonUnitScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1267,9 +1353,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandCoreScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SakuraWonderlandCoreScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandCoreScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SakuraWonderlandCoreScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 int wh = screen.getWingHeight();
                 if (wh > 0) {
@@ -1288,9 +1374,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandPatternUnitScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SakuraWonderlandPatternUnitScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SakuraWonderlandPatternUnitScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SakuraWonderlandPatternUnitScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1302,9 +1388,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.LookingGlassPatternProviderScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(LookingGlassPatternProviderScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.LookingGlassPatternProviderScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(LookingGlassPatternProviderScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 int wh = screen.getWingHeight();
                 if (wh > 0) {
@@ -1322,9 +1408,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.ChronoWatchAcceleratorScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(ChronoWatchAcceleratorScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.ChronoWatchAcceleratorScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(ChronoWatchAcceleratorScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1336,9 +1422,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.FourSuitCelestialAnchorScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(FourSuitCelestialAnchorScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.FourSuitCelestialAnchorScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(FourSuitCelestialAnchorScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1350,37 +1436,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SomniumPlanisphereControllerScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen screen) {
-                int wh = screen.getWingHeight();
-                if (wh <= 0) return List.of();
-                return List.of(new Rect2i(
-                        screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
-                        screen.getGuiTop(),
-                        SakuraMachineScreen.LEFT_WING_W,
-                        wh
-                ));
-            }
-
-            @Override
-            public Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
-                    mezz.jei.api.gui.builder.IClickableIngredientFactory builder,
-                    com.sakurarina.sakuramemorial.client.screen.SomniumPlanisphereControllerScreen screen,
-                    double mouseX,
-                    double mouseY
-            ) {
-                var hit = screen.getHoveredIngredient(mouseX, mouseY);
-                if (hit == null || hit.key() == null) {
-                    return Optional.empty();
-                }
-                return createClickableIngredientForAeKey(builder, hit.key(), hit.area());
-            }
-        });
-
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SomniumPlanisphereControllerScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1394,7 +1452,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             @Override
             public Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
                     mezz.jei.api.gui.builder.IClickableIngredientFactory builder,
-                    com.sakurarina.sakuramemorial.client.screen.SomniumCraftConfirmScreen screen,
+                    SomniumPlanisphereControllerScreen screen,
                     double mouseX,
                     double mouseY
             ) {
@@ -1406,9 +1464,37 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneCoreScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(SomniumCraftConfirmScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MnemosyneCoreScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(SomniumCraftConfirmScreen screen) {
+                int wh = screen.getWingHeight();
+                if (wh <= 0) return List.of();
+                return List.of(new Rect2i(
+                        screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
+                        screen.getGuiTop(),
+                        SakuraMachineScreen.LEFT_WING_W,
+                        wh
+                ));
+            }
+
+            @Override
+            public Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
+                    mezz.jei.api.gui.builder.IClickableIngredientFactory builder,
+                    SomniumCraftConfirmScreen screen,
+                    double mouseX,
+                    double mouseY
+            ) {
+                var hit = screen.getHoveredIngredient(mouseX, mouseY);
+                if (hit == null || hit.key() == null) {
+                    return Optional.empty();
+                }
+                return createClickableIngredientForAeKey(builder, hit.key(), hit.area());
+            }
+        });
+
+        registration.addGuiContainerHandler(MnemosyneCoreScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(MnemosyneCoreScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 int wh = screen.getWingHeight();
                 if (wh > 0) {
@@ -1427,9 +1513,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneIoPortScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(MnemosyneIoPortScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MnemosyneIoPortScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(MnemosyneIoPortScreen screen) {
                 List<Rect2i> areas = new ArrayList<>();
                 int wh = screen.getWingHeight();
                 if (wh > 0) {
@@ -1448,9 +1534,29 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(MnemosyneUnitConfigScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(MnemosyneUnitConfigScreen screen) {
+                List<Rect2i> areas = new ArrayList<>();
+                int wh = screen.getWingHeight();
+                if (wh > 0) {
+                    areas.add(new Rect2i(
+                            screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
+                            screen.getGuiTop(),
+                            SakuraMachineScreen.LEFT_WING_W,
+                            wh
+                    ));
+                }
+                if (screen.isPriorityPanelOpen()) {
+                    areas.add(screen.getPriorityPanelRect());
+                }
+                return areas;
+            }
+        });
+
+        registration.addGuiContainerHandler(MnemosyneNodeScreen.class, new IGuiContainerHandler<>() {
+            @Override
+            public List<Rect2i> getGuiExtraAreas(MnemosyneNodeScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1462,9 +1568,9 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneNodeScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(MultiblockLinkScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MnemosyneNodeScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(MultiblockLinkScreen screen) {
                 int wh = screen.getWingHeight();
                 if (wh <= 0) return List.of();
                 return List.of(new Rect2i(
@@ -1476,30 +1582,16 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MultiblockLinkScreen.class, new IGuiContainerHandler<>() {
+        registration.addGuiContainerHandler(MnemosyneLecternScreen.class, new IGuiContainerHandler<>() {
             @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MultiblockLinkScreen screen) {
-                int wh = screen.getWingHeight();
-                if (wh <= 0) return List.of();
-                return List.of(new Rect2i(
-                        screen.getGuiLeft() - SakuraMachineScreen.LEFT_WING_W,
-                        screen.getGuiTop(),
-                        SakuraMachineScreen.LEFT_WING_W,
-                        wh
-                ));
-            }
-        });
-
-        registration.addGuiContainerHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen.class, new IGuiContainerHandler<>() {
-            @Override
-            public List<Rect2i> getGuiExtraAreas(com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen screen) {
+            public List<Rect2i> getGuiExtraAreas(MnemosyneLecternScreen screen) {
                 return screen.getExtraJeiAreas();
             }
 
             @Override
             public Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> getClickableIngredientUnderMouse(
                     mezz.jei.api.gui.builder.IClickableIngredientFactory builder,
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen screen,
+                    MnemosyneLecternScreen screen,
                     double mouseX,
                     double mouseY
             ) {
@@ -1511,19 +1603,19 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGhostIngredientHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen.class, new IGhostIngredientHandler<>() {
+        registration.addGhostIngredientHandler(MnemosyneUnitConfigScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneUnitConfigScreen gui,
+                    MnemosyneUnitConfigScreen gui,
                     ITypedIngredient<I> ingredient,
                     boolean doStart
             ) {
                 var kind = gui.getMenu().getKind();
-                if (kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CABIN
-                        || kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.QUANTUM_CRAFTER
-                        || kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CHANNEL
-                        || kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.STORAGE_OMNIVERSE
-                        || kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.STORAGE_EVERYTHING) {
+                if (kind == MnemosyneUnitKind.CABIN
+                        || kind == MnemosyneUnitKind.QUANTUM_CRAFTER
+                        || kind == MnemosyneUnitKind.CHANNEL
+                        || kind == MnemosyneUnitKind.STORAGE_OMNIVERSE
+                        || kind == MnemosyneUnitKind.STORAGE_EVERYTHING) {
                     return List.of();
                 }
                 GenericStack resolved = convertJeiIngredientToGenericStack(ingredient.getIngredient());
@@ -1534,7 +1626,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 List<Target<I>> targets = new ArrayList<>(cfgCount);
                 for (int i = 0; i < cfgCount; i++) {
                     final int slotIdx = i;
-                    net.minecraft.world.inventory.Slot s = gui.getMenu().slots.get(i);
+                    Slot s = gui.getMenu().slots.get(i);
                     final Rect2i area = new Rect2i(gui.getGuiLeft() + s.x, gui.getGuiTop() + s.y, 16, 16);
                     targets.add(new Target<>() {
                         @Override
@@ -1546,8 +1638,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         public void accept(I value) {
                             GenericStack dropped = convertJeiIngredientToGenericStack(value);
                             if (dropped != null && dropped.what() != null && dropped.amount() > 0L) {
-                                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                        new com.sakurarina.sakuramemorial.network.MnemosynePayloads.SetUnitGhostSlot(
+                                PacketDistributor.sendToServer(
+                                        new MnemosynePayloads.SetUnitGhostSlot(
                                                 gui.getMenu().containerId, slotIdx, dropped));
                             }
                         }
@@ -1561,10 +1653,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             }
         });
 
-        registration.addGhostIngredientHandler(com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen.class, new IGhostIngredientHandler<>() {
+        registration.addGhostIngredientHandler(MnemosyneLecternScreen.class, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen gui,
+                    MnemosyneLecternScreen gui,
                     ITypedIngredient<I> ingredient,
                     boolean doStart
             ) {
@@ -1572,7 +1664,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 if (resolved == null) {
                     return List.of();
                 }
-                List<com.sakurarina.sakuramemorial.client.screen.MnemosyneLecternScreen.GhostTarget> ghostTargets =
+                List<MnemosyneLecternScreen.GhostTarget> ghostTargets =
                         gui.getPatternGhostTargets();
                 if (ghostTargets.isEmpty()) {
                     return List.of();
@@ -1589,8 +1681,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         public void accept(I value) {
                             GenericStack dropped = convertJeiIngredientToGenericStack(value);
                             if (dropped != null && dropped.what() != null && dropped.amount() > 0L) {
-                                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                        new com.sakurarina.sakuramemorial.network.MnemosynePayloads.LecternGhostSlot(
+                                PacketDistributor.sendToServer(
+                                        new MnemosynePayloads.LecternGhostSlot(
                                                 gt.targetKind(), gt.slotIndex(), dropped, dropped.amount()));
                             }
                         }
@@ -1608,45 +1700,45 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipeTransferHandlers(mezz.jei.api.registration.IRecipeTransferRegistration registration) {
         registration.addUniversalRecipeTransferHandler(
-                new mezz.jei.api.recipe.transfer.IUniversalRecipeTransferHandler<com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu>() {
+                new mezz.jei.api.recipe.transfer.IUniversalRecipeTransferHandler<MnemosyneLecternMenu>() {
                     @Override
-                    public Class<? extends com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu> getContainerClass() {
-                        return com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.class;
+                    public Class<? extends MnemosyneLecternMenu> getContainerClass() {
+                        return MnemosyneLecternMenu.class;
                     }
 
                     @Override
-                    public Optional<net.minecraft.world.inventory.MenuType<com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu>> getMenuType() {
-                        return Optional.of(com.sakurarina.sakuramemorial.menu.ModMenus.MNEMOSYNE_LECTERN_TYPE);
+                    public Optional<MenuType<MnemosyneLecternMenu>> getMenuType() {
+                        return Optional.of(ModMenus.MNEMOSYNE_LECTERN_TYPE);
                     }
 
                     @Override
                     @org.jetbrains.annotations.Nullable
                     public mezz.jei.api.recipe.transfer.IRecipeTransferError transferRecipe(
-                            com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu container,
+                            MnemosyneLecternMenu container,
                             Object recipe,
                             mezz.jei.api.gui.ingredient.IRecipeSlotsView recipeSlots,
-                            net.minecraft.world.entity.player.Player player,
+                            Player player,
                             boolean maxTransfer,
                             boolean doTransfer
                     ) {
                         boolean isCraftingRecipe = recipe instanceof RecipeHolder<?> rh
-                                && rh.value() instanceof net.minecraft.world.item.crafting.CraftingRecipe;
+                                && rh.value() instanceof CraftingRecipe;
                         boolean isStonecutter = recipe instanceof RecipeHolder<?> rh
-                                && rh.value() instanceof net.minecraft.world.item.crafting.StonecutterRecipe;
+                                && rh.value() instanceof StonecutterRecipe;
                         boolean isSmithing = recipe instanceof RecipeHolder<?> rh
-                                && rh.value() instanceof net.minecraft.world.item.crafting.SmithingRecipe;
+                                && rh.value() instanceof SmithingRecipe;
 
                         boolean targetPatternMode;
                         int encMode;
-                        if (container.getActiveTab() == com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.TAB_CRAFTING && isCraftingRecipe) {
+                        if (container.getActiveTab() == MnemosyneLecternMenu.TAB_CRAFTING && isCraftingRecipe) {
                             targetPatternMode = false;
-                            encMode = com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_CRAFTING;
+                            encMode = MnemosyneLecternMenu.PAT_MODE_CRAFTING;
                         } else {
                             targetPatternMode = true;
-                            if (isCraftingRecipe) encMode = com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_CRAFTING;
-                            else if (isStonecutter) encMode = com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_STONECUTTING;
-                            else if (isSmithing) encMode = com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_SMITHING;
-                            else encMode = com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_PROCESSING;
+                            if (isCraftingRecipe) encMode = MnemosyneLecternMenu.PAT_MODE_CRAFTING;
+                            else if (isStonecutter) encMode = MnemosyneLecternMenu.PAT_MODE_STONECUTTING;
+                            else if (isSmithing) encMode = MnemosyneLecternMenu.PAT_MODE_SMITHING;
+                            else encMode = MnemosyneLecternMenu.PAT_MODE_PROCESSING;
                         }
 
                         if (!doTransfer) {
@@ -1659,10 +1751,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                             GenericStack gs = slotView.getDisplayedIngredient()
                                     .map(ti -> convertJeiIngredientToGenericStack(ti.getIngredient(), true))
                                     .orElse(null);
-                            if (targetPatternMode && encMode == com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_PROCESSING) {
+                            if (targetPatternMode && encMode == MnemosyneLecternMenu.PAT_MODE_PROCESSING) {
                                 if (gs != null) inputs.add(gs);
                             } else {
-                                // Preserve exact 3x3 / smithing slot positions!
+                                // Preserve exact 3x3 and smithing slot positions
                                 inputs.add(gs);
                             }
                         }
@@ -1677,7 +1769,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         // include the non-consumed catalyst in both inputs and outputs so AE2 processing patterns are encodable.
                         // Recipes with fluid inputs (e.g. Crystal Growth with 1 mB water) rely on Pantheon's Catalyst Unit directly.
                         if (targetPatternMode
-                                && encMode == com.sakurarina.sakuramemorial.menu.MnemosyneLecternMenu.PAT_MODE_PROCESSING
+                                && encMode == MnemosyneLecternMenu.PAT_MODE_PROCESSING
                                 && recipe instanceof SakuraJeiRecipe sjr
                                 && sjr.catalyst().isPresent()
                                 && inputs.isEmpty()) {
@@ -1686,8 +1778,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                                         .map(ti -> convertJeiIngredientToGenericStack(ti.getIngredient(), true))
                                         .orElse(null);
                                 if (catGs != null
-                                        && catGs.what() instanceof appeng.api.stacks.AEItemKey ik
-                                        && !(ik.getItem() instanceof com.sakurarina.sakuramemorial.item.SakuraModuleItem)) {
+                                        && catGs.what() instanceof AEItemKey ik
+                                        && !(ik.getItem() instanceof SakuraModuleItem)) {
                                     GenericStack oneCat = new GenericStack(ik, 1L);
                                     inputs.add(0, oneCat);
                                     outputs.add(oneCat);
@@ -1696,22 +1788,22 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                             }
                         }
 
-                        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                new com.sakurarina.sakuramemorial.network.MnemosynePayloads.LecternJeiTransfer(
+                        PacketDistributor.sendToServer(
+                                new MnemosynePayloads.LecternJeiTransfer(
                                         targetPatternMode, encMode, inputs, outputs, maxTransfer));
 
                         // Useless Mod Advanced Alloy Furnace JEI transfer -> directly encode & convert to Omniversal Pattern
                         if (targetPatternMode && ModList.get().isLoaded("useless_mod") && recipe != null) {
-                            String rCls = recipe.getClass().getName().toLowerCase(java.util.Locale.ROOT);
+                            String rCls = recipe.getClass().getName().toLowerCase(Locale.ROOT);
                             if (recipe instanceof RecipeHolder<?> rh && rh.value() != null) {
-                                rCls = rh.value().getClass().getName().toLowerCase(java.util.Locale.ROOT)
-                                        + " " + rh.id().toString().toLowerCase(java.util.Locale.ROOT);
+                                rCls = rh.value().getClass().getName().toLowerCase(Locale.ROOT)
+                                        + " " + rh.id().toString().toLowerCase(Locale.ROOT);
                             }
                             if (rCls.contains("useless") && (rCls.contains("alloy") || rCls.contains("omniversal"))) {
-                                net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                                        new com.sakurarina.sakuramemorial.network.MnemosynePayloads.LecternAction(
-                                                com.sakurarina.sakuramemorial.network.MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN,
-                                                com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.TARGET_USELESS_MOD,
+                                PacketDistributor.sendToServer(
+                                        new MnemosynePayloads.LecternAction(
+                                                MnemosynePayloads.LecternAction.ACT_CONVERT_ADDON_PATTERN,
+                                                AddonPatternConverterBridge.TARGET_USELESS_MOD,
                                                 "from_grid",
                                                 ItemStack.EMPTY));
                             }
@@ -1727,15 +1819,15 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             final SakuraMachineType targetMachine = entry.getKey();
             final RecipeType<SakuraJeiRecipe> recipeType = entry.getValue();
             registration.addRecipeTransferHandler(
-                    new mezz.jei.api.recipe.transfer.IRecipeTransferHandler<com.sakurarina.sakuramemorial.menu.SakuraMachineMenu, SakuraJeiRecipe>() {
+                    new mezz.jei.api.recipe.transfer.IRecipeTransferHandler<SakuraMachineMenu, SakuraJeiRecipe>() {
                         @Override
-                        public Class<? extends com.sakurarina.sakuramemorial.menu.SakuraMachineMenu> getContainerClass() {
-                            return com.sakurarina.sakuramemorial.menu.SakuraMachineMenu.class;
+                        public Class<? extends SakuraMachineMenu> getContainerClass() {
+                            return SakuraMachineMenu.class;
                         }
 
                         @Override
-                        public Optional<net.minecraft.world.inventory.MenuType<com.sakurarina.sakuramemorial.menu.SakuraMachineMenu>> getMenuType() {
-                            return Optional.of(com.sakurarina.sakuramemorial.menu.ModMenus.getType(targetMachine));
+                        public Optional<MenuType<SakuraMachineMenu>> getMenuType() {
+                            return Optional.of(ModMenus.getType(targetMachine));
                         }
 
                         @Override
@@ -1746,7 +1838,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         @Override
                         @org.jetbrains.annotations.Nullable
                         public mezz.jei.api.recipe.transfer.IRecipeTransferError transferRecipe(
-                                mezz.jei.api.recipe.transfer.IRecipeTransferContext<SakuraJeiRecipe, com.sakurarina.sakuramemorial.menu.SakuraMachineMenu> context,
+                                mezz.jei.api.recipe.transfer.IRecipeTransferContext<SakuraJeiRecipe, SakuraMachineMenu> context,
                                 boolean doTransfer
                         ) {
                             mezz.jei.api.recipe.transfer.IRecipeTransferError err = performSakuraMachineTransfer(
@@ -1769,10 +1861,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                         @SuppressWarnings({"all", "removal"})
                         @org.jetbrains.annotations.Nullable
                         public mezz.jei.api.recipe.transfer.IRecipeTransferError transferRecipe(
-                                com.sakurarina.sakuramemorial.menu.SakuraMachineMenu container,
+                                SakuraMachineMenu container,
                                 SakuraJeiRecipe recipe,
                                 mezz.jei.api.gui.ingredient.IRecipeSlotsView recipeSlots,
-                                net.minecraft.world.entity.player.Player player,
+                                Player player,
                                 boolean maxTransfer,
                                 boolean doTransfer
                         ) {
@@ -1787,10 +1879,10 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
     @org.jetbrains.annotations.Nullable
     private static mezz.jei.api.recipe.transfer.IRecipeTransferError performSakuraMachineTransfer(
-            com.sakurarina.sakuramemorial.menu.SakuraMachineMenu container,
+            SakuraMachineMenu container,
             SakuraJeiRecipe recipe,
             mezz.jei.api.gui.ingredient.IRecipeSlotsView recipeSlots,
-            net.minecraft.world.entity.player.Player player,
+            Player player,
             boolean maxTransfer,
             boolean doTransfer,
             SakuraMachineType targetMachine,
@@ -1805,7 +1897,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             return transferHelper.createInternalError();
         }
 
-        List<com.sakurarina.sakuramemorial.network.TransferSakuraMachineRecipePayload.SlotRequirement> reqs =
+        List<TransferSakuraMachineRecipePayload.SlotRequirement> reqs =
                 new ArrayList<>();
         List<mezz.jei.api.gui.ingredient.IRecipeSlotView> itemInputSlotViews = new ArrayList<>();
         for (var sv : recipeSlots.getSlotViews(mezz.jei.api.recipe.RecipeIngredientRole.INPUT)) {
@@ -1839,7 +1931,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                     missingViews.add(matchedView);
                 }
             }
-            reqs.add(new com.sakurarina.sakuramemorial.network.TransferSakuraMachineRecipePayload.SlotRequirement(
+            reqs.add(new TransferSakuraMachineRecipePayload.SlotRequirement(
                     i, cands, Math.max(1, sized.count())));
         }
 
@@ -1864,15 +1956,15 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                 }
             }
         }
-        net.neoforged.neoforge.network.PacketDistributor.sendToServer(
-                new com.sakurarina.sakuramemorial.network.TransferSakuraMachineRecipePayload(
+        PacketDistributor.sendToServer(
+                new TransferSakuraMachineRecipePayload(
                         container.containerId, reqs, fnCands, maxTransfer));
         return null;
     }
 
     private static int countAvailableInPlayerOrSlot(
-            net.minecraft.world.entity.player.Player player,
-            com.sakurarina.sakuramemorial.menu.SakuraMachineMenu container,
+            Player player,
+            SakuraMachineMenu container,
             int inputSlotIdx,
             List<ItemStack> candidates
     ) {
@@ -1911,7 +2003,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         if (ingredient instanceof FluidStack fs && !fs.isEmpty()) {
             return 1;
         }
-        var chem = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge.extractChemicalSpec(ingredient);
+        var chem = PhasorChemicalBridge.extractChemicalSpec(ingredient);
         if (chem != null && chem.chemicalId() != null) {
             return 2;
         }
@@ -1927,7 +2019,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             return BuiltInRegistries.FLUID.getKey(fs.getFluid());
         }
         if (cat == 2) {
-            var chem = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge.extractChemicalSpec(ingredient);
+            var chem = PhasorChemicalBridge.extractChemicalSpec(ingredient);
             if (chem != null) {
                 return chem.chemicalId();
             }
@@ -1937,12 +2029,12 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
 
     @SuppressWarnings("unchecked")
     private static void registerFallbackAe2GhostHandler(IGuiHandlerRegistration registration) {
-        Class<appeng.client.gui.AEBaseScreen<?>> screenClass =
-                (Class<appeng.client.gui.AEBaseScreen<?>>) (Class<?>) appeng.client.gui.AEBaseScreen.class;
+        Class<AEBaseScreen<?>> screenClass =
+                (Class<AEBaseScreen<?>>) (Class<?>) AEBaseScreen.class;
         registration.addGhostIngredientHandler(screenClass, new IGhostIngredientHandler<>() {
             @Override
             public <I> List<Target<I>> getTargetsTyped(
-                    appeng.client.gui.AEBaseScreen<?> gui, ITypedIngredient<I> ingredient, boolean doStart
+                    AEBaseScreen<?> gui, ITypedIngredient<I> ingredient, boolean doStart
             ) {
                 if (!(ingredient.getIngredient() instanceof SakuraMemorialKeyJeiIngredients.SakuraMemorialKeyStack ks)) {
                     return List.of();
@@ -1952,8 +2044,8 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
                     return List.of();
                 }
                 List<Target<I>> targets = new ArrayList<>();
-                for (net.minecraft.world.inventory.Slot slot : gui.getMenu().slots) {
-                    if (slot.isActive() && slot instanceof appeng.menu.slot.FakeSlot fakeSlot
+                for (Slot slot : gui.getMenu().slots) {
+                    if (slot.isActive() && slot instanceof FakeSlot fakeSlot
                             && fakeSlot.canSetFilterTo(wrapped)) {
                         Rect2i area = new Rect2i(gui.getGuiLeft() + fakeSlot.x, gui.getGuiTop() + fakeSlot.y, 16, 16);
                         targets.add(new Target<>() {
@@ -2001,7 +2093,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             if (unwrapped != null && unwrapped.what() != null && unwrapped.amount() > 0L) {
                 return unwrapped;
             }
-            appeng.api.stacks.AEItemKey itemKey = appeng.api.stacks.AEItemKey.of(stack);
+            AEItemKey itemKey = AEItemKey.of(stack);
             long amt = preserveExactAmount ? Math.max(1L, stack.getCount()) : 1L;
             return itemKey != null ? new GenericStack(itemKey, amt) : null;
         }
@@ -2009,7 +2101,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             if (fluid.isEmpty()) {
                 return null;
             }
-            appeng.api.stacks.AEFluidKey fluidKey = appeng.api.stacks.AEFluidKey.of(fluid);
+            AEFluidKey fluidKey = AEFluidKey.of(fluid);
             long amt = preserveExactAmount ? Math.max(1L, fluid.getAmount()) : Math.max(1000L, fluid.getAmount());
             return fluidKey != null ? new GenericStack(fluidKey, amt) : null;
         }
@@ -2019,14 +2111,14 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         if (ingredient instanceof SakuraMemorialKeyJeiIngredients.ExternalGenericKeyStack eks) {
             return eks.key() != null ? new GenericStack(eks.key(), Math.max(1L, eks.amount())) : null;
         }
-        if (ingredient instanceof appeng.api.stacks.AEKey aeKey) {
-            long defaultAmt = aeKey instanceof appeng.api.stacks.AEFluidKey ? 1000L : 1L;
+        if (ingredient instanceof AEKey aeKey) {
+            long defaultAmt = aeKey instanceof AEFluidKey ? 1000L : 1L;
             return new GenericStack(aeKey, defaultAmt);
         }
         if (ingredient instanceof GenericStack gs) {
             return gs.what() != null && gs.amount() > 0L ? gs : null;
         }
-        appeng.api.stacks.AEKey chemKey = com.sakurarina.sakuramemorial.compat.mekanism.DreamweaverChemicalBridge.toAeKey(ingredient);
+        AEKey chemKey = DreamweaverChemicalBridge.toAeKey(ingredient);
         if (chemKey != null) {
             long chemAmt = 1000L;
             if (preserveExactAmount) {
@@ -2076,7 +2168,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
             if (fluid.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            appeng.api.stacks.AEFluidKey fluidKey = appeng.api.stacks.AEFluidKey.of(fluid);
+            AEFluidKey fluidKey = AEFluidKey.of(fluid);
             return fluidKey != null ? GenericStack.wrapInItemStack(fluidKey, 1L) : ItemStack.EMPTY;
         }
         if (ingredient instanceof SakuraMemorialKeyJeiIngredients.SakuraMemorialKeyStack ks) {
@@ -2085,14 +2177,14 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         if (ingredient instanceof SakuraMemorialKeyJeiIngredients.ExternalGenericKeyStack eks) {
             return GenericStack.wrapInItemStack(eks.key(), 1L);
         }
-        if (ingredient instanceof appeng.api.stacks.AEKey aeKey) {
+        if (ingredient instanceof AEKey aeKey) {
             return GenericStack.wrapInItemStack(aeKey, 1L);
         }
         if (ingredient instanceof GenericStack gs) {
             return GenericStack.wrapInItemStack(gs.what(), 1L);
         }
         // Mekanism ChemicalStack -> MekanismKey (AEKey)
-        appeng.api.stacks.AEKey chemKey = com.sakurarina.sakuramemorial.compat.mekanism.DreamweaverChemicalBridge.toAeKey(ingredient);
+        AEKey chemKey = DreamweaverChemicalBridge.toAeKey(ingredient);
         if (chemKey != null) {
             return GenericStack.wrapInItemStack(chemKey, 1L);
         }
@@ -2125,16 +2217,16 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
     @SuppressWarnings("unchecked")
     private static Optional<? extends mezz.jei.api.runtime.IClickableIngredient<?>> createClickableIngredientForAeKey(
             mezz.jei.api.gui.builder.IClickableIngredientFactory builder,
-            @org.jetbrains.annotations.Nullable appeng.api.stacks.AEKey key,
+            @org.jetbrains.annotations.Nullable AEKey key,
             Rect2i area
     ) {
         if (key == null) {
             return Optional.empty();
         }
-        if (key instanceof appeng.api.stacks.AEItemKey ik) {
+        if (key instanceof AEItemKey ik) {
             return builder.createBuilder(ik.toStack(1)).buildWithArea(area);
         }
-        if (key instanceof appeng.api.stacks.AEFluidKey fk) {
+        if (key instanceof AEFluidKey fk) {
             return builder.createBuilder(NeoForgeTypes.FLUID_STACK, new FluidStack(fk.getFluid(), 1000))
                     .buildWithArea(area);
         }
@@ -2165,15 +2257,15 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
     @SuppressWarnings("unchecked")
     private static Optional<? extends ITypedIngredient<?>> createTypedIngredientForAeKey(
             mezz.jei.api.runtime.IIngredientManager ingManager,
-            @org.jetbrains.annotations.Nullable appeng.api.stacks.AEKey key
+            @org.jetbrains.annotations.Nullable AEKey key
     ) {
         if (key == null) {
             return Optional.empty();
         }
-        if (key instanceof appeng.api.stacks.AEItemKey ik) {
+        if (key instanceof AEItemKey ik) {
             return ingManager.createTypedIngredient(VanillaTypes.ITEM_STACK, ik.toStack(1), false);
         }
-        if (key instanceof appeng.api.stacks.AEFluidKey fk) {
+        if (key instanceof AEFluidKey fk) {
             return ingManager.createTypedIngredient(NeoForgeTypes.FLUID_STACK, new FluidStack(fk.getFluid(), 1000), false);
         }
         // Generic AEKey -> JEI ITypedIngredient via AE2JEIIntegration (Mekanism Chemicals, AppliedFlux FE, etc.)
@@ -2203,7 +2295,7 @@ public class SakuraMemorialJeiPlugin implements IModPlugin {
         return Optional.empty();
     }
 
-    public static boolean addBookmark(@org.jetbrains.annotations.Nullable appeng.api.stacks.AEKey key) {
+    public static boolean addBookmark(@org.jetbrains.annotations.Nullable AEKey key) {
         IJeiRuntime rt = jeiRuntimeRef;
         if (rt == null || key == null) {
             return false;

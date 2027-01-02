@@ -61,6 +61,8 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Icy (冰兒) — Cryo-Saber's 3rd-skill ice spirit companion.
@@ -237,7 +239,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
         // 3. Play totem activation particles + custom Icy Cryo-Soul Totem sound
         serverLevel.broadcastEntityEvent(this, EntityEvent.TALISMAN_ACTIVATE);
         serverLevel.playSound(null, this.getX(), this.getY() + 0.5, this.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.ICY_TOTEM_TRIGGER.get(),
+                ModSounds.ICY_TOTEM_TRIGGER.get(),
                 SoundSource.PLAYERS, 1.05F, 1.0F);
         return true;
     }
@@ -452,11 +454,11 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
     }
 
     private void spawnClientAmbientParticles() {
-        if (com.sakurarina.sakuramemorial.config.SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
+        if (SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
             return;
         }
         if (this.tickCount % 6 == 0) {
-            int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+            int count = SakuraClientConfig
                     .scaleParticleCount(1, this.random);
             for (int i = 0; i < count; i++) {
                 double ox = (this.random.nextDouble() - 0.5) * 0.5;
@@ -468,7 +470,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
             }
         }
         if (this.tickCount % 18 == 0) {
-            int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+            int count = SakuraClientConfig
                     .scaleParticleCount(1, this.random);
             for (int i = 0; i < count; i++) {
                 this.level().addParticle(ParticleTypes.SNOWFLAKE,
@@ -521,7 +523,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
                     this.getX(), this.getY() + 0.4, this.getZ(), 16, 0.3, 0.35, 0.3, 0.06);
             serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.ICY_RECALL.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
+                    ModSounds.ICY_RECALL.get(), SoundSource.PLAYERS, 0.9F, 1.0F);
             clearSavedDataIfMatching(serverLevel);
         }
         this.discard();
@@ -572,12 +574,12 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
         serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, originX, originY, originZ, 28, 0.6, 0.25, 0.6, 0.1);
         serverLevel.sendParticles(ICE_HEAL_PARTICLE, originX, originY, originZ, 22, 0.55, 0.2, 0.55, 0.0);
         serverLevel.playSound(null, originX, originY, originZ,
-                com.sakurarina.sakuramemorial.sound.ModSounds.ICY_BOLT_HIT.get(), SoundSource.NEUTRAL, 1.0F, 0.85F);
+                ModSounds.ICY_BOLT_HIT.get(), SoundSource.NEUTRAL, 1.0F, 0.85F);
     }
 
     @Override
     public void die(DamageSource damageSource) {
-        // Intercept BEFORE super.die(), exit barrage, or SavedData removal so totem completely prevents death!
+        // Intercept before super.die(), exit barrage, and SavedData removal so Cryo-Soul totem prevents death
         if (!this.level().isClientSide && tryTriggerCryoSoulTotem(damageSource)) {
             return;
         }
@@ -731,7 +733,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
                     this.getX(), this.getY() + 0.45, this.getZ(), 6, 0.22, 0.25, 0.22, 0.04);
             serverLevel.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.ICY_HEAL.get(), SoundSource.NEUTRAL, 0.78F, 1.0F);
+                    ModSounds.ICY_HEAL.get(), SoundSource.NEUTRAL, 0.78F, 1.0F);
         }
     }
 
@@ -809,7 +811,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.ICY_DEATH.get();
+        return ModSounds.ICY_DEATH.get();
     }
 
     @Override
@@ -888,7 +890,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
         serverLevel.addFreshEntity(bolt);
         serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, spawnPos.x, spawnPos.y, spawnPos.z, 5, 0.15, 0.15, 0.15, 0.04);
         serverLevel.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
-                com.sakurarina.sakuramemorial.sound.ModSounds.ICY_BOLT_CAST.get(), SoundSource.NEUTRAL, 0.72F, 1.08F);
+                ModSounds.ICY_BOLT_CAST.get(), SoundSource.NEUTRAL, 0.72F, 1.08F);
     }
 
     // ==================== Combat Target Validation ====================
@@ -998,7 +1000,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
 
             double dist = Math.sqrt(distSq);
             double baseSpeed = this.speedModifier * icy.getAttributeValue(Attributes.FLYING_SPEED);
-            // Smoothly slow down as we approach the exact hover spot
+            // Decelerate smoothly when approaching the target hover position
             double desiredSpeed = Math.min(baseSpeed, Math.max(0.08D, dist * 0.35D));
             Vec3 desiredVel = new Vec3(dx / dist, dy / dist, dz / dist).scale(desiredSpeed);
             icy.setDeltaMovement(icy.getDeltaMovement().lerp(desiredVel, 0.35D));
@@ -1197,7 +1199,7 @@ public class IcyEntity extends PathfinderMob implements OwnableEntity {
 
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, spawnPos.x, spawnPos.y, spawnPos.z, 5, 0.15, 0.15, 0.15, 0.04);
             serverLevel.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.ICY_BOLT_CAST.get(), SoundSource.NEUTRAL, 0.72F, 1.0F);
+                    ModSounds.ICY_BOLT_CAST.get(), SoundSource.NEUTRAL, 0.72F, 1.0F);
 
             // Cryo-Soul synergy: schedule follow-up ice bolt 6 ticks (0.3s) later if >= 5,000 AE available
             ServerPlayer owner = icy.getServerOwner();

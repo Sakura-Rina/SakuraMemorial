@@ -26,6 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Summons the Alice in Wonderland {@link WhiteRabbitEntity}.
@@ -96,7 +97,7 @@ public class WhiteRabbitEggItem extends Item {
                 level, stack, player, pos, MobSpawnType.SPAWN_EGG, true, alignAbove);
         if (rabbit != null) {
             level.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.PLUSH_SQUEAK_CHIME.get(), SoundSource.NEUTRAL, 0.9F,
+                    ModSounds.PLUSH_SQUEAK_CHIME.get(), SoundSource.NEUTRAL, 0.9F,
                     1.05F);
             return true;
         }

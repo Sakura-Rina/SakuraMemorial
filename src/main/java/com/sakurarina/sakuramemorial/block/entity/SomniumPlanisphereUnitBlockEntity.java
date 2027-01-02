@@ -39,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Arrays;
 import java.util.Set;
+import java.util.Objects;
 
 /**
  * Unified BlockEntity for every functional unit of the <b>Somnium Planisphere</b>.
@@ -95,7 +96,7 @@ public class SomniumPlanisphereUnitBlockEntity extends BlockEntity
 
     public void setControllerPos(@Nullable BlockPos pos) {
         BlockPos next = pos == null ? null : pos.immutable();
-        if (!java.util.Objects.equals(this.controllerPos, next)) {
+        if (!Objects.equals(this.controllerPos, next)) {
             this.controllerPos = next;
             setChanged();
         }

@@ -32,6 +32,19 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
+import appeng.api.networking.IGrid;
+import appeng.me.service.CraftingService;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import net.minecraft.core.Registry;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
  * Pure-reflection Mekanism compatibility implementation for Sakura Phasor's quad chemical tanks
@@ -320,7 +333,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
     private final boolean generatorFuelOnly;
     private final boolean spireFuelMode;
     @Nullable
-    private final java.util.function.Predicate<ResourceLocation> customInputValidator;
+    private final Predicate<ResourceLocation> customInputValidator;
     private final Object[] tanks;
     private long capacity = 64_000L;
     @Nullable
@@ -343,7 +356,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
             boolean singleInputTank,
             boolean generatorFuelOnly,
             boolean spireFuelMode,
-            @Nullable java.util.function.Predicate<ResourceLocation> customInputValidator,
+            @Nullable Predicate<ResourceLocation> customInputValidator,
             boolean allowOutput
     ) {
         this.onChanged = onChanged;
@@ -432,10 +445,10 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
         });
     }
 
-    public static <T extends net.minecraft.world.level.block.entity.BlockEntity> void registerGenericUnitCapability(
+    public static <T extends BlockEntity> void registerGenericUnitCapability(
             RegisterCapabilitiesEvent event,
             BlockEntityType<T> unitType,
-            java.util.function.Function<T, @Nullable IPhasorChemicalHandler> getter
+            Function<T, @Nullable IPhasorChemicalHandler> getter
     ) {
         if (!MekReflect.AVAILABLE || MekReflect.CHEMICAL_CAPABILITY == null) {
             return;
@@ -452,7 +465,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
     public static boolean exportTankToAe(
             IPhasorChemicalHandler handler,
             int tank,
-            @Nullable appeng.api.networking.IGrid grid,
+            @Nullable IGrid grid,
             MEStorage storage,
             IActionSource actionSource
     ) {
@@ -469,7 +482,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
             return false;
         }
         long inserted = 0L;
-        if (grid != null && grid.getCraftingService() instanceof appeng.me.service.CraftingService cs) {
+        if (grid != null && grid.getCraftingService() instanceof CraftingService cs) {
             inserted += cs.insertIntoCpus(key, amt, Actionable.MODULATE);
         }
         long rem = amt - inserted;
@@ -931,7 +944,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
             Method getTypeRegistryName = chemStack.getClass().getMethod("getTypeRegistryName");
             Object idObj = getTypeRegistryName.invoke(chemStack);
             if (idObj instanceof ResourceLocation rl) {
-                return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper
+                return GeneratorFuelHelper
                         .getKnownChemicalFuelBurnTicksPerMb(rl);
             }
         } catch (Throwable ignored) {
@@ -941,7 +954,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
             Object holder = getHolder.invoke(chemStack);
             if (holder instanceof Holder<?> h) {
                 ResourceLocation rl = h.unwrapKey().map(k -> k.location()).orElse(null);
-                return com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper
+                return GeneratorFuelHelper
                         .getKnownChemicalFuelBurnTicksPerMb(rl);
             }
         } catch (Throwable ignored) {
@@ -1003,7 +1016,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
         }
         if (spireFuelMode) {
             ResourceLocation id = extractChemicalId(stack);
-            if (com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.isExclusiveChemicalFuel(id)) {
+            if (AstralSpireFuelHelper.isExclusiveChemicalFuel(id)) {
                 return true;
             }
         }
@@ -1322,11 +1335,11 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
                 }
                 final int targetSlot = slot;
                 final long finalCap = maxTransferPerCycle;
-                double energy = com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper.VACUUM_ENERGY
+                double energy = SakuraVacuumRecipeHelper.VACUUM_ENERGY
                         * Math.max(1.0, Math.ceil(probeDrained / 1000.0));
                 return Optional.of(new MachineDynamicMatch(
                         energy,
-                        com.sakurarina.sakuramemorial.recipe.SakuraVacuumRecipeHelper.VACUUM_TICKS,
+                        SakuraVacuumRecipeHelper.VACUUM_TICKS,
                         1,
                         () -> {
                             try {
@@ -1385,8 +1398,8 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
             int tankIndex,
             boolean isOutputTank,
             boolean hasDualChemicalTanks,
-            net.minecraft.server.level.ServerPlayer player,
-            net.minecraft.world.inventory.AbstractContainerMenu menu,
+            ServerPlayer player,
+            AbstractContainerMenu menu,
             boolean isExtract,
             boolean isShift
     ) {
@@ -1631,7 +1644,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
         try {
             Class<?> apiCls = Class.forName("mekanism.api.MekanismAPI");
             Object registry = apiCls.getField("CHEMICAL_REGISTRY").get(null);
-            if (registry instanceof net.minecraft.core.Registry<?> reg) {
+            if (registry instanceof Registry<?> reg) {
                 var holderOpt = reg.getHolder(id);
                 if (holderOpt.isPresent() && MekReflect.CHEM_STACK_HOLDER_CTOR != null) {
                     return MekReflect.CHEM_STACK_HOLDER_CTOR.newInstance(holderOpt.get(), amount);
@@ -1661,8 +1674,8 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
         if (probe == null) {
             return false;
         }
-        return com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.isExclusiveChemicalFuel(id)
-                || (com.sakurarina.sakuramemorial.config.SakuraServerConfig.isSpireInheritBasicGeneratorFuels()
+        return AstralSpireFuelHelper.isExclusiveChemicalFuel(id)
+                || (SakuraServerConfig.isSpireInheritBasicGeneratorFuels()
                         && getChemicalFuelBurnTicksPerMb(probe) > 0.0);
     }
 
@@ -1684,7 +1697,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
     }
 
     @Nullable
-    public static com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec extractChemicalSpec(@Nullable Object maybeStack) {
+    public static ChemicalStackSpec extractChemicalSpec(@Nullable Object maybeStack) {
         if (!MekReflect.AVAILABLE || maybeStack == null || !MekReflect.CHEM_STACK_CLASS.isInstance(maybeStack)) {
             return null;
         }
@@ -1696,7 +1709,7 @@ public final class PhasorChemicalCompat implements IPhasorChemicalHandler {
         if (id == null || amt <= 0L) {
             return null;
         }
-        return new com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec(id, amt);
+        return new ChemicalStackSpec(id, amt);
     }
 
     @Nullable

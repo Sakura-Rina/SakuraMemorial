@@ -53,6 +53,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * Isolated soft-compat helper for <b>Sakura Starbreaker</b> special collector modes
@@ -593,7 +594,7 @@ public final class SakuraStarbreakerSpecialHelper {
             if (!isCold) {
                 return null;
             }
-            long fullWater = AnnihilationPlaneHarvestHelper.resolveCoolantWeepingRimeYield(net.minecraft.world.level.material.Fluids.WATER);
+            long fullWater = AnnihilationPlaneHarvestHelper.resolveCoolantWeepingRimeYield(Fluids.WATER);
             if (fullWater <= 0L) {
                 return null;
             }

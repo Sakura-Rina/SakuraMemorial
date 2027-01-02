@@ -18,6 +18,19 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.EnumMap;
 import java.util.Map;
+import appeng.api.config.AccessRestriction;
+import appeng.api.config.Actionable;
+import appeng.api.implementations.items.IAEItemPowerStorage;
+import com.sakurarina.sakuramemorial.item.CryoSaberItem;
+import com.sakurarina.sakuramemorial.item.ModItems;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.energy.IEnergyStorage;
 
 public class ModBlockEntities {
     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -91,11 +104,11 @@ public class ModBlockEntities {
                     ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get()
             ).build(null));
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<AstralSpireUnitBlockEntity>>> SPIRE_UNIT_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.class);
+    private static final Map<AstralSpireUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<AstralSpireUnitBlockEntity>>> SPIRE_UNIT_BE_TYPES =
+            new EnumMap<>(AstralSpireUnitKind.class);
 
     static {
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.values()) {
+        for (var kind : AstralSpireUnitKind.values()) {
             if (!kind.isRegistered()) {
                 continue;
             }
@@ -108,11 +121,11 @@ public class ModBlockEntities {
         }
     }
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier, DeferredHolder<BlockEntityType<?>, BlockEntityType<AstralSpireEnergyCellBlockEntity>>> SPIRE_CELL_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.class);
+    private static final Map<AstralSpireCellTier, DeferredHolder<BlockEntityType<?>, BlockEntityType<AstralSpireEnergyCellBlockEntity>>> SPIRE_CELL_BE_TYPES =
+            new EnumMap<>(AstralSpireCellTier.class);
 
     static {
-        for (var tier : com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.values()) {
+        for (var tier : AstralSpireCellTier.values()) {
             DeferredHolder<BlockEntityType<?>, BlockEntityType<AstralSpireEnergyCellBlockEntity>> holder =
                     BLOCK_ENTITIES.register(tier.getId(), () -> BlockEntityType.Builder.of(
                             (pos, state) -> new AstralSpireEnergyCellBlockEntity(getSpireEnergyCellType(tier), pos, state, tier),
@@ -131,13 +144,13 @@ public class ModBlockEntities {
     }
 
     public static BlockEntityType<AstralSpireUnitBlockEntity> getSpireUnitType(
-            com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind kind
+            AstralSpireUnitKind kind
     ) {
         return SPIRE_UNIT_BE_TYPES.get(kind).get();
     }
 
     public static BlockEntityType<AstralSpireEnergyCellBlockEntity> getSpireEnergyCellType(
-            com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier tier
+            AstralSpireCellTier tier
     ) {
         return SPIRE_CELL_BE_TYPES.get(tier).get();
     }
@@ -150,11 +163,11 @@ public class ModBlockEntities {
                     ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get()
             ).build(null));
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<PermafrostPantheonUnitBlockEntity>>> PANTHEON_UNIT_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.class);
+    private static final Map<PermafrostPantheonUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<PermafrostPantheonUnitBlockEntity>>> PANTHEON_UNIT_BE_TYPES =
+            new EnumMap<>(PermafrostPantheonUnitKind.class);
 
     static {
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.values()) {
+        for (var kind : PermafrostPantheonUnitKind.values()) {
             if (!kind.isRegistered()) {
                 continue;
             }
@@ -168,7 +181,7 @@ public class ModBlockEntities {
     }
 
     public static BlockEntityType<PermafrostPantheonUnitBlockEntity> getPantheonUnitType(
-            com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind kind
+            PermafrostPantheonUnitKind kind
     ) {
         return PANTHEON_UNIT_BE_TYPES.get(kind).get();
     }
@@ -181,11 +194,11 @@ public class ModBlockEntities {
                     ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get()
             ).build(null));
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<SomniumPlanisphereUnitBlockEntity>>> PLANISPHERE_UNIT_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.class);
+    private static final Map<SomniumPlanisphereUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<SomniumPlanisphereUnitBlockEntity>>> PLANISPHERE_UNIT_BE_TYPES =
+            new EnumMap<>(SomniumPlanisphereUnitKind.class);
 
     static {
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.values()) {
+        for (var kind : SomniumPlanisphereUnitKind.values()) {
             if (!kind.isRegistered()) {
                 continue;
             }
@@ -199,7 +212,7 @@ public class ModBlockEntities {
     }
 
     public static BlockEntityType<SomniumPlanisphereUnitBlockEntity> getPlanisphereUnitType(
-            com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind kind
+            SomniumPlanisphereUnitKind kind
     ) {
         return PLANISPHERE_UNIT_BE_TYPES.get(kind).get();
     }
@@ -212,11 +225,11 @@ public class ModBlockEntities {
                     ModBlocks.SAKURA_WONDERLAND_CORE.get()
             ).build(null));
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<SakuraWonderlandUnitBlockEntity>>> WONDERLAND_UNIT_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.class);
+    private static final Map<SakuraWonderlandUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<SakuraWonderlandUnitBlockEntity>>> WONDERLAND_UNIT_BE_TYPES =
+            new EnumMap<>(SakuraWonderlandUnitKind.class);
 
     static {
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.values()) {
+        for (var kind : SakuraWonderlandUnitKind.values()) {
             if (!kind.isRegistered()) {
                 continue;
             }
@@ -230,7 +243,7 @@ public class ModBlockEntities {
     }
 
     public static BlockEntityType<SakuraWonderlandUnitBlockEntity> getWonderlandUnitType(
-            com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind kind
+            SakuraWonderlandUnitKind kind
     ) {
         return WONDERLAND_UNIT_BE_TYPES.get(kind).get();
     }
@@ -257,10 +270,10 @@ public class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MnemosyneWirelessAccessUnitBlockEntity>> MNEMOSYNE_WIRELESS_ACCESS_UNIT =
             BLOCK_ENTITIES.register("mnemosyne_athenaeum_wireless_unit", () -> BlockEntityType.Builder.of(
                     MnemosyneWirelessAccessUnitBlockEntity::new,
-                    com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.WIRELESS.getBlock()
+                    MnemosyneUnitKind.WIRELESS.getBlock()
             ).build(null));
 
-    // Phase 6: Wonderland x AE2 BlockEntities
+    // Wonderland AE2 BlockEntities
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LookingGlassPatternProviderBlockEntity>> LOOKING_GLASS_PATTERN_PROVIDER =
             BLOCK_ENTITIES.register("looking_glass_pattern_provider", () -> BlockEntityType.Builder.of(
                     LookingGlassPatternProviderBlockEntity::new,
@@ -307,12 +320,12 @@ public class ModBlockEntities {
                     ModBlocks.ICY_FUMO.get()
             ).build(null));
 
-    private static final Map<com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<MnemosyneAthenaeumUnitBlockEntity>>> MNEMOSYNE_UNIT_BE_TYPES =
-            new EnumMap<>(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.class);
+    private static final Map<MnemosyneUnitKind, DeferredHolder<BlockEntityType<?>, BlockEntityType<MnemosyneAthenaeumUnitBlockEntity>>> MNEMOSYNE_UNIT_BE_TYPES =
+            new EnumMap<>(MnemosyneUnitKind.class);
 
     static {
-        for (var kind : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.values()) {
-            if (!kind.isRegistered() || kind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.WIRELESS) {
+        for (var kind : MnemosyneUnitKind.values()) {
+            if (!kind.isRegistered() || kind == MnemosyneUnitKind.WIRELESS) {
                 continue;
             }
             DeferredHolder<BlockEntityType<?>, BlockEntityType<MnemosyneAthenaeumUnitBlockEntity>> holder =
@@ -325,7 +338,7 @@ public class ModBlockEntities {
     }
 
     public static BlockEntityType<MnemosyneAthenaeumUnitBlockEntity> getMnemosyneUnitType(
-            com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind kind
+            MnemosyneUnitKind kind
     ) {
         return MNEMOSYNE_UNIT_BE_TYPES.get(kind).get();
     }
@@ -377,31 +390,31 @@ public class ModBlockEntities {
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ASTRAL_SPIRE_CONTROLLER.get(), (be, side) -> be.getInputItems());
 
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
-                getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.COOLANT),
+                getSpireUnitType(AstralSpireUnitKind.COOLANT),
                 AstralSpireUnitBlockEntity::getExternalFluidHandler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.COOLANT),
+                getSpireUnitType(AstralSpireUnitKind.COOLANT),
                 AstralSpireUnitBlockEntity::getExternalItemHandler);
         PhasorChemicalBridge.registerUnitCapability(
                 event,
-                getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.COOLANT),
+                getSpireUnitType(AstralSpireUnitKind.COOLANT),
                 AstralSpireUnitBlockEntity::getChemicalHandler
         );
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.SOLID_FUEL),
+                getSpireUnitType(AstralSpireUnitKind.SOLID_FUEL),
                 AstralSpireUnitBlockEntity::getExternalItemHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
-                getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.FLUID_FUEL),
+                getSpireUnitType(AstralSpireUnitKind.FLUID_FUEL),
                 AstralSpireUnitBlockEntity::getExternalFluidHandler);
-        if (com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.CHEMICAL_FUEL.isRegistered()) {
+        if (AstralSpireUnitKind.CHEMICAL_FUEL.isRegistered()) {
             PhasorChemicalBridge.registerUnitCapability(
                     event,
-                    getSpireUnitType(com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.CHEMICAL_FUEL),
+                    getSpireUnitType(AstralSpireUnitKind.CHEMICAL_FUEL),
                     AstralSpireUnitBlockEntity::getChemicalHandler
             );
         }
 
-        for (var spireTier : com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.values()) {
+        for (var spireTier : AstralSpireCellTier.values()) {
             if (spireTier.isFe()) {
                 event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK,
                         getSpireEnergyCellType(spireTier),
@@ -412,16 +425,16 @@ public class ModBlockEntities {
         // Permafrost Pantheon, Somnium Planisphere, and Sakura Wonderland network exclusively via Link Units.
 
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                getPantheonUnitType(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.ITEM_INPUT),
+                getPantheonUnitType(PermafrostPantheonUnitKind.ITEM_INPUT),
                 PermafrostPantheonUnitBlockEntity::getExternalItemHandler);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                getPantheonUnitType(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.ITEM_OUTPUT),
+                getPantheonUnitType(PermafrostPantheonUnitKind.ITEM_OUTPUT),
                 PermafrostPantheonUnitBlockEntity::getExternalItemHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
-                getPantheonUnitType(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.FLUID_INPUT),
+                getPantheonUnitType(PermafrostPantheonUnitKind.FLUID_INPUT),
                 PermafrostPantheonUnitBlockEntity::getExternalFluidHandler);
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK,
-                getPantheonUnitType(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.FLUID_OUTPUT),
+                getPantheonUnitType(PermafrostPantheonUnitKind.FLUID_OUTPUT),
                 PermafrostPantheonUnitBlockEntity::getExternalFluidHandler);
 
         // Mnemosyne Athenaeum capabilities
@@ -432,10 +445,10 @@ public class ModBlockEntities {
         event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST,
                 MNEMOSYNE_WIRELESS_ACCESS_UNIT.get(), (be, side) -> be);
         event.registerBlockEntity(Capabilities.ItemHandler.BLOCK,
-                getMnemosyneUnitType(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.IO_PORT),
+                getMnemosyneUnitType(MnemosyneUnitKind.IO_PORT),
                 (be, side) -> be.getIoDiskInventory());
 
-        // Phase 6: Wonderland x AE2 capabilities
+        // Wonderland AE2 capabilities
         BlockEntityType<LookingGlassPatternProviderBlockEntity> lgpp = LOOKING_GLASS_PATTERN_PROVIDER.get();
         event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST, lgpp, (be, side) -> be);
         event.registerBlockEntity(AECapabilities.ME_STORAGE, lgpp, (be, side) -> be.getReturnMeStorage());
@@ -454,27 +467,27 @@ public class ModBlockEntities {
 
         event.registerItem(
                 Capabilities.EnergyStorage.ITEM,
-                (stack, ctx) -> stack.getItem() instanceof appeng.api.implementations.items.IAEItemPowerStorage storage
+                (stack, ctx) -> stack.getItem() instanceof IAEItemPowerStorage storage
                         ? new AeItemFeEnergyWrapper(stack, storage)
                         : null,
-                com.sakurarina.sakuramemorial.item.ModItems.CHRONO_WEATHER_STAFF.get()
+                ModItems.CHRONO_WEATHER_STAFF.get()
         );
 
         event.registerItem(
                 Capabilities.FluidHandler.ITEM,
-                (stack, ctx) -> new com.sakurarina.sakuramemorial.item.CryoSaberItem.FluidHandler(stack),
-                com.sakurarina.sakuramemorial.item.ModItems.CRYO_SABER.get()
+                (stack, ctx) -> new CryoSaberItem.FluidHandler(stack),
+                ModItems.CRYO_SABER.get()
         );
 
         // Register NeoForge FE EnergyStorage capability for Wireless Mnemosyne Terminal (AE2 ItemWT / IAEItemPowerStorage)
         // so external FE chargers (Flux Networks, Powah, Mekanism, etc.) can charge it in addition to AE2 Charger.
-        if (com.sakurarina.sakuramemorial.item.ModItems.WIRELESS_MNEMOSYNE_TERMINAL != null) {
+        if (ModItems.WIRELESS_MNEMOSYNE_TERMINAL != null) {
             event.registerItem(
                     Capabilities.EnergyStorage.ITEM,
-                    (stack, ctx) -> stack.getItem() instanceof appeng.api.implementations.items.IAEItemPowerStorage storage
+                    (stack, ctx) -> stack.getItem() instanceof IAEItemPowerStorage storage
                             ? new AeItemFeEnergyWrapper(stack, storage)
                             : null,
-                    com.sakurarina.sakuramemorial.item.ModItems.WIRELESS_MNEMOSYNE_TERMINAL.get()
+                    ModItems.WIRELESS_MNEMOSYNE_TERMINAL.get()
             );
         }
 
@@ -497,11 +510,11 @@ public class ModBlockEntities {
      * Exposes an AE2 {@link appeng.api.implementations.items.IAEItemPowerStorage} item as a standard NeoForge FE
      * {@link net.neoforged.neoforge.energy.IEnergyStorage} (1 AE = 2 FE).
      */
-    private static final class AeItemFeEnergyWrapper implements net.neoforged.neoforge.energy.IEnergyStorage {
-        private final net.minecraft.world.item.ItemStack stack;
-        private final appeng.api.implementations.items.IAEItemPowerStorage storage;
+    private static final class AeItemFeEnergyWrapper implements IEnergyStorage {
+        private final ItemStack stack;
+        private final IAEItemPowerStorage storage;
 
-        AeItemFeEnergyWrapper(net.minecraft.world.item.ItemStack stack, appeng.api.implementations.items.IAEItemPowerStorage storage) {
+        AeItemFeEnergyWrapper(ItemStack stack, IAEItemPowerStorage storage) {
             this.stack = stack;
             this.storage = storage;
         }
@@ -514,7 +527,7 @@ public class ModBlockEntities {
             double aeWanted = maxReceive * 0.5;
             double aeLeftover = storage.injectAEPower(
                     stack, aeWanted,
-                    simulate ? appeng.api.config.Actionable.SIMULATE : appeng.api.config.Actionable.MODULATE);
+                    simulate ? Actionable.SIMULATE : Actionable.MODULATE);
             double aeAccepted = Math.max(0.0, aeWanted - aeLeftover);
             return (int) Math.min(maxReceive, Math.round(aeAccepted * 2.0));
         }
@@ -544,8 +557,8 @@ public class ModBlockEntities {
         @Override
         public boolean canReceive() {
             var flow = storage.getPowerFlow(stack);
-            return flow == appeng.api.config.AccessRestriction.WRITE
-                    || flow == appeng.api.config.AccessRestriction.READ_WRITE;
+            return flow == AccessRestriction.WRITE
+                    || flow == AccessRestriction.READ_WRITE;
         }
     }
 }

@@ -110,7 +110,7 @@ public record SyncSakuraWonderlandGuiPayload(
         buf.writeVarLong(p.totalCraftsCompleted);
         buf.writeVarLong(p.totalSakuraProduced);
         buf.writeUtf(p.failureMessage, 512);
-        buf.writeUtf(p.transferModWhitelist != null ? p.transferModWhitelist : "", 512);
+        buf.writeUtf(p.transferModWhitelist != null ? p.transferModWhitelist : "", 4096);
         buf.writeVarInt(p.transferPatternsPerTick);
         buf.writeBoolean(p.transferInProgress);
         buf.writeVarInt(p.transferDone);
@@ -146,7 +146,7 @@ public record SyncSakuraWonderlandGuiPayload(
         long totalCrafts = buf.readVarLong();
         long totalSakura = buf.readVarLong();
         String failMsg = buf.readUtf(512);
-        String transferWhitelist = buf.readUtf(512);
+        String transferWhitelist = buf.readUtf(4096);
         int transferRate = buf.readVarInt();
         boolean transferInProgress = buf.readBoolean();
         int transferDone = buf.readVarInt();

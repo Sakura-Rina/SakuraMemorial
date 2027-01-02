@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
 
 /**
  * Pure-reflection Forbidden &amp; Arcanus (forbidden_arcanus) recipe adapter (zero compile-time dependency).
@@ -363,7 +364,7 @@ public final class ForbiddenArcanusRecipeCompat {
                             SakuraMachineMode.DREAMWEAVING,
                             blankModule,
                             Optional.empty(),
-                            List.of(new SizedIngredient(net.neoforged.neoforge.common.crafting.DataComponentIngredient.of(false, filledStack), 1)),
+                            List.of(new SizedIngredient(DataComponentIngredient.of(false, filledStack), 1)),
                             Optional.empty(),
                             outItems,
                             Optional.empty(),

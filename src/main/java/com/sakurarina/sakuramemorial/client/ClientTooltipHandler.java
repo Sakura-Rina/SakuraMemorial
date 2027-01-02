@@ -26,6 +26,11 @@ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.item.AuroraBowItem;
+import com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem;
+import com.sakurarina.sakuramemorial.item.ModItems;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Dynamically appends compatible-machine tooltips to all Sakura Memorial Upgrade Cards
@@ -43,7 +48,7 @@ public final class ClientTooltipHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGH)
     public static void onItemTooltipDynamicName(ItemTooltipEvent event) {
-        if (!com.sakurarina.sakuramemorial.config.SakuraClientConfig.isEnableDynamicGradientNames()) {
+        if (!SakuraClientConfig.isEnableDynamicGradientNames()) {
             return;
         }
         List<Component> tooltip = event.getToolTip();
@@ -173,7 +178,7 @@ public final class ClientTooltipHandler {
             return;
         }
 
-        if (stack.is(com.sakurarina.sakuramemorial.item.ModItems.SAKURA_PEARL.get())) {
+        if (stack.is(ModItems.SAKURA_PEARL.get())) {
             event.getToolTip().add(Component.translatable("tooltip.sakuramemorial.sakura_pearl")
                     .withStyle(ChatFormatting.GRAY));
         }
@@ -183,12 +188,12 @@ public final class ClientTooltipHandler {
             List<SakuraMachineType> supported = new ArrayList<>();
             for (SakuraMachineType type : SakuraMachineType.values()) {
                 if (type.isUpgradeAllowed(stack)
-                        && com.sakurarina.sakuramemorial.item.ModItems.isCompatModuleAvailable(type.getBlock().asItem())) {
+                        && ModItems.isCompatModuleAvailable(type.getBlock().asItem())) {
                     supported.add(type);
                 }
             }
             if (!supported.isEmpty()) {
-                if (supported.size() > 6 && !net.minecraft.client.gui.screens.Screen.hasShiftDown()) {
+                if (supported.size() > 6 && !Screen.hasShiftDown()) {
                     event.getToolTip().add(Component.translatable(
                             "tooltip.sakuramemorial.upgrade.supported_machines_collapsed",
                             supported.size()
@@ -206,11 +211,15 @@ public final class ClientTooltipHandler {
             return;
         }
 
-        // Skip compatible-machine tooltip for Cryo-Saber, Aurora Bow, Cosmilite Omni-Tool, and Memorial Riuri Armor
+        // Skip compatible-machine tooltip for Cryo-Saber, Aurora Bow, Cosmilite Omni-Tool,
+        // Memorial Riuri Armor, and Inscriber Presses
         if (stack.getItem() instanceof CryoSaberItem
-                || stack.getItem() instanceof com.sakurarina.sakuramemorial.item.AuroraBowItem
+                || stack.getItem() instanceof AuroraBowItem
                 || stack.getItem() instanceof CosmiliteOmniToolItem
-                || stack.getItem() instanceof com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem) {
+                || stack.getItem() instanceof MemorialRiuriArmorItem
+                || stack.is(ModItems.SAKURA_MEMORIAL_PRESS.get())
+                || stack.is(ModItems.ENLIGHTENED_ASTRAL_PRESS.get())
+                || stack.is(ModItems.COSMILITE_PRESS.get())) {
             return;
         }
 

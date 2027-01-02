@@ -18,6 +18,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Dedicated AE2-Sakura themed configuration GUI for {@link SakuraMemoryCardItem} ({@code 304×284}).
@@ -64,7 +65,7 @@ public class SakuraMemoryCardScreen extends Screen {
         this.fuzzyMode = this.initialData.fuzzyMode();
         this.chainEnabled = this.initialData.chainEnabled();
         this.chainLimit = Mth.clamp(this.initialData.chainLimit(), SakuraMemoryCardData.MIN_CHAIN_LIMIT,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit());
+                SakuraServerConfig.getToolMaxChainLimit());
     }
 
     @Override
@@ -148,7 +149,7 @@ public class SakuraMemoryCardScreen extends Screen {
         if (syncingControls) return;
         syncingControls = true;
         try {
-            int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
             this.chainLimit = Mth.clamp(newLimit, SakuraMemoryCardData.MIN_CHAIN_LIMIT, maxLimit);
             if (this.limitInput != null) {
                 String text = Integer.toString(this.chainLimit);
@@ -177,7 +178,7 @@ public class SakuraMemoryCardScreen extends Screen {
         if (parsedOpt.isEmpty()) return;
         syncingControls = true;
         try {
-            int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
             int clamped = (int) Math.max(SakuraMemoryCardData.MIN_CHAIN_LIMIT, Math.min(maxLimit, parsedOpt.getAsLong()));
             this.chainLimit = clamped;
             if (this.limitSlider != null) {
@@ -195,7 +196,7 @@ public class SakuraMemoryCardScreen extends Screen {
     }
 
     private void confirmAndClose() {
-        int maxLimit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+        int maxLimit = SakuraServerConfig.getToolMaxChainLimit();
         int finalLimit = Mth.clamp(this.chainLimit, SakuraMemoryCardData.MIN_CHAIN_LIMIT, maxLimit);
         PacketDistributor.sendToServer(new UpdateMemoryCardConfigPayload(
                 this.hand == InteractionHand.MAIN_HAND,
@@ -271,7 +272,7 @@ public class SakuraMemoryCardScreen extends Screen {
                 Component.translatable(
                         "gui.sakuramemorial.memory_card.chain_limit_label",
                         SakuraMemoryCardData.MIN_CHAIN_LIMIT,
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit()
+                        SakuraServerConfig.getToolMaxChainLimit()
                 ).getString(),
                 PANEL_WIDTH - 34);
         g.drawString(font, limitLbl, panelLeft + 16, panelTop + 207, 0xFFFFD6EC, true);
@@ -297,7 +298,7 @@ public class SakuraMemoryCardScreen extends Screen {
 
         private static double limitToRatio(int limit) {
             int min = SakuraMemoryCardData.MIN_CHAIN_LIMIT;
-            int max = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int max = SakuraServerConfig.getToolMaxChainLimit();
             if (max <= min) return 0.0;
             int clamped = Mth.clamp(limit, min, max);
             return (clamped - min) / (double) (max - min);
@@ -305,7 +306,7 @@ public class SakuraMemoryCardScreen extends Screen {
 
         private int ratioToLimit() {
             int min = SakuraMemoryCardData.MIN_CHAIN_LIMIT;
-            int max = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
+            int max = SakuraServerConfig.getToolMaxChainLimit();
             if (max <= min) return min;
             double raw = min + this.value * (max - min);
             return Mth.clamp((int) Math.round(raw), min, max);

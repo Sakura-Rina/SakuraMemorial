@@ -32,6 +32,22 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat;
+import com.sakurarina.sakuramemorial.compat.external.SoftModRecipeBridge;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeBridge;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat;
+import net.minecraft.core.Holder;
+import net.minecraft.world.item.crafting.RecipeManager;
 
 /**
  * Recipe matcher for Sakura Dreamweaver.
@@ -141,7 +157,7 @@ public final class DreamweaverRecipeMatcher {
                 long amt = keyIn.getAmount(i);
                 if (k instanceof AEFluidKey fk && amt > 0L) {
                     FluidTank tank = new KeyBackedFluidTank(keyIn, fk, (int) Math.min(Integer.MAX_VALUE, amt));
-                    Optional<MachineDynamicMatch> matched = com.sakurarina.sakuramemorial.compat.external.SoftModRecipeBridge.matchAe2AddonModule(
+                    Optional<MachineDynamicMatch> matched = SoftModRecipeBridge.matchAe2AddonModule(
                             level, modId, recipeTypeIds, inputItems, tank, maxParallel, sink);
                     if (matched.isPresent()) {
                         return matched;
@@ -149,7 +165,7 @@ public final class DreamweaverRecipeMatcher {
                 }
             }
         }
-        return com.sakurarina.sakuramemorial.compat.external.SoftModRecipeBridge.matchAe2AddonModule(
+        return SoftModRecipeBridge.matchAe2AddonModule(
                 level, modId, recipeTypeIds, inputItems, fallbackFluid, maxParallel, sink);
     }
 
@@ -180,55 +196,55 @@ public final class DreamweaverRecipeMatcher {
         }
         if (ModList.get().isLoaded("create")) {
             if (ModuleRecipeGroups.CREATE_COMPACTING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:compacting", "NONE", true, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_COMPACTING_HEATED.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:compacting", "HEATED", true, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_COMPACTING_SUPERHEATED.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:compacting", "SUPERHEATED", true, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_MIXING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:mixing", "NONE", false, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_MIXING_HEATED.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:mixing", "HEATED", false, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_MIXING_SUPERHEATED.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchBasinRecipe(
+                return CreateRecipeCompat.matchBasinRecipe(
                         level, "create:mixing", "SUPERHEATED", false, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_SEQUENCED_ASSEMBLY.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSequencedAssembly(
+                return CreateRecipeCompat.matchSequencedAssembly(
                         level, inputItems, effFluid1, effFluid2, maxParallel, sink);
             }
             if (ModuleRecipeGroups.CREATE_MILLING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSingleItemProcessing(
+                return CreateRecipeCompat.matchSingleItemProcessing(
                         level, "create:milling", inputItems, maxParallel, 600.0, 30, toOutputSink(sink));
             }
             if (ModuleRecipeGroups.CREATE_CRUSHING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSingleItemProcessing(
+                return CreateRecipeCompat.matchSingleItemProcessing(
                         level, "create:crushing", inputItems, maxParallel, 1000.0, 40, toOutputSink(sink));
             }
             if (ModuleRecipeGroups.CREATE_SPLASHING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSingleItemProcessing(
+                return CreateRecipeCompat.matchSingleItemProcessing(
                         level, "create:splashing", inputItems, maxParallel, 600.0, 20, toOutputSink(sink));
             }
             if (ModuleRecipeGroups.CREATE_HAUNTING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSingleItemProcessing(
+                return CreateRecipeCompat.matchSingleItemProcessing(
                         level, "create:haunting", inputItems, maxParallel, 600.0, 20, toOutputSink(sink));
             }
             if (ModuleRecipeGroups.CREATE_POLISHING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchSingleItemProcessing(
+                return CreateRecipeCompat.matchSingleItemProcessing(
                         level, "create:sandpaper_polishing", inputItems, maxParallel, 600.0, 20, toOutputSink(sink));
             }
             if (ModuleRecipeGroups.CREATE_MECHANICAL_CRAFTING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.external.CreateRecipeCompat.matchMechanicalCrafting(
+                return CreateRecipeCompat.matchMechanicalCrafting(
                         level, inputItems, maxParallel, toOutputSink(sink));
             }
         }
@@ -263,26 +279,26 @@ public final class DreamweaverRecipeMatcher {
                     inputItems, effFluid1, keyIn, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.ENDERIO_SLICING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.SoftModRecipeBridge.matchEnderIoSlicing(
+            return SoftModRecipeBridge.matchEnderIoSlicing(
                     level, inputItems, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.ENDERIO_SOUL_BINDING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.SoftModRecipeBridge.matchEnderIoSoulBinding(
+            return SoftModRecipeBridge.matchEnderIoSoulBinding(
                     level, inputItems, effFluid1, effFluid2, keyIn, maxParallel, toOutputSink(sink));
         }
         if (ModList.get().isLoaded("mekanism")) {
             if (ModuleRecipeGroups.MEK_EVAPORATING.equals(fnGroup)) {
-                return com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeBridge.matchEvaporating(
+                return MekanismRecipeBridge.matchEvaporating(
                         level, effFluid1, effFluid2, maxParallel, toOutputSink(sink));
             }
             if (ModList.get().isLoaded("appmek")) {
                 if (ModuleRecipeGroups.MEK_CHEMICAL_INFUSING.equals(fnGroup)) {
-                    double infuserAe = com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+                    double infuserAe = MekanismRecipeCompat
                             .computeMachineEnergyAe("chemicalInfuser", 200L, 200);
                     return matchMekChemChemToChem(level, "mekanism:chemical_infusing", keyIn, maxParallel, infuserAe, 40, sink);
                 }
                 if (ModuleRecipeGroups.MEK_PIGMENT_MIXING.equals(fnGroup)) {
-                    double mixerAe = com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+                    double mixerAe = MekanismRecipeCompat
                             .computeMachineEnergyAe("pigmentMixer", 200L, 200);
                     return matchMekChemChemToChem(level, "mekanism:pigment_mixing", keyIn, maxParallel, mixerAe, 40, sink);
                 }
@@ -293,7 +309,7 @@ public final class DreamweaverRecipeMatcher {
                     return matchMekSps(keyIn, maxParallel, sink);
                 }
                 if (ModuleRecipeGroups.MEK_EXTRAS_NAQUADAH_REACTOR.equals(fnGroup)) {
-                    return com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeBridge
+                    return MekanismRecipeBridge
                             .matchMekanismExtrasNaquadahReactor(effFluid1, effFluid2, keyIn, maxParallel, sink);
                 }
             }
@@ -329,47 +345,47 @@ public final class DreamweaverRecipeMatcher {
             return matchGravityFactory(level, inputItems, fluidIn1, fluidIn2, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.IE_ARC_FURNACE.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchArcFurnace(level, inputItems, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.IE_MIXER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchMixer(level, inputItems, effFluid1, effFluid2, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.IE_REFINERY.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchRefinery(level, inputItems, effFluid1, effFluid2, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.IE_BLUEPRINT.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ImmersiveEngineeringRecipeCompat
+            return ImmersiveEngineeringRecipeCompat
                     .matchBlueprint(level, inputItems, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.IF_DISSOLUTION_CHAMBER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat
+            return IndustrialForegoingRecipeCompat
                     .matchDissolutionChamber(level, inputItems, effFluid1, effFluid2, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.IFE_ARCANE_DRAGON_EGG_FORGING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.IndustrialForegoingRecipeCompat
+            return IndustrialForegoingRecipeCompat
                     .matchArcaneDragonEggForging(level, inputItems, effFluid1, effFluid2, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.MA_ENCHANTER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat
+            return MysticalAgricultureRecipeCompat
                     .matchEnchanter(level, inputItems, maxParallel, toOutputSink(sink));
         }
         if (ModuleRecipeGroups.ORITECH_REFINERY.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.OritechRecipeCompat
+            return OritechRecipeCompat
                     .matchRefinery(level, inputItems, keyIn, fluidIn1, fluidIn2, maxParallel, sink);
         }
         if (ModuleRecipeGroups.PNC_REFINERY.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+            return PneumaticCraftRecipeCompat
                     .matchRefinery(level, keyIn, fluidIn1, fluidIn2, maxParallel, sink);
         }
         if (ModuleRecipeGroups.PNC_FLUID_MIXER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.PneumaticCraftRecipeCompat
+            return PneumaticCraftRecipeCompat
                     .matchFluidMixer(level, keyIn, fluidIn1, fluidIn2, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ER_FLUIDIZER_FLUID_MIXING.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ExtremeReactorsRecipeCompat
+            return ExtremeReactorsRecipeCompat
                     .matchFluidizerFluidMixing(level, keyIn, fluidIn1, fluidIn2, maxParallel, sink);
         }
         if (ModuleRecipeGroups.NC_CHEMICAL_REACTOR.equals(fnGroup)
@@ -378,39 +394,39 @@ public final class DreamweaverRecipeMatcher {
                 || ModuleRecipeGroups.NC_LEACHER.equals(fnGroup)
                 || ModuleRecipeGroups.NC_FUSION_REACTOR.equals(fnGroup)
                 || ModuleRecipeGroups.NC_HEAT_EXCHANGER.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.NuclearCraftRecipeCompat
+            return NuclearCraftRecipeCompat
                     .matchDreamweaverRecipe(level, fnGroup.toString(), inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.FA_HEPHAESTUS_FORGE_TIER_1.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+            return ForbiddenArcanusRecipeCompat
                     .matchHephaestusForge(level, 1, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.FA_HEPHAESTUS_FORGE_TIER_2.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+            return ForbiddenArcanusRecipeCompat
                     .matchHephaestusForge(level, 2, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.FA_HEPHAESTUS_FORGE_TIER_3.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+            return ForbiddenArcanusRecipeCompat
                     .matchHephaestusForge(level, 3, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.FA_HEPHAESTUS_FORGE_TIER_4.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+            return ForbiddenArcanusRecipeCompat
                     .matchHephaestusForge(level, 4, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.FA_HEPHAESTUS_FORGE_TIER_5.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+            return ForbiddenArcanusRecipeCompat
                     .matchHephaestusForge(level, 5, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ARS_IMBUEMENT.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat
+            return ArsNouveauRecipeCompat
                     .matchImbuement(level, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.ARS_ENCHANTING_APPARATUS.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat
+            return ArsNouveauRecipeCompat
                     .matchEnchantingApparatus(level, inputItems, keyIn, maxParallel, sink);
         }
         if (ModuleRecipeGroups.APOTHEOSIS_INFUSION.equals(fnGroup)) {
-            return com.sakurarina.sakuramemorial.compat.external.ApotheosisRecipeCompat
+            return ApotheosisRecipeCompat
                     .matchInfusion(level, inputItems, effFluid1, effFluid2, keyIn, maxParallel, toOutputSink(sink));
         }
         return Optional.empty();
@@ -447,13 +463,13 @@ public final class DreamweaverRecipeMatcher {
             return alloyMatch;
         }
         // Recipe C: Forbidden & Arcanus essence items / storage -> radiant_gleam / abyssal_dread / chrono_echo / vitality_prima
-        Optional<MachineDynamicMatch> faEssenceMatch = com.sakurarina.sakuramemorial.compat.external.ForbiddenArcanusRecipeCompat
+        Optional<MachineDynamicMatch> faEssenceMatch = ForbiddenArcanusRecipeCompat
                 .matchEssenceConversion(inputItems, maxParallel, sink);
         if (faEssenceMatch.isPresent()) {
             return faEssenceMatch;
         }
         // Recipe D: Ars Energistique SourceKey -> genesis_quintessence (1:1)
-        Optional<MachineDynamicMatch> arsSourceMatch = com.sakurarina.sakuramemorial.compat.external.ArsNouveauRecipeCompat
+        Optional<MachineDynamicMatch> arsSourceMatch = ArsNouveauRecipeCompat
                 .matchArsEngSourceConversion(keyIn, maxParallel, sink);
         if (arsSourceMatch.isPresent()) {
             return arsSourceMatch;
@@ -826,9 +842,9 @@ public final class DreamweaverRecipeMatcher {
             Method mekKeyGetStack = mekKeyClass.getMethod("getStack");
             Method chemGetTypeRegistryName = chemStackClass.getMethod("getTypeRegistryName");
 
-            final long poloniumPerAntimatter = com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+            final long poloniumPerAntimatter = MekanismRecipeCompat
                     .readSpsInputPerAntimatter();
-            final double spsEnergyAe = com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+            final double spsEnergyAe = MekanismRecipeCompat
                     .computeSpsEnergyAe();
             AEKey poloniumKey = null;
             long poloniumAmt = 0L;
@@ -856,7 +872,7 @@ public final class DreamweaverRecipeMatcher {
                 return Optional.empty();
             }
             Object antimatterStack = chemStackClass
-                    .getConstructor(net.minecraft.core.Holder.class, long.class)
+                    .getConstructor(Holder.class, long.class)
                     .newInstance(antimatterHolder.get(), 1L);
             Object outKeyObj = mekKeyOf.invoke(null, antimatterStack);
             if (!(outKeyObj instanceof AEKey antimatterKey)) {
@@ -955,7 +971,7 @@ public final class DreamweaverRecipeMatcher {
                         continue;
                     }
                     int maxBatch = Math.min(maxParallel, inFluid.getAmount() / needFluid);
-                    double sepEnergyAe = com.sakurarina.sakuramemorial.compat.mekanism.MekanismRecipeCompat
+                    double sepEnergyAe = MekanismRecipeCompat
                             .computeSeparatingEnergyAe(recipe, needFluid);
                     for (int batch = maxBatch; batch >= 1; batch--) {
                         List<GenericStack> scaled = scaleKeys(keyOuts, batch);
@@ -1180,7 +1196,7 @@ public final class DreamweaverRecipeMatcher {
                 if (match.isPresent()) {
                     return match;
                 }
-                // Lightning Collapse Matrix allows substituting 8x HV for EHV!
+                // Lightning Collapse Matrix allows substituting 8x HV for EHV
                 if (hasLightningMatrix && needsEhv && ehvCost > 0L && hvKey != null) {
                     List<GenericStack> substituted = new ArrayList<>();
                     for (GenericStack gs : keyInputs) {
@@ -1601,7 +1617,7 @@ public final class DreamweaverRecipeMatcher {
                         }
                     }
                 } else if (outputsObj instanceof List<?> list) {
-                    // Only collect non-item/non-fluid outputs from outputs() so we don't duplicate results/fluidResults
+                    // Collect only non-item, non-fluid outputs to avoid duplicating results and fluidResults
                     for (Object elem : list) {
                         if (elem instanceof GenericStack gs && DistinctGenericKeyInv.isNonItemNonFluidKey(gs.what()) && gs.amount() > 0) {
                             keyOutputs.add(gs);
@@ -1840,7 +1856,7 @@ public final class DreamweaverRecipeMatcher {
         if ("ae2lt:overload_processing".equals(typeId)) {
             try {
                 Class<?> catalogCls = Class.forName("com.moakiee.ae2lt.machine.overloadfactory.recipe.OverloadProcessingRecipeCatalog");
-                Method recipesMethod = catalogCls.getMethod("recipes", net.minecraft.world.item.crafting.RecipeManager.class);
+                Method recipesMethod = catalogCls.getMethod("recipes", RecipeManager.class);
                 Object raw = recipesMethod.invoke(null, level.getRecipeManager());
                 if (raw instanceof List<?> list && !list.isEmpty()) {
                     List<RecipeHolder<?>> holders = new ArrayList<>(list.size());

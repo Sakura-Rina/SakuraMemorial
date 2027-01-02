@@ -43,7 +43,7 @@ import java.util.List;
  *   <li>Open-air Cross Star-Bridges &amp; Hollow Central Oculus Ring Deck revealing the cosmic-nebula Star-Pool at {@code (0, 0)}.</li>
  *   <li>16 inner lotus-calyx storage pedestals + 48 outer twin-arched parapet niches (dynamic per-block indicators).</li>
  *   <li>3-state animated sky centerpiece: Horizontal Clockwork Planisphere Wheel + 4 counter-rotating sub-gears
- *       + 3A vertical faceted Sakura-Diamond Spire + twin golden helical ribbons + tilted equatorial ring.</li>
+ *       + vertical faceted Sakura-Diamond Spire + twin golden helical ribbons + tilted equatorial ring.</li>
  * </ul>
  */
 public final class SomniumPlanisphereCoreRenderer implements BlockEntityRenderer<SomniumPlanisphereControllerBlockEntity> {
@@ -144,7 +144,7 @@ public final class SomniumPlanisphereCoreRenderer implements BlockEntityRenderer
         VisualState state = be.getVisualState();
         float time = (be.getLevel() != null ? (be.getLevel().getGameTime() % 240000L) : 0L) + partialTick;
 
-        // Transform to exact ground-aligned structure space: (0, 0, 0) = (cx=0, ty=0, cz=0) for ALL 4 facings!
+        // Transform into ground-aligned structure space: (0, 0, 0) = (cx=0, ty=0, cz=0) across all 4 facings
         poseStack.pushPose();
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(facingRotationDegrees(be.getFacing())));
@@ -217,7 +217,7 @@ public final class SomniumPlanisphereCoreRenderer implements BlockEntityRenderer
                         er, eg, eb, emLight, OverlayTexture.NO_OVERLAY, ModelData.EMPTY, cutoutType);
             }
 
-            // Dynamic per-slot indicators (never display crystals/badges on Blank Units or Casings!)
+            // Dynamic per-slot indicators (omitted on Blank Units and Casings)
             Level level = be.getLevel();
             if (level != null) {
                 renderDynamicFunctionalSlots(be, level, mm, renderer, ps, cutoutVc, cutoutType, er, eg, eb, emLight, time);
@@ -252,7 +252,7 @@ public final class SomniumPlanisphereCoreRenderer implements BlockEntityRenderer
             }
             ps.popPose();
 
-            // 2. Twin Counter-Rotating Golden Helical Filigree Ribbons (3A)
+            // 2. Twin Counter-Rotating Golden Helical Filigree Ribbons
             BakedModel helixModel = mm.getModel(MODEL_HELIX_RIBBON);
             if (helixModel != missing) {
                 for (int arm = 0; arm < 2; arm++) {
@@ -266,7 +266,7 @@ public final class SomniumPlanisphereCoreRenderer implements BlockEntityRenderer
             }
         }
 
-        // 3. Delicate Tilted Golden Equatorial Ring (shown in both custom 3D and block+VFX modes!)
+        // 3. Tilted Golden Equatorial Ring (rendered in both custom 3D and block+VFX modes)
         if (showVfx) {
             BakedModel eqModel = mm.getModel(MODEL_EQUATORIAL_RING);
             if (eqModel != missing) {

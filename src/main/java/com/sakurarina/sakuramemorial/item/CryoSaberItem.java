@@ -83,6 +83,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.NeutralMob;
+import net.minecraft.world.entity.monster.Enemy;
 
 /**
  * Cryo-Saber (霜華光劍) — Endgame dual-tank AE energy & Glacial Aether weapon.
@@ -295,7 +303,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int pulseInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int pulseInterval = SakuraServerConfig
                 .getWirelessRefillIntervalTicks();
         if (serverLevel.getGameTime() % pulseInterval != 0) {
             return;
@@ -322,7 +330,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // 1. Refill AE energy from linked ME network
         if (currentPower < MAX_POWER - 1e-6) {
-            double refillAe = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            double refillAe = SakuraServerConfig
                     .computeWirelessAeRefillPerPulse(MAX_POWER);
             double needed = Math.min(MAX_POWER - currentPower, refillAe);
             double extracted = grid.getEnergyService().extractAEPower(needed, Actionable.MODULATE,
@@ -334,7 +342,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // 2. Refill Glacial Aether fluid from linked ME network
         if (currentFluid < MAX_FLUID) {
-            int refillFluid = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            int refillFluid = SakuraServerConfig
                     .computeWirelessFluidRefillPerPulse(MAX_FLUID);
             int neededFluid = Math.min(MAX_FLUID - currentFluid, refillFluid);
             MEStorage storage = grid.getStorageService().getInventory();
@@ -420,6 +428,10 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         return true;
     }
 
+    /**
+     * Consumes AE energy with Unbreaking enchantment discount
+     * ({@code 10%} per level, capped at {@code 80%} max reduction).
+     */
     private void consumeMiningEnergy(ItemStack stack, double cost, @Nullable LivingEntity entity, Level level) {
         if (cost <= 0.0 || level.isClientSide) {
             return;
@@ -427,22 +439,8 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         if (entity instanceof Player player && player.getAbilities().instabuild) {
             return;
         }
-        int unbreakingLevel = getUnbreakingLevel(stack, level);
-        if (unbreakingLevel > 0 && level.getRandom().nextInt(unbreakingLevel + 1) > 0) {
-            return;
-        }
-        extractAEPower(stack, cost, Actionable.MODULATE);
-    }
-
-    private static int getUnbreakingLevel(ItemStack stack, Level level) {
-        try {
-            Holder<Enchantment> unbreaking = level.registryAccess()
-                    .lookupOrThrow(Registries.ENCHANTMENT)
-                    .getOrThrow(Enchantments.UNBREAKING);
-            return stack.getEnchantmentLevel(unbreaking);
-        } catch (Exception ignored) {
-            return 0;
-        }
+        double discounted = UnbreakingEnergyHelper.applyDiscount(stack, level, cost);
+        extractAEPower(stack, discounted, Actionable.MODULATE);
     }
 
     @Override
@@ -497,7 +495,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         int usedTicks = getUseDuration(stack, livingEntity) - remainingUseDuration;
         if (usedTicks == CHARGE_THRESHOLD) {
             serverLevel.playSound(null, livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS, 0.85F,
+                    ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS, 0.85F,
                     1.05F);
             serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
                     livingEntity.getX(), livingEntity.getY() + 1.0, livingEntity.getZ(),
@@ -527,7 +525,9 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         // Shift + Right-Click: Cryo Burst (5s CD, 80,000 AE, 1,000 mB Glacial Aether)
-        if (!creative && getAECurrentPower(stack) < SKILL_ENERGY_COST) {
+        double burstEnergyCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, level, SKILL_ENERGY_COST);
+        if (!creative && getAECurrentPower(stack) < burstEnergyCost) {
             if (!level.isClientSide) {
                 player.displayClientMessage(
                         Component.translatable("message.sakuramemorial.cryo_saber.no_energy_skill")
@@ -567,9 +567,9 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         if (!creative) {
-            extractAEPower(stack, SKILL_ENERGY_COST, Actionable.MODULATE);
+            extractAEPower(stack, burstEnergyCost, Actionable.MODULATE);
             drainFluid(stack, CRYO_BURST_FLUID_COST, false);
-            int burstCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            int burstCd = SakuraServerConfig
                     .getCryoSaberBurstCooldownTicks();
             if (burstCd > 0) {
                 CryoSaberEvents.setCryoBurstCooldown(player.getUUID(), now + burstCd);
@@ -599,7 +599,9 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // Short right-click (< CHARGE_THRESHOLD): Glacial Iaijutsu
         boolean creative = player.getAbilities().instabuild;
-        if (!creative && getAECurrentPower(stack) < SKILL_ENERGY_COST) {
+        double iaijutsuEnergyCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, serverLevel, SKILL_ENERGY_COST);
+        if (!creative && getAECurrentPower(stack) < iaijutsuEnergyCost) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.cryo_saber.no_energy_skill")
                             .withStyle(ChatFormatting.RED),
@@ -627,8 +629,8 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         }
 
         if (!creative) {
-            extractAEPower(stack, SKILL_ENERGY_COST, Actionable.MODULATE);
-            int iaijutsuCd = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            extractAEPower(stack, iaijutsuEnergyCost, Actionable.MODULATE);
+            int iaijutsuCd = SakuraServerConfig
                     .getCryoSaberIaijutsuCooldownTicks();
             if (iaijutsuCd > 0) {
                 CryoSaberEvents.setIaijutsuCooldown(player.getUUID(), now + iaijutsuCd);
@@ -662,7 +664,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
                 setIcyState(stack, IcySummonState.NONE);
                 if (player instanceof ServerPlayer serverPlayer) {
                     IcyEvents.syncSabersInInventory(serverPlayer, IcySummonState.NONE);
-                    com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.syncTotemStateForPlayer(
+                    CuriosBridge.syncTotemStateForPlayer(
                             serverPlayer, IcyTotemState.UNSUMMONED);
                 }
 
@@ -671,7 +673,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
                 serverLevel.sendParticles(ParticleTypes.SNOWFLAKE,
                         player.getX(), player.getY() + 1.0, player.getZ(), 12, 0.35, 0.45, 0.35, 0.05);
                 serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                        com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS,
+                        ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS,
                         0.9F, 1.0F);
                 player.displayClientMessage(
                         Component.translatable("message.sakuramemorial.cryo_saber.icy_recalled")
@@ -690,7 +692,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
                 IcyEvents.syncSabersInInventory(serverPlayer, IcySummonState.UNLOADED);
             }
             serverLevel.playSound(null, player.getX(), player.getY(), player.getZ(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS, 0.75F,
+                    ModSounds.CRYO_SABER_CHARGE.get(), SoundSource.PLAYERS, 0.75F,
                     0.82F);
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.cryo_saber.icy_unloaded")
@@ -701,7 +703,9 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // Summon new Icy
         boolean creative = player.getAbilities().instabuild;
-        if (!creative && getAECurrentPower(stack) <= SUMMON_ICY_ENERGY_THRESHOLD) {
+        double summonCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, serverLevel, SUMMON_ICY_ENERGY_COST);
+        if (!creative && getAECurrentPower(stack) <= summonCost) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.cryo_saber.no_energy_icy")
                             .withStyle(ChatFormatting.RED),
@@ -731,9 +735,8 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
                 player.setHealth(currentHp - sacrifice);
                 icyHp = sacrifice;
             }
-            // Deduct 100,000 AE in survival (fluid >= 8,000 mB is check-only and NOT
-            // deducted)
-            extractAEPower(stack, SUMMON_ICY_ENERGY_COST, Actionable.MODULATE);
+            // Deduct AE in survival (fluid >= 8,000 mB is check-only and NOT deducted)
+            extractAEPower(stack, summonCost, Actionable.MODULATE);
         }
 
         IcyEntity icy = ModEntities.ICY.get().create(serverLevel);
@@ -756,7 +759,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         setIcyState(stack, IcySummonState.ACTIVE);
         if (player instanceof ServerPlayer serverPlayer) {
             IcyEvents.syncSabersInInventory(serverPlayer, IcySummonState.ACTIVE);
-            com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.syncTotemStateForPlayer(
+            CuriosBridge.syncTotemStateForPlayer(
                     serverPlayer, IcyTotemState.ACTIVE);
         }
 
@@ -767,7 +770,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
         serverLevel.sendParticles(ParticleTypes.END_ROD,
                 spawnPos.x, spawnPos.y + 0.5, spawnPos.z, 10, 0.25, 0.35, 0.25, 0.04);
         serverLevel.playSound(null, spawnPos.x, spawnPos.y, spawnPos.z,
-                com.sakurarina.sakuramemorial.sound.ModSounds.ICY_SUMMON.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
+                ModSounds.ICY_SUMMON.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
 
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.cryo_saber.icy_summoned")
@@ -814,7 +817,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         // Multi-track layered frost shockwave audio
         level.playSound(null, player.getX(), player.getY(), player.getZ(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_BURST.get(), SoundSource.PLAYERS, 1.05F, 1.0F);
+                ModSounds.CRYO_SABER_BURST.get(), SoundSource.PLAYERS, 1.05F, 1.0F);
 
         AABB area = player.getBoundingBox().inflate(radius, 3.5, radius);
         List<LivingEntity> targets = level.getEntitiesOfClass(LivingEntity.class, area,
@@ -829,7 +832,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
         for (LivingEntity target : targets) {
             boolean deepFreeze = target.canFreeze();
-            boolean isQueen = target instanceof com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+            boolean isQueen = target instanceof QueenOfHeartsEntity;
             boolean creative = player.getAbilities().instabuild || player.isSpectator();
 
             CryoSaberEvents.IN_SKILL_DAMAGE.set(true);
@@ -864,13 +867,13 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
      * and safe Y-nudge to guarantee the player never clips into ground or walls.
      */
     private static boolean isHostileTargetForCryoBurst(Player player, LivingEntity target) {
-        if (target instanceof net.minecraft.world.entity.monster.Enemy) {
+        if (target instanceof Enemy) {
             return true;
         }
-        if (target instanceof net.minecraft.world.entity.NeutralMob neutral && neutral.isAngry()) {
+        if (target instanceof NeutralMob neutral && neutral.isAngry()) {
             return true;
         }
-        return target instanceof net.minecraft.world.entity.Mob mob && mob.getTarget() == player;
+        return target instanceof Mob mob && mob.getTarget() == player;
     }
 
     /**
@@ -989,7 +992,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
                 damage = Math.min(damage * 2.0F, 105.0F);
             }
 
-            boolean isQueen = target instanceof com.sakurarina.sakuramemorial.entity.QueenOfHeartsEntity;
+            boolean isQueen = target instanceof QueenOfHeartsEntity;
             boolean allowFreeze = target.canFreeze()
                     && !(isQueen && (creative || player.isSpectator()))
                     && (creative || getStoredFluid(stack) >= FREEZE_FLUID_COST);
@@ -1055,7 +1058,7 @@ public class CryoSaberItem extends Item implements IAEItemPowerStorage, IDynamic
 
     private static void playIaijutsuSounds(ServerLevel level, Vec3 pos) {
         level.playSound(null, pos.x, pos.y, pos.z,
-                com.sakurarina.sakuramemorial.sound.ModSounds.CRYO_SABER_SLASH.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
+                ModSounds.CRYO_SABER_SLASH.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
     }
 
     private static boolean isSafeStandingPosition(ServerLevel level, Player player, AABB baseBox,

@@ -3,10 +3,9 @@ package com.sakurarina.sakuramemorial.block;
 /**
  * Configuration holder for the Author Fumo plushie skin lookup.
  * <p>
- * Replace {@link #AUTHOR_MINECRAFT_ID} below with your Minecraft player name
- * so the Author Fumo fetches your live Mojang skin (falling back to the
- * built-in
- * pastel-sakura skin when left as placeholder or offline).
+ * {@link #AUTHOR_MINECRAFT_ID} specifies the Minecraft username whose Mojang skin
+ * is fetched at runtime, falling back to the bundled pastel-sakura texture when
+ * offline or unavailable.
  */
 public final class AuthorFumoProfile {
 

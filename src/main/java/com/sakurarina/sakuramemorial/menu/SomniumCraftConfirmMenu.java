@@ -30,6 +30,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 /**
  * Container menu for the dedicated <b>Somnium Planisphere Confirm-Order GUI</b> ({@code 330×260}).
@@ -279,7 +282,7 @@ public class SomniumCraftConfirmMenu extends AbstractContainerMenu {
                 }
             }
 
-            java.util.Set<AEKey> keys = new java.util.LinkedHashSet<>();
+            Set<AEKey> keys = new LinkedHashSet<>();
             if (currentPlan.exactMissingItems() != null) keys.addAll(currentPlan.exactMissingItems().keySet());
             for (var e : currentPlan.missingItems()) keys.add(e.getKey());
             keys.addAll(craftTotalsBig.keySet());
@@ -304,15 +307,15 @@ public class SomniumCraftConfirmMenu extends AbstractContainerMenu {
                 boolean isInf = liveStock != null && InfiniteSupplyHelper.isInfiniteAmount(liveStock.get(k));
                 long storedDisplay = isInf
                         ? InfiniteSupplyHelper.INFINITE_SENTINEL
-                        : com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.clampToPositiveLong(usedBig);
+                        : GenesisTierHelper.clampToPositiveLong(usedBig);
                 String storedBigStr = isInf ? Long.toString(InfiniteSupplyHelper.INFINITE_SENTINEL) : usedBig.toString();
                 report.add(new SomniumCraftingPayloads.SyncOrderPayload.ReportRow(
                         k,
                         PermafrostPantheonRecipeResolver.iconForKey(k),
                         k.getDisplayName().getString(),
                         storedDisplay,
-                        com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.clampToPositiveLong(craftBig),
-                        com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.clampToPositiveLong(missBig),
+                        GenesisTierHelper.clampToPositiveLong(craftBig),
+                        GenesisTierHelper.clampToPositiveLong(missBig),
                         storedBigStr,
                         craftBig.toString(),
                         missBig.toString()
@@ -363,8 +366,8 @@ public class SomniumCraftConfirmMenu extends AbstractContainerMenu {
                 targetKey != null,
                 targetKey != null ? PermafrostPantheonRecipeResolver.iconForKey(targetKey) : ItemStack.EMPTY,
                 targetKey != null ? targetKey.getDisplayName().getString() : "",
-                com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.clampToPositiveLong(requestedAmount),
-                com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.clampToPositiveLong(deliveredBig),
+                GenesisTierHelper.clampToPositiveLong(requestedAmount),
+                GenesisTierHelper.clampToPositiveLong(deliveredBig),
                 allowCycles,
                 cyclic,
                 zeroDelta,

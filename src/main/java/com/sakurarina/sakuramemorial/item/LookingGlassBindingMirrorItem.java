@@ -26,9 +26,10 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
- * Dedicated binding tool for Looking-Glass Pattern Providers following ExtendedAE Plus / AE2CS conventions:
+ * Dedicated binding tool for Looking-Glass Pattern Providers:
  * <ul>
  *   <li><b>Shift + Right-Click</b> any master Pattern Provider (Sakura, vanilla AE2 block/part, ExtendedAE, etc.) to select it.</li>
  *   <li><b>Single Mode</b>: Right-Click an unbound Mirror Provider to bind it, or Right-Click an already-bound Mirror Provider to toggle/unbind it.</li>
@@ -92,7 +93,7 @@ public class LookingGlassBindingMirrorItem extends Item {
                     stack.set(ModDataComponents.LOOKING_GLASS_BIND_TARGET.get(),
                             new LookingGlassBindData(GlobalPos.of(level.dimension(), pos), partSide, targetName, keepAreaMode, Optional.empty()));
                     level.playSound(null, pos,
-                            com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 0.96F);
+                            ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 0.96F);
                     player.displayClientMessage(
                             Component.translatable("message.sakuramemorial.wonderland.mirror_recorded",
                                     targetName, pos.getX(), pos.getY(), pos.getZ())
@@ -110,7 +111,7 @@ public class LookingGlassBindingMirrorItem extends Item {
                     stack.set(ModDataComponents.LOOKING_GLASS_BIND_TARGET.get(),
                             new LookingGlassBindData(data.pos(), data.partSideIndex(), data.targetName(), true, Optional.of(pos)));
                     level.playSound(null, pos,
-                            com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.75F, 1.15F);
+                            ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.75F, 1.15F);
                     player.displayClientMessage(
                             Component.translatable("message.sakuramemorial.wonderland.mirror_area_pos1",
                                     pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.AQUA),
@@ -150,7 +151,7 @@ public class LookingGlassBindingMirrorItem extends Item {
                         stack.set(ModDataComponents.LOOKING_GLASS_BIND_TARGET.get(),
                                 new LookingGlassBindData(data.pos(), data.partSideIndex(), data.targetName(), true, Optional.empty()));
                         level.playSound(null, pos,
-                                com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.95F, 1.1F);
+                                ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.95F, 1.1F);
                         player.displayClientMessage(
                                 Component.translatable("message.sakuramemorial.wonderland.mirror_area_bound",
                                         boundCount, data.targetName()).withStyle(boundCount > 0 ? ChatFormatting.AQUA : ChatFormatting.YELLOW),
@@ -187,7 +188,7 @@ public class LookingGlassBindingMirrorItem extends Item {
                 } else {
                     mirror.bindMaster(data.pos(), data.partSideIndex(), data.targetName());
                     level.playSound(null, pos,
-                            com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.9F, 1.05F);
+                            ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.9F, 1.05F);
                     player.displayClientMessage(
                             Component.translatable(mirror.isMasterValid()
                                             ? "message.sakuramemorial.wonderland.mirror_bound_online"

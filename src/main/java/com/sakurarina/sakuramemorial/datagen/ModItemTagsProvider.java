@@ -15,6 +15,7 @@ import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 import java.util.concurrent.CompletableFuture;
+import net.minecraft.tags.BlockTags;
 
 public class ModItemTagsProvider extends ItemTagsProvider {
 
@@ -72,13 +73,13 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                                 .add(ModBlocks.SAKURA_RIURI_PANE.asItem())
                                 .add(ModBlocks.SAKURA_MEMORIAL_RIURI_PANE.asItem());
 
-                copy(net.minecraft.tags.BlockTags.STAIRS, ItemTags.STAIRS);
-                copy(net.minecraft.tags.BlockTags.SLABS, ItemTags.SLABS);
-                copy(net.minecraft.tags.BlockTags.WALLS, ItemTags.WALLS);
-                copy(net.minecraft.tags.BlockTags.FENCES, ItemTags.FENCES);
-                copy(net.minecraft.tags.BlockTags.FENCE_GATES, ItemTags.FENCE_GATES);
-                copy(net.minecraft.tags.BlockTags.DOORS, ItemTags.DOORS);
-                copy(net.minecraft.tags.BlockTags.TRAPDOORS, ItemTags.TRAPDOORS);
+                copy(BlockTags.STAIRS, ItemTags.STAIRS);
+                copy(BlockTags.SLABS, ItemTags.SLABS);
+                copy(BlockTags.WALLS, ItemTags.WALLS);
+                copy(BlockTags.FENCES, ItemTags.FENCES);
+                copy(BlockTags.FENCE_GATES, ItemTags.FENCE_GATES);
+                copy(BlockTags.DOORS, ItemTags.DOORS);
+                copy(BlockTags.TRAPDOORS, ItemTags.TRAPDOORS);
 
                 tag(ModTags.Items.PRESSES)
                                 .add(ModItems.ENLIGHTENED_ASTRAL_PRESS.get())
@@ -276,12 +277,12 @@ public class ModItemTagsProvider extends ItemTagsProvider {
                                 .add(ModItems.WONDERLAND_MUSIC_DISC.get());
 
                 // Alice in Wonderland block/item tags
-                copy(net.minecraft.tags.BlockTags.LOGS_THAT_BURN, ItemTags.LOGS_THAT_BURN);
-                copy(net.minecraft.tags.BlockTags.PLANKS, ItemTags.PLANKS);
-                copy(net.minecraft.tags.BlockTags.LEAVES, ItemTags.LEAVES);
-                copy(net.minecraft.tags.BlockTags.SAPLINGS, ItemTags.SAPLINGS);
-                copy(net.minecraft.tags.BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS);
-                copy(net.minecraft.tags.BlockTags.DIRT, ItemTags.DIRT);
+                copy(BlockTags.LOGS_THAT_BURN, ItemTags.LOGS_THAT_BURN);
+                copy(BlockTags.PLANKS, ItemTags.PLANKS);
+                copy(BlockTags.LEAVES, ItemTags.LEAVES);
+                copy(BlockTags.SAPLINGS, ItemTags.SAPLINGS);
+                copy(BlockTags.SMALL_FLOWERS, ItemTags.SMALL_FLOWERS);
+                copy(BlockTags.DIRT, ItemTags.DIRT);
                 tag(Tags.Items.GEMS).add(ModItems.LOOKING_GLASS_CRYSTAL.get());
                 tag(Tags.Items.STORAGE_BLOCKS).add(ModBlocks.LOOKING_GLASS_CRYSTAL_BLOCK.asItem());
                 tag(Tags.Items.GLASS_BLOCKS).add(ModBlocks.LOOKING_GLASS_BLOCK.asItem());

@@ -78,6 +78,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock;
+import com.sakurarina.sakuramemorial.item.OmniToolChainShape;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper;
+import net.minecraft.resources.ResourceKey;
+import net.neoforged.neoforge.common.Tags;
 
 /**
  * Standard zero-cost generic Wrench integration for
@@ -99,7 +106,7 @@ public final class CosmiliteOmniToolWrenchCompat {
     private record ActiveOmniBreakCapture(BlockPos pos, UUID playerId, long gameTime) {
     }
 
-    private static final Map<net.minecraft.resources.ResourceKey<Level>, Map<BlockPos, ActiveOmniBreakCapture>> ACTIVE_BREAK_CAPTURES = new ConcurrentHashMap<>();
+    private static final Map<ResourceKey<Level>, Map<BlockPos, ActiveOmniBreakCapture>> ACTIVE_BREAK_CAPTURES = new ConcurrentHashMap<>();
 
     private static final ThreadLocal<Boolean> IS_CHAIN_MINING = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
@@ -216,7 +223,7 @@ public final class CosmiliteOmniToolWrenchCompat {
         if (StructureProtectedBlock.isFromStructure(state)
                 && player.isShiftKeyDown()
                 && (stack.getItem() instanceof CosmiliteOmniToolItem
-                        || stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH))) {
+                        || stack.is(Tags.Items.TOOLS_WRENCH))) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.FAIL);
             return;
@@ -227,7 +234,7 @@ public final class CosmiliteOmniToolWrenchCompat {
         boolean isOmniTool = stack.getItem() instanceof CosmiliteOmniToolItem;
         boolean isActiveWrench = isOmniTool
                 ? CosmiliteOmniToolItem.getData(stack).wrench()
-                : stack.is(net.neoforged.neoforge.common.Tags.Items.TOOLS_WRENCH);
+                : stack.is(Tags.Items.TOOLS_WRENCH);
         if (isActiveWrench
                 && player.isShiftKeyDown()
                 && event.getHand() == InteractionHand.MAIN_HAND
@@ -346,30 +353,30 @@ public final class CosmiliteOmniToolWrenchCompat {
         // 1. Sakura Memorial Machines, Drive, Pattern Provider & Interface:
         // sneak-dismantle (lossless) / right-click rotate
         if (block instanceof SakuraMachineBlock || block instanceof SakuraMemorialDriveBlock
-                || block instanceof com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock
-                || block instanceof com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock) {
+                || block instanceof SakuraMemorialPatternProviderBlock
+                || block instanceof SakuraMemorialInterfaceBlock) {
             if (sneaking) {
                 return dismantleLosslessly(level, pos, state, player);
             }
-            if (block instanceof com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock) {
+            if (block instanceof SakuraMemorialPatternProviderBlock) {
                 if (!level.isClientSide) {
                     var current = state.getValue(
-                            com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PUSH_DIRECTION);
+                            SakuraMemorialPatternProviderBlock.PUSH_DIRECTION);
                     Direction clickedDir = context.getClickedFace();
-                    var clicked = com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PushDir
+                    var clicked = SakuraMemorialPatternProviderBlock.PushDir
                             .fromDirection(clickedDir);
-                    var opposite = com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PushDir
+                    var opposite = SakuraMemorialPatternProviderBlock.PushDir
                             .fromDirection(clickedDir.getOpposite());
-                    com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PushDir next;
+                    SakuraMemorialPatternProviderBlock.PushDir next;
                     if (current == clicked) {
                         next = opposite;
                     } else if (current == opposite) {
-                        next = com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PushDir.NONE;
+                        next = SakuraMemorialPatternProviderBlock.PushDir.NONE;
                     } else {
                         next = clicked;
                     }
                     level.setBlock(pos, state.setValue(
-                            com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PUSH_DIRECTION,
+                            SakuraMemorialPatternProviderBlock.PUSH_DIRECTION,
                             next), 3);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
@@ -526,9 +533,9 @@ public final class CosmiliteOmniToolWrenchCompat {
                 }
                 BlockState targetState = serverLevel.getBlockState(targetPos);
                 if (targetState.isAir() || targetState.getBlock() instanceof LiquidBlock
-                        || com.sakurarina.sakuramemorial.util.UnbreakableBlockHelper
+                        || UnbreakableBlockHelper
                                 .isUnbreakableForOmniTool(serverLevel, targetPos, targetState)
-                        || (data.chainShape() != com.sakurarina.sakuramemorial.item.OmniToolChainShape.SHAPELESS
+                        || (data.chainShape() != OmniToolChainShape.SHAPELESS
                                 && targetState.hasBlockEntity())
                         || !omniTool.canMineBlockForPlayer(tool, targetState, player)) {
                     continue;
@@ -676,7 +683,7 @@ public final class CosmiliteOmniToolWrenchCompat {
         if (!level.isClientSide) {
             level.setBlock(pos, rotated, Block.UPDATE_ALL);
             level.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.OMNITOOL_MODE_SWITCH.get(), SoundSource.BLOCKS, 0.85F,
+                    ModSounds.OMNITOOL_MODE_SWITCH.get(), SoundSource.BLOCKS, 0.85F,
                     1.0F);
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

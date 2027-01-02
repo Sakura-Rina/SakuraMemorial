@@ -15,6 +15,7 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
 import java.util.Objects;
+import net.minecraft.world.inventory.ContainerData;
 
 /**
  * 54-slot (9×6) molecular pattern bank container menu for <b>Sakura Wonderland Pattern Unit</b>.
@@ -33,7 +34,7 @@ public class SakuraWonderlandPatternUnitMenu extends AbstractContainerMenu {
     public static final int BUTTON_CLEAR_ILLEGAL = 1;
 
     private final SakuraWonderlandUnitBlockEntity blockEntity;
-    private final net.minecraft.world.inventory.ContainerData illegalMaskData;
+    private final ContainerData illegalMaskData;
 
     public SakuraWonderlandPatternUnitMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
         this(containerId, playerInventory, resolveBlockEntity(playerInventory, extraData));
@@ -46,7 +47,7 @@ public class SakuraWonderlandPatternUnitMenu extends AbstractContainerMenu {
     ) {
         super(ModMenus.SAKURA_WONDERLAND_PATTERN_UNIT.get(), containerId);
         this.blockEntity = blockEntity;
-        this.illegalMaskData = new net.minecraft.world.inventory.ContainerData() {
+        this.illegalMaskData = new ContainerData() {
             @Override
             public int get(int index) {
                 int mask = 0;

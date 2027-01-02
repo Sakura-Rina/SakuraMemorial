@@ -32,6 +32,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.world.level.block.Blocks;
 
 /**
  * 8th-Rank Chess Promotion Pedestal: defeat the Black Chess guard trio (Knight, Bishop, Rook)
@@ -43,7 +45,7 @@ public class ChessPromotionPedestalBlock extends Block {
     private static final Map<UUID, Long> CROWN_COOLDOWN = new ConcurrentHashMap<>();
 
     public ChessPromotionPedestalBlock() {
-        super(BlockBehaviour.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.BEDROCK)
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK)
                 .mapColor(MapColor.QUARTZ)
                 .sound(SoundType.STONE)
                 .lightLevel(s -> 9));
@@ -91,7 +93,7 @@ public class ChessPromotionPedestalBlock extends Block {
                 }
             }
             sl.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.WHITE_QUEEN_CROWN.get(), SoundSource.PLAYERS, 1.0F, 1.05F);
+                    ModSounds.WHITE_QUEEN_CROWN.get(), SoundSource.PLAYERS, 1.0F, 1.05F);
             sl.sendParticles(ParticleTypes.TOTEM_OF_UNDYING,
                     pos.getX() + 0.5, pos.getY() + 1.4, pos.getZ() + 0.5, 42, 0.8, 0.8, 0.8, 0.25);
             sp.sendSystemMessage(

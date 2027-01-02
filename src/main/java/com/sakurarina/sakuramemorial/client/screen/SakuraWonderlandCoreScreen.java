@@ -17,6 +17,18 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.Locale;
+import appeng.api.client.AEKeyRendering;
+import appeng.api.stacks.GenericStack;
+import com.sakurarina.sakuramemorial.SakuraMemorial;
+import com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandCoreBlockEntity;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.WonderlandTransferModHelper;
+import com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn Blossom Sakura-Pink management GUI for the <b>Sakura Wonderland Core</b> ({@code 296×262}).
@@ -59,20 +71,33 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
     public int getWingHeight() { return GuideMeBridge.isLoaded() ? 182 : 160; }
 
     @org.jetbrains.annotations.Nullable
-    public net.minecraft.client.renderer.Rect2i getReservePopupRect() {
+    public Rect2i getReservePopupRect() {
         if (transferPopupOpen) {
-            return new net.minecraft.client.renderer.Rect2i(transferPopupX, transferPopupY, TRANSFER_PANEL_W, TRANSFER_PANEL_H);
+            return new Rect2i(transferPopupX, transferPopupY, TRANSFER_PANEL_W, TRANSFER_PANEL_H);
         }
         return reservePopup != null ? reservePopup.getBoundsRect() : null;
     }
 
-    private static final int TRANSFER_PANEL_W = 168;
-    private static final int TRANSFER_PANEL_H = 84;
+    private static final int TRANSFER_PANEL_W = 180;
+    private static final int TRANSFER_PANEL_H = 166;
+    private static final int TRANSFER_LIST_X = 6;
+    private static final int TRANSFER_LIST_Y = 35;
+    private static final int TRANSFER_LIST_W = TRANSFER_PANEL_W - 12; // 168
+    private static final int TRANSFER_ROW_H = 14;
+    private static final int TRANSFER_VISIBLE_ROWS = 6;
+    private static final int TRANSFER_LIST_H = TRANSFER_VISIBLE_ROWS * TRANSFER_ROW_H + 2; // 86
+    private static final int TRANSFER_RATE_Y = 125;
+    private static final int TRANSFER_BTN_Y = 144;
+    private static final int TRANSFER_BTN_H = 16;
+
     private boolean transferPopupOpen = false;
     private int transferPopupX;
     private int transferPopupY;
-    private net.minecraft.client.gui.components.EditBox transferWhitelistBox;
-    private net.minecraft.client.gui.components.EditBox transferRateBox;
+    private int transferModScroll = 0;
+    private boolean draggingTransferScrollbar = false;
+    private final Set<String> selectedTransferMods = new LinkedHashSet<>();
+    private List<WonderlandTransferModHelper.ModEntry> transferModEntries = List.of();
+    private EditBox transferRateBox;
 
     private ReserveEnergyPopup reservePopup;
     private int scrollOffset = 0;
@@ -138,15 +163,32 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             prefX = Math.min(this.width - TRANSFER_PANEL_W - 4, leftPos + imageWidth + 2);
         }
         transferPopupX = Mth.clamp(prefX, 4, Math.max(4, this.width - TRANSFER_PANEL_W - 4));
-        transferPopupY = Mth.clamp(topPos + tabTransferY() - 24, 4, Math.max(4, this.height - TRANSFER_PANEL_H - 4));
-        if (transferWhitelistBox != null) {
-            transferWhitelistBox.setX(transferPopupX + 6);
-            transferWhitelistBox.setY(transferPopupY + 20);
-        }
+        transferPopupY = Mth.clamp(topPos + tabTransferY() - 56, 4, Math.max(4, this.height - TRANSFER_PANEL_H - 4));
         if (transferRateBox != null) {
-            transferRateBox.setX(transferPopupX + 96);
-            transferRateBox.setY(transferPopupY + 40);
+            transferRateBox.setX(transferPopupX + 106);
+            transferRateBox.setY(transferPopupY + TRANSFER_RATE_Y);
         }
+    }
+
+    private void syncSelectedTransferModsFromMenu() {
+        transferModEntries = WonderlandTransferModHelper.getAe2DependentMods();
+        selectedTransferMods.clear();
+        Set<String> synced = WonderlandTransferModHelper
+                .parseModIdSet(menu.getTransferModWhitelist());
+        for (var entry : transferModEntries) {
+            if (synced.contains(entry.modId())) {
+                selectedTransferMods.add(entry.modId());
+            }
+        }
+        int maxScroll = Math.max(0, transferModEntries.size() - TRANSFER_VISIBLE_ROWS);
+        transferModScroll = Mth.clamp(transferModScroll, 0, maxScroll);
+    }
+
+    private void persistTransferConfigToServer() {
+        PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
+                menu.containerId,
+                ControlSakuraWonderlandPayload.ACTION_SET_TRANSFER_CONFIG,
+                buildTransferPayloadValue()));
     }
 
     private void setTransferPopupOpen(boolean open) {
@@ -155,13 +197,8 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             if (reservePopup != null && reservePopup.isOpen()) {
                 reservePopup.toggle(menu.getMinReservedAe());
             }
+            syncSelectedTransferModsFromMenu();
             repositionTransferPopup();
-            if (transferWhitelistBox != null) {
-                transferWhitelistBox.setValue(menu.getTransferModWhitelist());
-                transferWhitelistBox.setVisible(true);
-                transferWhitelistBox.setEditable(true);
-                transferWhitelistBox.setFocused(true);
-            }
             if (transferRateBox != null) {
                 transferRateBox.setValue(String.valueOf(menu.getTransferPatternsPerTick()));
                 transferRateBox.setVisible(true);
@@ -169,10 +206,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
                 transferRateBox.setFocused(false);
             }
         } else {
-            if (transferWhitelistBox != null) {
-                transferWhitelistBox.setFocused(false);
-                transferWhitelistBox.setVisible(false);
-            }
+            draggingTransferScrollbar = false;
             if (transferRateBox != null) {
                 transferRateBox.setFocused(false);
                 transferRateBox.setVisible(false);
@@ -185,12 +219,24 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         int rate = menu.getTransferPatternsPerTick();
         try {
             rate = Math.max(1, Math.min(
-                    com.sakurarina.sakuramemorial.block.entity.SakuraWonderlandCoreBlockEntity.MAX_TRANSFER_PER_TICK,
+                    SakuraWonderlandCoreBlockEntity.MAX_TRANSFER_PER_TICK,
                     Integer.parseInt(rateStr)));
         } catch (NumberFormatException ignored) {
         }
-        String wl = transferWhitelistBox != null ? transferWhitelistBox.getValue() : menu.getTransferModWhitelist();
-        return rate + "|" + wl;
+        List<String> ordered = new ArrayList<>();
+        for (var entry : transferModEntries) {
+            if (selectedTransferMods.contains(entry.modId())) {
+                ordered.add(entry.modId());
+            }
+        }
+        return rate + "|" + String.join(",", ordered);
+    }
+
+    private String resolveModEntryLabel(WonderlandTransferModHelper.ModEntry entry) {
+        if (SakuraMemorial.MOD_ID.equals(entry.modId())) {
+            return Component.translatable("sakuramemorial.mod_name").getString();
+        }
+        return entry.displayName();
     }
 
     @Override
@@ -213,17 +259,11 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         addRenderableWidget(reservePopup.createEditBox(font, px, py, menu.getMinReservedAe()));
         reservePopup.positionClamped(px, py, this.width, this.height, leftPos + imageWidth + 2);
 
+        syncSelectedTransferModsFromMenu();
         repositionTransferPopup();
-        transferWhitelistBox = new net.minecraft.client.gui.components.EditBox(
-                font, transferPopupX + 6, transferPopupY + 20, TRANSFER_PANEL_W - 12, 14,
-                Component.translatable("gui.sakuramemorial.wonderland.transfer.title"));
-        transferWhitelistBox.setMaxLength(256);
-        transferWhitelistBox.setValue(menu.getTransferModWhitelist());
-        transferWhitelistBox.setVisible(transferPopupOpen);
-        addRenderableWidget(transferWhitelistBox);
 
-        transferRateBox = new net.minecraft.client.gui.components.EditBox(
-                font, transferPopupX + 96, transferPopupY + 40, TRANSFER_PANEL_W - 102, 14,
+        transferRateBox = new EditBox(
+                font, transferPopupX + 106, transferPopupY + TRANSFER_RATE_Y, TRANSFER_PANEL_W - 112, 14,
                 Component.translatable("gui.sakuramemorial.wonderland.transfer.rate_label"));
         transferRateBox.setMaxLength(5);
         transferRateBox.setFilter(s -> s.isEmpty() || s.chars().allMatch(Character::isDigit));
@@ -250,7 +290,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             // Dynamic tasks well
             MultiblockGuiDraw.drawScreenWell(g, leftPos + BODY_X, topPos + LIST_Y, BODY_W, listH, theme);
             g.fill(leftPos + 280, topPos + LIST_TOP_Y, leftPos + 285, topPos + LIST_Y + listH - 4, 0xFF170C15);
-            // Divider placed cleanly above inventoryLabelY (no bisecting!)
+            // Divider positioned above inventoryLabelY
             int divY = topPos + LIST_Y + listH + 2;
             g.fill(leftPos + 14, divY, leftPos + 282, divY + 1, theme.panelSh());
             g.fill(leftPos + 14, divY + 1, leftPos + 282, divY + 2, theme.panelHi());
@@ -287,7 +327,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         ReserveEnergyPopup.drawEnergyIcon(g, tx, resY, menu.getMinReservedAe().signum() > 0 || resOpen);
 
         int catY = topPos + tabCatY();
-        boolean catDisabled = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L;
+        boolean catDisabled = SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L;
         boolean catActiveBtn = !catDisabled && menu.isCatalysisEnabled();
         MultiblockGuiDraw.drawThemedSquareButton(g, tx, catY, sz,
                 !catDisabled && MultiblockGuiDraw.isInside(mouseX, mouseY, tx, catY, sz, sz), catActiveBtn, theme);
@@ -324,24 +364,106 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         var t = MultiblockGuiDraw.Theme.WONDERLAND;
         int px = transferPopupX;
         int py = transferPopupY;
-        g.fill(px, py, px + TRANSFER_PANEL_W, py + TRANSFER_PANEL_H, t.borderDark());
-        g.fill(px + 1, py + 1, px + TRANSFER_PANEL_W - 1, py + TRANSFER_PANEL_H - 1, t.panelBgBot());
-        g.fill(px + 1, py + 1, px + TRANSFER_PANEL_W - 1, py + 2, t.panelHi());
-        g.fill(px + 1, py + TRANSFER_PANEL_H - 2, px + TRANSFER_PANEL_W - 1, py + TRANSFER_PANEL_H - 1, t.panelSh());
+        MultiblockGuiDraw.drawThemedPanel(g, px, py, TRANSFER_PANEL_W, TRANSFER_PANEL_H, t);
+        MultiblockGuiDraw.drawHeaderDivider(g, px, py + 15, TRANSFER_PANEL_W, t);
+
+        String countStr = selectedTransferMods.size() + "/" + transferModEntries.size();
+        int countW = font.width(countStr);
+        g.drawString(font, countStr, px + TRANSFER_PANEL_W - 6 - countW, py + 5, 0xFF6B3552, false);
         g.drawString(font, MultiblockGuiDraw.truncPx(font,
-                Component.translatable("gui.sakuramemorial.wonderland.transfer.title").getString(), TRANSFER_PANEL_W - 12),
-                px + 6, py + 6, TEXT_DARK, false);
+                Component.translatable("gui.sakuramemorial.wonderland.transfer.title").getString(),
+                TRANSFER_PANEL_W - 16 - countW),
+                px + 6, py + 5, TEXT_DARK, false);
+
+        // Quick selection bar: [All] [Default] [Clear]
+        int utilY = py + 19;
+        int utilW = 54;
+        int utilGap = 3;
+        int utilH = 13;
+        int btnAllX = px + 6;
+        int btnDefX = btnAllX + utilW + utilGap;
+        int btnClrX = btnDefX + utilW + utilGap;
+        MultiblockGuiDraw.drawLightButton(g, font, btnAllX, utilY, utilW, utilH,
+                Component.translatable("gui.sakuramemorial.wonderland.transfer.select_all").getString(),
+                MultiblockGuiDraw.isInside(mouseX, mouseY, btnAllX, utilY, utilW, utilH), false, t.accent(), TEXT_DARK);
+        MultiblockGuiDraw.drawLightButton(g, font, btnDefX, utilY, utilW, utilH,
+                Component.translatable("gui.sakuramemorial.wonderland.transfer.select_default").getString(),
+                MultiblockGuiDraw.isInside(mouseX, mouseY, btnDefX, utilY, utilW, utilH), false, t.accent(), TEXT_DARK);
+        MultiblockGuiDraw.drawLightButton(g, font, btnClrX, utilY, utilW, utilH,
+                Component.translatable("gui.sakuramemorial.wonderland.transfer.select_none").getString(),
+                MultiblockGuiDraw.isInside(mouseX, mouseY, btnClrX, utilY, utilW, utilH), false, t.accent(), TEXT_DARK);
+
+        // Scrollable AE2-dependent mod checklist
+        int lx = px + TRANSFER_LIST_X;
+        int ly = py + TRANSFER_LIST_Y;
+        MultiblockGuiDraw.drawScreenWell(g, lx, ly, TRANSFER_LIST_W, TRANSFER_LIST_H, t);
+
+        boolean hasScroll = transferModEntries.size() > TRANSFER_VISIBLE_ROWS;
+        int rowW = TRANSFER_LIST_W - (hasScroll ? 9 : 2);
+        int maxScroll = Math.max(0, transferModEntries.size() - TRANSFER_VISIBLE_ROWS);
+        transferModScroll = Mth.clamp(transferModScroll, 0, maxScroll);
+
+        if (transferModEntries.isEmpty()) {
+            g.drawString(font, MultiblockGuiDraw.truncPx(font,
+                    Component.translatable("gui.sakuramemorial.wonderland.transfer.no_mods").getString(),
+                    TRANSFER_LIST_W - 10),
+                    lx + 5, ly + 8, 0xFFB8A2B2, false);
+        } else {
+            for (int row = 0; row < TRANSFER_VISIBLE_ROWS; row++) {
+                int idx = transferModScroll + row;
+                if (idx >= transferModEntries.size()) {
+                    break;
+                }
+                var entry = transferModEntries.get(idx);
+                int ry = ly + 1 + row * TRANSFER_ROW_H;
+                boolean checked = selectedTransferMods.contains(entry.modId());
+                boolean hov = MultiblockGuiDraw.isInside(mouseX, mouseY, lx + 1, ry, rowW, TRANSFER_ROW_H);
+                int rowBg = hov ? 0xFF472840 : (row % 2 == 0 ? ROW_EVEN : ROW_ODD);
+                g.fill(lx + 1, ry, lx + 1 + rowW, ry + TRANSFER_ROW_H, rowBg);
+
+                // Crisp 10x10 checkbox with pixel checkmark
+                int cbX = lx + 4;
+                int cbY = ry + 2;
+                int cbBorder = checked ? 0xFF88FFB0 : (hov ? 0xFFD98AB8 : 0xFF7A5A70);
+                int cbFill = checked ? 0xFF1E4A35 : 0xFF1B101A;
+                g.fill(cbX, cbY, cbX + 10, cbY + 10, cbBorder);
+                g.fill(cbX + 1, cbY + 1, cbX + 9, cbY + 9, cbFill);
+                if (checked) {
+                    int chk = 0xFF9EFFBE;
+                    g.fill(cbX + 2, cbY + 5, cbX + 3, cbY + 7, chk);
+                    g.fill(cbX + 3, cbY + 6, cbX + 4, cbY + 8, chk);
+                    g.fill(cbX + 4, cbY + 5, cbX + 5, cbY + 7, chk);
+                    g.fill(cbX + 5, cbY + 4, cbX + 6, cbY + 6, chk);
+                    g.fill(cbX + 6, cbY + 3, cbX + 7, cbY + 5, chk);
+                    g.fill(cbX + 7, cbY + 2, cbX + 8, cbY + 4, chk);
+                }
+
+                String name = resolveModEntryLabel(entry);
+                int nameColor = checked ? 0xFFFFF4FA : 0xFFB09BA8;
+                g.drawString(font, MultiblockGuiDraw.truncPx(font, name, rowW - 19),
+                        lx + 17, ry + 3, nameColor, checked);
+            }
+            if (hasScroll) {
+                MultiblockGuiDraw.drawScrollbar(g, lx + TRANSFER_LIST_W - 6, ly + 2, TRANSFER_LIST_H - 4,
+                        transferModEntries.size(), TRANSFER_VISIBLE_ROWS, transferModScroll,
+                        0xFF160B14, 0xFFFFA8DC, 0xFFD96EA4);
+            }
+        }
+
+        // Rate label (Transfer rate box renders on top via Screen widgets)
         g.drawString(font, MultiblockGuiDraw.truncPx(font,
-                Component.translatable("gui.sakuramemorial.wonderland.transfer.rate_label").getString(), 88),
-                px + 6, py + 43, TEXT_DARK, false);
+                Component.translatable("gui.sakuramemorial.wonderland.transfer.rate_label").getString(), 96),
+                px + 6, py + TRANSFER_RATE_Y + 3, TEXT_DARK, false);
+
+        // Execute transfer button
         int bx = px + 6;
-        int by = py + 62;
+        int by = py + TRANSFER_BTN_Y;
         int bw = TRANSFER_PANEL_W - 12;
-        int bh = 16;
-        boolean hov = MultiblockGuiDraw.isInside(mouseX, mouseY, bx, by, bw, bh);
-        MultiblockGuiDraw.drawLightButton(g, font, bx, by, bw, bh,
+        boolean canRun = !selectedTransferMods.isEmpty();
+        boolean hov = canRun && MultiblockGuiDraw.isInside(mouseX, mouseY, bx, by, bw, TRANSFER_BTN_H);
+        MultiblockGuiDraw.drawLightButton(g, font, bx, by, bw, TRANSFER_BTN_H,
                 Component.translatable("gui.sakuramemorial.wonderland.transfer.btn").getString(),
-                hov, false, t.accent(), TEXT_DARK);
+                hov, canRun, canRun ? t.accent() : 0xFF8C7A86, canRun ? TEXT_DARK : 0xFF6B5D68);
     }
 
     private void renderStatusSection(GuiGraphics g) {
@@ -453,7 +575,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         }
 
         // 2. Catalysis + Illegal Patterns status pills
-        boolean catDisabled = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L;
+        boolean catDisabled = SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L;
         boolean catOn = !catDisabled && menu.isCatalysisEnabled();
         String catState = Component.translatable(catDisabled
                 ? "gui.sakuramemorial.wonderland.catalysis.disabled"
@@ -477,10 +599,10 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
                 illColor, illColor, 1.0F);
 
         // 3. Sakura Memorial Byproduct Progress Bar (hidden when configured amount <= 0)
-        long bypAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductSakuraAmount();
+        long bypAmt = SakuraServerConfig.getWonderlandByproductSakuraAmount();
         if (bypAmt > 0L) {
             int bypInterval = Math.max(1,
-                    com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductCraftInterval());
+                    SakuraServerConfig.getWonderlandByproductCraftInterval());
             double bypRatio = Math.min(1.0, (double) menu.getCraftAccumulator() / bypInterval);
             String byproductTxt = Component.translatable("gui.sakuramemorial.wonderland.jade.byproduct",
                     menu.getCraftAccumulator(),
@@ -543,9 +665,9 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             if (barW > 0) g.fill(x + 4, ry + ROW_H - 2, x + 4 + barW, ry + ROW_H, barColor);
 
             if (!task.displayIcon().isEmpty()) {
-                appeng.api.stacks.GenericStack unwrapped = appeng.api.stacks.GenericStack.unwrapItemStack(task.displayIcon());
+                GenericStack unwrapped = GenericStack.unwrapItemStack(task.displayIcon());
                 if (unwrapped != null && unwrapped.what() != null && minecraft != null) {
-                    appeng.api.client.AEKeyRendering.drawInGui(minecraft, g, x + 6, ry + 1, unwrapped.what());
+                    AEKeyRendering.drawInGui(minecraft, g, x + 6, ry + 1, unwrapped.what());
                 } else {
                     g.renderFakeItem(task.displayIcon(), x + 6, ry + 1);
                 }
@@ -576,17 +698,87 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         scrollOffset = Mth.clamp((int) Math.round(frac * maxScroll), 0, maxScroll);
     }
 
+    private void scrollTransferFromMouseY(double mouseY) {
+        int maxScroll = Math.max(0, transferModEntries.size() - TRANSFER_VISIBLE_ROWS);
+        if (maxScroll <= 0) {
+            transferModScroll = 0;
+            return;
+        }
+        transferModScroll = MultiblockGuiDraw.scrollbarOffsetFromMouseY(
+                mouseY, transferPopupY + TRANSFER_LIST_Y + 2, TRANSFER_LIST_H - 4,
+                transferModEntries.size(), TRANSFER_VISIBLE_ROWS);
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (transferPopupOpen) {
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, transferPopupX, transferPopupY, TRANSFER_PANEL_W, TRANSFER_PANEL_H)) {
-                if (button == 0 && MultiblockGuiDraw.isInside(mouseX, mouseY,
-                        transferPopupX + 6, transferPopupY + 61, TRANSFER_PANEL_W - 12, 15)) {
-                    PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
-                            menu.containerId, ControlSakuraWonderlandPayload.ACTION_TRANSFER_PATTERNS,
-                            buildTransferPayloadValue()));
-                    setTransferPopupOpen(false);
-                    return true;
+                if (button == 0) {
+                    int px = transferPopupX;
+                    int py = transferPopupY;
+                    // Quick utility buttons: All / Default / Clear
+                    int utilY = py + 19;
+                    int utilW = 54;
+                    int utilGap = 3;
+                    int utilH = 13;
+                    int btnAllX = px + 6;
+                    int btnDefX = btnAllX + utilW + utilGap;
+                    int btnClrX = btnDefX + utilW + utilGap;
+                    if (MultiblockGuiDraw.isInside(mouseX, mouseY, btnAllX, utilY, utilW, utilH)) {
+                        selectedTransferMods.clear();
+                        for (var e : transferModEntries) {
+                            selectedTransferMods.add(e.modId());
+                        }
+                        persistTransferConfigToServer();
+                        return true;
+                    }
+                    if (MultiblockGuiDraw.isInside(mouseX, mouseY, btnDefX, utilY, utilW, utilH)) {
+                        selectedTransferMods.clear();
+                        selectedTransferMods.addAll(WonderlandTransferModHelper.getDefaultSelectedModIds());
+                        persistTransferConfigToServer();
+                        return true;
+                    }
+                    if (MultiblockGuiDraw.isInside(mouseX, mouseY, btnClrX, utilY, utilW, utilH)) {
+                        selectedTransferMods.clear();
+                        persistTransferConfigToServer();
+                        return true;
+                    }
+
+                    // Checklist scrollbar drag
+                    int lx = px + TRANSFER_LIST_X;
+                    int ly = py + TRANSFER_LIST_Y;
+                    boolean hasScroll = transferModEntries.size() > TRANSFER_VISIBLE_ROWS;
+                    if (hasScroll && MultiblockGuiDraw.isScrollbarHit(mouseX, mouseY,
+                            lx + TRANSFER_LIST_W - 6, ly + 2, TRANSFER_LIST_H - 4)) {
+                        draggingTransferScrollbar = true;
+                        scrollTransferFromMouseY(mouseY);
+                        return true;
+                    }
+
+                    // Checklist row checkbox toggle
+                    int rowW = TRANSFER_LIST_W - (hasScroll ? 9 : 2);
+                    if (MultiblockGuiDraw.isInside(mouseX, mouseY, lx + 1, ly + 1, rowW, TRANSFER_VISIBLE_ROWS * TRANSFER_ROW_H)) {
+                        int relRow = (int) ((mouseY - (ly + 1)) / TRANSFER_ROW_H);
+                        int idx = transferModScroll + relRow;
+                        if (idx >= 0 && idx < transferModEntries.size()) {
+                            String modId = transferModEntries.get(idx).modId();
+                            if (!selectedTransferMods.remove(modId)) {
+                                selectedTransferMods.add(modId);
+                            }
+                            persistTransferConfigToServer();
+                            return true;
+                        }
+                    }
+
+                    // Execute Transfer button
+                    if (!selectedTransferMods.isEmpty() && MultiblockGuiDraw.isInside(mouseX, mouseY,
+                            px + 6, py + TRANSFER_BTN_Y, TRANSFER_PANEL_W - 12, TRANSFER_BTN_H)) {
+                        PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
+                                menu.containerId, ControlSakuraWonderlandPayload.ACTION_TRANSFER_PATTERNS,
+                                buildTransferPayloadValue()));
+                        setTransferPopupOpen(false);
+                        return true;
+                    }
                 }
                 return super.mouseClicked(mouseX, mouseY, button);
             } else if (!MultiblockGuiDraw.isInside(mouseX, mouseY, getTabX(), topPos + tabTransferY(),
@@ -618,7 +810,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabModelY(), sz, sz)) {
                 PacketDistributor.sendToServer(
-                        new com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload(menu.containerId));
+                        new ToggleMultiblockCustomModelPayload(menu.containerId));
                 return true;
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabReserveY(), sz, sz) && reservePopup != null) {
@@ -630,10 +822,10 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
                 setTransferPopupOpen(!transferPopupOpen);
                 return true;
             }
-            // Allow clicking EITHER sidebar icon OR middle-band Catalysis/Illegal pill shortcuts!
+            // Handle clicks on both sidebar buttons and center Catalysis/Illegal status pills
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabCatY(), sz, sz)
                     || MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + BODY_X + 6, topPos + MID_Y + 20, 106, 12)) {
-                if (com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
+                if (SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
                     return true;
                 }
                 PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
@@ -658,6 +850,10 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
 
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
+        if (draggingTransferScrollbar && button == 0) {
+            scrollTransferFromMouseY(mouseY);
+            return true;
+        }
         if (draggingScrollbar && button == 0) {
             scrollFromMouseY(mouseY);
             return true;
@@ -667,33 +863,34 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
 
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        draggingTransferScrollbar = false;
         draggingScrollbar = false;
         return super.mouseReleased(mouseX, mouseY, button);
     }
 
     @Override
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-        if (transferPopupOpen && ((transferWhitelistBox != null && transferWhitelistBox.isFocused())
-                || (transferRateBox != null && transferRateBox.isFocused()))) {
+        if (transferPopupOpen && transferRateBox != null && transferRateBox.isFocused()) {
             if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
                 setTransferPopupOpen(false);
                 return true;
             }
             if (keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ENTER || keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_KP_ENTER) {
-                PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
-                        menu.containerId, ControlSakuraWonderlandPayload.ACTION_TRANSFER_PATTERNS,
-                        buildTransferPayloadValue()));
-                setTransferPopupOpen(false);
+                if (!selectedTransferMods.isEmpty()) {
+                    PacketDistributor.sendToServer(new ControlSakuraWonderlandPayload(
+                            menu.containerId, ControlSakuraWonderlandPayload.ACTION_TRANSFER_PATTERNS,
+                            buildTransferPayloadValue()));
+                    setTransferPopupOpen(false);
+                }
                 return true;
             }
-            if (transferWhitelistBox != null && transferWhitelistBox.isFocused()
-                    && transferWhitelistBox.keyPressed(keyCode, scanCode, modifiers)) {
+            if (transferRateBox.keyPressed(keyCode, scanCode, modifiers)) {
                 return true;
             }
-            if (transferRateBox != null && transferRateBox.isFocused()
-                    && transferRateBox.keyPressed(keyCode, scanCode, modifiers)) {
-                return true;
-            }
+            return true;
+        }
+        if (transferPopupOpen && keyCode == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+            setTransferPopupOpen(false);
             return true;
         }
         if (reservePopup != null && reservePopup.isOpen() && reservePopup.keyPressed(keyCode, scanCode, modifiers)) {
@@ -720,6 +917,14 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (transferPopupOpen && MultiblockGuiDraw.isInside(mouseX, mouseY,
+                transferPopupX, transferPopupY, TRANSFER_PANEL_W, TRANSFER_PANEL_H)) {
+            int maxModScroll = Math.max(0, transferModEntries.size() - TRANSFER_VISIBLE_ROWS);
+            if (maxModScroll > 0) {
+                transferModScroll = Mth.clamp(transferModScroll - (scrollY > 0 ? 1 : -1), 0, maxModScroll);
+            }
+            return true;
+        }
         int maxScroll = Math.max(0, menu.getActiveTasks().size() - visibleRows);
         if (maxScroll > 0 && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + BODY_X, topPos + LIST_Y, BODY_W, listH)) {
             scrollOffset = Mth.clamp(scrollOffset - (scrollY > 0 ? 1 : -1), 0, maxScroll);
@@ -742,6 +947,29 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
     }
 
     private void renderCustomTooltips(GuiGraphics g, int mouseX, int mouseY) {
+        if (transferPopupOpen && MultiblockGuiDraw.isInside(mouseX, mouseY,
+                transferPopupX, transferPopupY, TRANSFER_PANEL_W, TRANSFER_PANEL_H)) {
+            int lx = transferPopupX + TRANSFER_LIST_X;
+            int ly = transferPopupY + TRANSFER_LIST_Y;
+            boolean hasScroll = transferModEntries.size() > TRANSFER_VISIBLE_ROWS;
+            int rowW = TRANSFER_LIST_W - (hasScroll ? 9 : 2);
+            if (MultiblockGuiDraw.isInside(mouseX, mouseY, lx + 1, ly + 1, rowW, TRANSFER_VISIBLE_ROWS * TRANSFER_ROW_H)) {
+                int relRow = (int) ((mouseY - (ly + 1)) / TRANSFER_ROW_H);
+                int idx = transferModScroll + relRow;
+                if (idx >= 0 && idx < transferModEntries.size()) {
+                    var entry = transferModEntries.get(idx);
+                    List<Component> tip = new ArrayList<>();
+                    tip.add(Component.literal(resolveModEntryLabel(entry)).withStyle(ChatFormatting.AQUA));
+                    tip.add(Component.literal("ID: " + entry.modId()).withStyle(ChatFormatting.GRAY));
+                    if (entry.defaultEnabled()) {
+                        tip.add(Component.translatable("gui.sakuramemorial.wonderland.transfer.default_tag")
+                                .withStyle(ChatFormatting.LIGHT_PURPLE));
+                    }
+                    g.renderComponentTooltip(font, tip, mouseX, mouseY);
+                }
+            }
+            return;
+        }
         int tx = getTabX();
         int sz = SakuraMachineScreen.HELP_TAB_W;
         if (GuideMeBridge.isLoaded() && MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + TAB_HELP_Y, sz, sz)) {
@@ -782,7 +1010,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
         }
         if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabCatY(), sz, sz)
                 || MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + BODY_X + 6, topPos + MID_Y + 20, 106, 12)) {
-            if (com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
+            if (SakuraServerConfig.getWonderlandCatalysisRimeCost() <= 0L) {
                 g.renderComponentTooltip(font, List.of(
                         Component.translatable("gui.sakuramemorial.wonderland.catalysis.disabled").withStyle(ChatFormatting.RED),
                         Component.translatable("gui.sakuramemorial.wonderland.catalysis.disabled_tip").withStyle(ChatFormatting.GRAY)
@@ -830,10 +1058,10 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             ), mouseX, mouseY);
             return;
         }
-        long bypAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductSakuraAmount();
+        long bypAmt = SakuraServerConfig.getWonderlandByproductSakuraAmount();
         if (bypAmt > 0L && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + BODY_X + 6, topPos + MID_Y + 35, ENERGY_BAR_W, 12)) {
             int bypInterval = Math.max(1,
-                    com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWonderlandByproductCraftInterval());
+                    SakuraServerConfig.getWonderlandByproductCraftInterval());
             g.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.sakuramemorial.wonderland.jade.byproduct",
                             menu.getCraftAccumulator(),
@@ -864,7 +1092,7 @@ public class SakuraWonderlandCoreScreen extends AbstractContainerScreen<SakuraWo
             int ry = listTop + row * (ROW_H + 1);
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, x + 4, ry, BODY_W - 14, ROW_H)) {
                 var t = tasks.get(idx);
-                java.util.List<Component> lines = new java.util.ArrayList<>();
+                List<Component> lines = new ArrayList<>();
                 lines.add(Component.literal(t.displayName()).withStyle(ChatFormatting.LIGHT_PURPLE));
                 lines.add(Component.literal("×" + t.parallelCountStr() + "  (" + t.progressTicks() + " / " + t.totalTicks() + " t)")
                         .withStyle(t.catalyzed() ? ChatFormatting.AQUA : ChatFormatting.GRAY));

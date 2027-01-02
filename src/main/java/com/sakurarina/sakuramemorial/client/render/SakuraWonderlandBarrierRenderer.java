@@ -29,6 +29,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Client-side visual indicator for {@code sakura_wonderland_border_barrier}:
@@ -92,7 +93,7 @@ public final class SakuraWonderlandBarrierRenderer {
             return;
         }
 
-        int maxParticles = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int maxParticles = SakuraClientConfig
                 .getWonderlandBarrierMaxParticlesPerTick();
         if (maxParticles <= 0) {
             return;
@@ -100,7 +101,7 @@ public final class SakuraWonderlandBarrierRenderer {
         RandomSource rand = level.random;
         int pool = Math.min(CACHED_NEARBY_BARRIERS.size(), 160);
         int baseBudget = Math.min(maxParticles, Math.max(pool, 20));
-        int budget = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int budget = SakuraClientConfig
                 .scaleParticleCount(baseBudget, rand);
         for (int i = 0; i < budget; i++) {
             BlockPos bp = CACHED_NEARBY_BARRIERS.get(rand.nextInt(pool));
@@ -109,9 +110,9 @@ public final class SakuraWonderlandBarrierRenderer {
     }
 
     private static void rescanNearbyBarriers(Level level, BlockPos center) {
-        int scanRadius = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int scanRadius = SakuraClientConfig
                 .getWonderlandBarrierScanRadius();
-        int maxRendered = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int maxRendered = SakuraClientConfig
                 .getWonderlandBarrierMaxRendered();
         List<BlockPos> found = new ArrayList<>();
         Block barrier = ModBlocks.SAKURA_WONDERLAND_BORDER_BARRIER.get();
@@ -186,7 +187,7 @@ public final class SakuraWonderlandBarrierRenderer {
         MultiBufferSource.BufferSource bufferSource = mc.renderBuffers().bufferSource();
         VertexConsumer lineVc = bufferSource.getBuffer(RenderType.lines());
 
-        int scanRadius = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int scanRadius = SakuraClientConfig
                 .getWonderlandBarrierScanRadius();
         poseStack.pushPose();
         poseStack.translate(-cam.x, -cam.y, -cam.z);

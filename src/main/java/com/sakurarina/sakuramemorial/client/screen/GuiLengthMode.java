@@ -95,7 +95,7 @@ public enum GuiLengthMode {
     }
 
     /**
-     * Computes vertical breathing offset for fixed-layout GUIs (legacy callers; fixed GUIs should avoid stretching).
+     * Computes vertical spacing offset for legacy fixed-layout GUI callers.
      */
     public int computeMachineExtraHeight(int baseHeight, int viewportHeight) {
         int maxExtra = Math.max(0, viewportHeight - VIEWPORT_MARGIN - baseHeight);

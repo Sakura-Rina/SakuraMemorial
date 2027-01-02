@@ -639,7 +639,7 @@ public class SakuraMemorialInterfaceBlockEntity extends BlockEntity
         for (int i = 0; i < array.length; i++) {
             GenericStack gs = array[i];
             if (gs != null && gs.what() != null && gs.amount() > 0L) {
-                net.minecraft.nbt.Tag encoded = GenericStack.writeTag(registries, gs);
+                Tag encoded = GenericStack.writeTag(registries, gs);
                 if (encoded != null) {
                     CompoundTag entry = new CompoundTag();
                     entry.putInt("Slot", i);

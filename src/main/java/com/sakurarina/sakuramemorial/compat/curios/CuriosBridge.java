@@ -7,6 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
 import net.neoforged.fml.ModList;
 import org.jetbrains.annotations.Nullable;
+import java.util.function.Predicate;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Soft-dependency isolation bridge for Curios API.
@@ -103,12 +105,12 @@ public final class CuriosBridge {
      *       allows the player inside while suppressing its positive &amp; Apotheosis attribute modifiers.</li>
      * </ul>
      */
-    public static net.minecraft.world.item.ItemStack inspectAndSuppressCastleCurios(
+    public static ItemStack inspectAndSuppressCastleCurios(
             @Nullable ServerPlayer player,
-            java.util.function.Predicate<net.minecraft.world.item.ItemStack> isPureStack
+            Predicate<ItemStack> isPureStack
     ) {
         if (!isLoaded() || player == null) {
-            return net.minecraft.world.item.ItemStack.EMPTY;
+            return ItemStack.EMPTY;
         }
         return CuriosCompat.inspectAndSuppressCastleCurios(player, isPureStack);
     }

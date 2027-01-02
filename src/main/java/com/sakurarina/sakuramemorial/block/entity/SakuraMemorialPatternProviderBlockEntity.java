@@ -62,6 +62,7 @@ import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import appeng.api.networking.security.IActionHost;
 
 /**
  * High-capacity (54-slot) native AE2 Pattern Provider for Sakura Memorial.
@@ -198,7 +199,7 @@ public class SakuraMemorialPatternProviderBlockEntity extends BlockEntity
     }
 
     @Nullable
-    private appeng.api.networking.security.IActionHost getGridNodeIfPresent() {
+    private IActionHost getGridNodeIfPresent() {
         return () -> mainNode.getNode();
     }
 
@@ -1143,7 +1144,7 @@ public class SakuraMemorialPatternProviderBlockEntity extends BlockEntity
 
         ListTag expList = new ListTag();
         for (var entry : expectedOutputs.entrySet()) {
-            net.minecraft.nbt.Tag encoded = GenericStack.writeTag(registries, new GenericStack(entry.getKey(), entry.getValue()));
+            Tag encoded = GenericStack.writeTag(registries, new GenericStack(entry.getKey(), entry.getValue()));
             if (encoded != null) {
                 CompoundTag ct = new CompoundTag();
                 ct.put("Stack", encoded);

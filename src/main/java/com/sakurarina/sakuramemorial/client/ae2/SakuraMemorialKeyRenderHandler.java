@@ -18,6 +18,7 @@ import net.minecraft.world.level.Level;
 import org.joml.Matrix4f;
 
 import java.util.List;
+import java.util.ArrayList;
 
 /**
  * Client-side AE2 render handler for {@link SakuraMemorialKey} in GUIs and on block faces
@@ -98,7 +99,7 @@ public final class SakuraMemorialKeyRenderHandler implements AEKeyRenderHandler<
 
     @Override
     public List<Component> getTooltip(SakuraMemorialKey stack) {
-        List<Component> lines = new java.util.ArrayList<>();
+        List<Component> lines = new ArrayList<>();
         lines.add(stack.getDisplayName());
         var font = Minecraft.getInstance().font;
         Component desc = Component.translatable(stack.aspect().tooltipKey()).withStyle(ChatFormatting.GRAY);

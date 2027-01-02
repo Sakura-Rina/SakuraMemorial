@@ -67,7 +67,7 @@ item_ids:
 
 ### 1. 绯樱锭（Hizakura Ingot）
 - **物品**：<ItemLink id="sakuramemorial:hizakura_ingot" />（幻忆级以上永冻圣殿，耗能 `65,536,000 AE`）
-- **材料**：原版与 AE2 共 **24 种** 锭、晶体、粉末与硅各 `64` 个（铁锭、铜锭、金锭、下界合金锭、钻石、绿宝石、青金石、下界石英、紫水晶碎片、海晶碎片、海晶砂粒、回响碎片、红石粉、荧石粉、火药、烈焰粉、糖、骨粉、赛特斯石英水晶、充能赛特斯石英水晶、福鲁伊克斯水晶、陨石粉、末影粉、硅），再搭配 `1` 个 <ItemLink id="sakuramemorial:heart_sovereign_core" />。
+- **材料**：繁樱锭与原版、AE2 共 **25 种** 锭、晶体、粉末与硅各 `64` 个（繁樱锭、铁锭、铜锭、金锭、下界合金锭、钻石、绿宝石、青金石、下界石英、紫水晶碎片、海晶碎片、海晶砂粒、回响碎片、红石粉、荧石粉、火药、烈焰粉、糖、骨粉、赛特斯石英水晶、充能赛特斯石英水晶、福鲁伊克斯水晶、陨石粉、末影粉、硅），再搭配 `1` 个 <ItemLink id="sakuramemorial:heart_sovereign_core" />。
 
 ### 2. 幻梦余烬（Ashes of Dream）
 - **物品**：<ItemLink id="sakuramemorial:dream_ashes" />（幻忆级以上永冻圣殿，耗能 `65,536,000 AE`）
@@ -164,7 +164,7 @@ item_ids:
 | [幻忆秘阁](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_item_fathomless" /> ×1 | ×1 | 创世级 |
 | [幻忆秘阁](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_fluid_fathomless" /> ×1 | ×1 | 创世级 |
 | [幻忆秘阁](../multiblocks/mnemosyne_athenaeum.md) | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_special_fathomless" /> ×1 | ×1 | 创世级 |
-| [幻忆秘阁](../multiblocks/mnemosyne_athenaeum.md) *（安装通用机械＋应用机械学时）* | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_genesis" /> | <ItemLink id="sakuramemorial:mnemosyne_athenaeum_storage_chemical_fathomless" /> ×1 | ×1 | 创世级 |
+| [幻忆秘阁](../multiblocks/mnemosyne_athenaeum.md) *（安装通用机械＋应用机械学时）* | **幻忆秘阁创世化学存储单元** | **幻忆秘阁溟瀚化学存储单元** ×1 | ×1 | 创世级 |
 
 ### 2. 创世级满配圣殿配方（共 8 种）
 以下配方皆需于 **创世级满配永冻圣殿** 合成（速度／并行／线程全数为创世级、无空白单元、288 格塞满样板、模块或催化剂单元、前排无输入输出单元）：

@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneAggregateStorage;
 
 /**
  * Unified infinite-supply detection and arithmetic helper for true Creative &amp; Infinity AE2
@@ -242,7 +243,7 @@ public final class InfiniteSupplyHelper {
             }
             return false;
         }
-        if (storage instanceof com.sakurarina.sakuramemorial.multiblock.MnemosyneAggregateStorage agg) {
+        if (storage instanceof MnemosyneAggregateStorage agg) {
             boolean found = false;
             for (var child : agg.getStorages()) {
                 if (child != null && collectInfiniteClassKeys(child, out, depth + 1)) {

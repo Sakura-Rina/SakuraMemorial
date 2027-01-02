@@ -70,7 +70,7 @@ final class MeRequesterCompat {
     private static Method mReqUpdateBatch;
     private static Method mStateType;
 
-    // Tracks our own shadow RequesterBlockEntity instances so we never list them as "external"
+    // Tracks Mnemosyne shadow RequesterBlockEntity instances to exclude them from external requester scans
     private static final Set<Object> SHADOW_INSTANCES =
             Collections.synchronizedSet(Collections.newSetFromMap(new IdentityHashMap<>()));
 
@@ -407,7 +407,7 @@ final class MeRequesterCompat {
                 mReqUpdateBatch.invoke(req, Math.max(1L, unitSnap.batch()));
                 handle.lastMirror[i] = unitSnap;
             } else if (!Objects.equals(shadowSnap, prev)) {
-                // Shadow was edited externally (via ME Requester Terminal!) -> pull into unit
+                // Shadow was edited externally via an ME Requester Terminal -> sync back into unit
                 e.enabled = shadowSnap.enabled();
                 e.target = shadowSnap.key();
                 e.threshold = Math.max(0L, shadowSnap.threshold());

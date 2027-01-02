@@ -35,6 +35,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import net.minecraft.core.component.DataComponents;
 
 /**
  * Master controller block for the endgame <b>Somnium Planisphere</b> (織夢星盤) dynamic-splitting Crafting CPU multiblock.
@@ -115,7 +116,7 @@ public class SomniumPlanisphereControllerBlock extends BaseEntityBlock {
             if (placer instanceof Player player) {
                 ctrl.getMainNode().setOwningPlayer(player);
             }
-            if (stack.has(net.minecraft.core.component.DataComponents.CUSTOM_NAME)) {
+            if (stack.has(DataComponents.CUSTOM_NAME)) {
                 ctrl.setCustomName(stack.getHoverName());
             }
             ctrl.requestValidation();

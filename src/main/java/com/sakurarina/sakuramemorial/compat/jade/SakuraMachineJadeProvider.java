@@ -16,6 +16,8 @@ import snownee.jade.api.config.IPluginConfig;
 import snownee.jade.api.ui.IElementHelper;
 
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineType;
 
 /**
  * Jade tooltip provider for all Sakura Memorial machines.
@@ -65,13 +67,13 @@ public enum SakuraMachineJadeProvider implements IBlockComponentProvider, IServe
                 data.putString("TargetName", be.getActiveTargetName());
             }
             data.putBoolean("GridOnline", be.isGridPowered());
-            if (be.getMachineType() == com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_STARBREAKER) {
+            if (be.getMachineType() == SakuraMachineType.SAKURA_STARBREAKER) {
                 String sbStatus = be.getStarbreakerStatusKey();
                 if (!sbStatus.isEmpty()) {
                     data.putString("StarbreakerStatusKey", sbStatus);
                 }
             }
-            if (be.getMachineType() == com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_GENERATOR) {
+            if (be.getMachineType() == SakuraMachineType.SAKURA_GENERATOR) {
                 data.putBoolean("IsGenerator", true);
                 data.putLong("GenAePerTick", be.getGeneratorAePerTick());
                 data.putInt("GenParallel", be.getGeneratorActiveParallel());
@@ -85,7 +87,7 @@ public enum SakuraMachineJadeProvider implements IBlockComponentProvider, IServe
                 int coolantMultTenths = be.getGeneratorCoolantMultiplierTenths();
                 if (!cool.isEmpty() && coolantMultTenths <= 10) {
                     coolantMultTenths = (int) Math.round(
-                            com.sakurarina.sakuramemorial.machine.GeneratorFuelHelper.getCoolantMultiplier(cool) * 10.0);
+                            GeneratorFuelHelper.getCoolantMultiplier(cool) * 10.0);
                 }
                 if (coolantMultTenths > 10 || !cool.isEmpty()) {
                     data.putInt("GenCoolantMultTenths", Math.max(10, coolantMultTenths));

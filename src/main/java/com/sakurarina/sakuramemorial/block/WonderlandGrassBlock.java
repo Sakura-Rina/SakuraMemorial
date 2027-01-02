@@ -11,6 +11,7 @@ import net.minecraft.world.level.block.SnowLayerBlock;
 import net.minecraft.world.level.block.SpreadingSnowyDirtBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LightEngine;
+import com.mojang.serialization.MapCodec;
 
 /**
  * Lush emerald-mint grass block native to Alice in Wonderland; spreads onto {@link ModBlocks#WONDERLAND_SOIL}.
@@ -22,7 +23,7 @@ public class WonderlandGrassBlock extends SpreadingSnowyDirtBlock {
     }
 
     @Override
-    protected com.mojang.serialization.MapCodec<? extends SpreadingSnowyDirtBlock> codec() {
+    protected MapCodec<? extends SpreadingSnowyDirtBlock> codec() {
         return simpleCodec(WonderlandGrassBlock::new);
     }
 

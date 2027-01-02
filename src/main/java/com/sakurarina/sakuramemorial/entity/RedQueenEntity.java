@@ -14,6 +14,9 @@ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * The brisk Red Queen of the Looking-Glass Chessboard — challenges players to the
@@ -35,7 +38,7 @@ public class RedQueenEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.05D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.05D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.05D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -50,8 +53,8 @@ public class RedQueenEntity extends PathfinderMob {
     }
 
     @Override
-    protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.CHESS_QUEEN_DEATH.get();
+    protected SoundEvent getDeathSound() {
+        return ModSounds.CHESS_QUEEN_DEATH.get();
     }
 
     @Override

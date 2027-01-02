@@ -80,6 +80,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import net.minecraft.core.component.DataComponentMap;
 
 /**
  * The Queen of Hearts ({@code sakuramemorial:queen_of_hearts}) — Royal Endgame Boss of Alice in Wonderland.
@@ -170,7 +171,7 @@ public class QueenOfHeartsEntity extends Monster {
 
     public QueenOfHeartsEntity(EntityType<? extends QueenOfHeartsEntity> type, Level level) {
         super(type, level);
-        this.xpReward = 0; // We award 500 XP explicitly only on legitimate kills
+        this.xpReward = 0; // Award 500 XP only on legitimate defeat
         this.setPersistenceRequired();
         this.bossEvent.setDarkenScreen(false);
         this.bossEvent.setPlayBossMusic(false);
@@ -1196,7 +1197,7 @@ public class QueenOfHeartsEntity extends Monster {
     @Override
     protected void dropAllDeathLoot(ServerLevel sl, DamageSource source) {
         if (this.cheatedKill) {
-            return; // ZERO drops, ZERO XP on /kill cheat!
+            return; // Suppress drops and XP on /kill
         }
         List<Item> cardPool = List.of(
                 ModItems.MEMORIAL_ACCELERATION_CARD.get(),
@@ -1235,7 +1236,7 @@ public class QueenOfHeartsEntity extends Monster {
         }
 
         if (sl.getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-            chest.setComponents(net.minecraft.core.component.DataComponentMap.builder()
+            chest.setComponents(DataComponentMap.builder()
                     .addAll(chest.components())
                     .set(DataComponents.CUSTOM_NAME, Component.translatable("container.sakuramemorial.queen_victory_chest"))
                     .build());

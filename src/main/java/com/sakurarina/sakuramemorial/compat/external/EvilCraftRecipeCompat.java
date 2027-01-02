@@ -23,6 +23,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Pure-reflection EvilCraft (evilcraft) recipe adapter (zero compile-time dependency).
@@ -168,7 +169,7 @@ public final class EvilCraftRecipeCompat {
                 results.add(new SakuraJeiRecipe(
                         SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.FLUID_TO_SOLID,
                         fn, Optional.empty(), inputs,
-                        reqFluid.isEmpty() ? Optional.empty() : Optional.of(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(reqFluid)),
+                        reqFluid.isEmpty() ? Optional.empty() : Optional.of(SizedFluidIngredient.of(reqFluid)),
                         List.of(out), Optional.empty(),
                         1600.0, 40, null, null
                 ).withRecipeId(holder.id()));

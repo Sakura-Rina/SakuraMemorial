@@ -8,6 +8,7 @@ import net.neoforged.fml.loading.FMLEnvironment;
 
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.client.gui.screens.Screen;
 
 /**
  * Tooltip image component for displaying Infinite Storage Cells and Mnemosyne Infinite Units'
@@ -36,7 +37,7 @@ public record InfiniteResourceTooltipComponent(List<AEKey> keys, int columns, bo
 
     private static final class ClientShiftCheck {
         private static boolean isShiftDown() {
-            return net.minecraft.client.gui.screens.Screen.hasShiftDown();
+            return Screen.hasShiftDown();
         }
     }
 }

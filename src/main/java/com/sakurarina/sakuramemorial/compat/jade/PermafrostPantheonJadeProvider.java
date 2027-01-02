@@ -20,6 +20,8 @@ import snownee.jade.api.ui.IElementHelper;
 
 import java.math.BigInteger;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe;
 
 /**
  * Jade tooltip provider for the Permafrost Pantheon Controller and ALL Permafrost Pantheon units.
@@ -65,10 +67,10 @@ public enum PermafrostPantheonJadeProvider implements IBlockComponentProvider, I
                 data.putInt("ParallelRank", ctrl.getParallelTier().rank());
                 data.putInt("ThreadRank", ctrl.getThreadTier().rank());
                 data.putBoolean("FullFathomless", ctrl.meetsRequirement(
-                        com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT,
+                        PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT,
                         PermafrostPantheonTier.FATHOMLESS));
                 data.putBoolean("FullGenesis", ctrl.meetsRequirement(
-                        com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT,
+                        PermafrostPantheonRecipe.Requirement.GENESIS_STRICT,
                         PermafrostPantheonTier.GENESIS));
                 data.putInt("ActiveThreads", ctrl.getActiveThreadCount());
                 data.putString("MaxThreadsStr", PermafrostPantheonTier.formatThreads(ctrl.getEffectiveMaxThreads()));
@@ -86,9 +88,9 @@ public enum PermafrostPantheonJadeProvider implements IBlockComponentProvider, I
                 data.putString("MinReservedAe", ctrl.getMinReservedAeEnergy().toString());
                 data.putString("ByproductCraftAccum", ctrl.getCompletedCraftByproductAccumulator().toString());
                 data.putInt("ByproductCraftInterval",
-                        Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductCraftInterval()));
+                        Math.max(1, SakuraServerConfig.getPantheonByproductCraftInterval()));
                 data.putLong("ByproductDevotionAmt",
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductDevotionAmount());
+                        SakuraServerConfig.getPantheonByproductDevotionAmount());
                 data.putBoolean("HasMultUnit", ctrl.hasEffectiveMultiplicationUnit());
                 data.putBoolean("HasMatrixUnit", ctrl.hasEffectiveLightningMatrixUnit());
             } else if (ctrl.getLastFailureReason() != null) {

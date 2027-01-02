@@ -60,6 +60,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.block.WonderlandMushroomPlantBlock;
+import com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat;
 
 /**
  * Dynamic, tag- and block-class-driven plant cultivation registry for Sakura Germinator's
@@ -264,25 +267,25 @@ public final class PlantCultivationRegistry {
                 1600.0,
                 120
         ));
-        map.put(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(), new PlantPlan(
-                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(),
+        map.put(ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(), new PlantPlan(
+                ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(),
                 List.of(
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(), 4),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_BLUE_MUSHROOM_BLOCK.asItem(), 4),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_MUSHROOM_STEM.asItem(), 2),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SPORE_LANTERN.asItem(), 1)
+                        new ItemStack(ModBlocks.WONDERLAND_BLUE_MUSHROOM.asItem(), 4),
+                        new ItemStack(ModBlocks.WONDERLAND_BLUE_MUSHROOM_BLOCK.asItem(), 4),
+                        new ItemStack(ModBlocks.WONDERLAND_MUSHROOM_STEM.asItem(), 2),
+                        new ItemStack(ModBlocks.WONDERLAND_SPORE_LANTERN.asItem(), 1)
                 ),
                 500,
                 1800.0,
                 120
         ));
-        map.put(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(), new PlantPlan(
-                com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(),
+        map.put(ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(), new PlantPlan(
+                ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(),
                 List.of(
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(), 4),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_PINK_MUSHROOM_BLOCK.asItem(), 4),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_MUSHROOM_STEM.asItem(), 2),
-                        new ItemStack(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_SPORE_LANTERN.asItem(), 1)
+                        new ItemStack(ModBlocks.WONDERLAND_PINK_MUSHROOM.asItem(), 4),
+                        new ItemStack(ModBlocks.WONDERLAND_PINK_MUSHROOM_BLOCK.asItem(), 4),
+                        new ItemStack(ModBlocks.WONDERLAND_MUSHROOM_STEM.asItem(), 2),
+                        new ItemStack(ModBlocks.WONDERLAND_SPORE_LANTERN.asItem(), 1)
                 ),
                 500,
                 1800.0,
@@ -421,7 +424,7 @@ public final class PlantCultivationRegistry {
         }
 
         // 4. Mystical Agriculture & Mystical Agradditions crops (seed -> 2x essence)
-        com.sakurarina.sakuramemorial.compat.external.MysticalAgricultureRecipeCompat.registerCropsInto(map);
+        MysticalAgricultureRecipeCompat.registerCropsInto(map);
 
         return Collections.unmodifiableMap(map);
     }
@@ -451,7 +454,7 @@ public final class PlantCultivationRegistry {
                     || b instanceof BambooSaplingBlock
                     || b instanceof KelpBlock
                     || b instanceof MushroomBlock
-                    || b instanceof com.sakurarina.sakuramemorial.block.WonderlandMushroomPlantBlock
+                    || b instanceof WonderlandMushroomPlantBlock
                     || b instanceof ChorusFlowerBlock
                     || b instanceof CaveVinesBlock
                     || b instanceof CaveVinesPlantBlock) {

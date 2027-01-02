@@ -15,6 +15,8 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.CustomData;
 
 import java.util.List;
+import java.util.Locale;
+import net.minecraft.nbt.Tag;
 
 /**
  * BlockItem for 4-tier Sakura Memorial Energy Cells.
@@ -56,7 +58,7 @@ public class SakuraEnergyCellBlockItem extends BlockItem implements IAEItemPower
             return 0L;
         }
         var tag = data.copyTag();
-        if (tag.contains(TAG_STORED_AE, net.minecraft.nbt.Tag.TAG_LONG)) {
+        if (tag.contains(TAG_STORED_AE, Tag.TAG_LONG)) {
             return Math.max(0L, tag.getLong(TAG_STORED_AE));
         }
         return Math.max(0L, Math.round(tag.getDouble(TAG_STORED_AE)));
@@ -159,7 +161,7 @@ public class SakuraEnergyCellBlockItem extends BlockItem implements IAEItemPower
                 "gui.sakuramemorial.energy_cell.stored",
                 SakuraEnergyCellTier.formatEnergyLong(stored),
                 SakuraEnergyCellTier.formatEnergyLong(max),
-                String.format(java.util.Locale.ROOT, "%.1f%%", pct)
+                String.format(Locale.ROOT, "%.1f%%", pct)
         ).withStyle(ChatFormatting.AQUA));
     }
 }

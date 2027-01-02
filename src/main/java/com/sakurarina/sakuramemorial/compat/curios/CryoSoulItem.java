@@ -38,6 +38,7 @@ import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Cryo-Soul (仙劍冰魂) — Curios soft-dependency companion accessory for Icy.
@@ -163,7 +164,7 @@ public class CryoSoulItem extends Item implements ICurioItem, IAEItemPowerStorag
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int pulseInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int pulseInterval = SakuraServerConfig
                 .getWirelessRefillIntervalTicks();
         if (serverLevel.getGameTime() % pulseInterval != 0) {
             return;
@@ -185,7 +186,7 @@ public class CryoSoulItem extends Item implements ICurioItem, IAEItemPowerStorag
             return;
         }
 
-        double refillAe = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double refillAe = SakuraServerConfig
                 .computeWirelessAeRefillPerPulse(MAX_POWER);
         double needed = Math.min(MAX_POWER - currentPower, refillAe);
         double extracted = grid.getEnergyService().extractAEPower(needed, Actionable.MODULATE, PowerMultiplier.CONFIG);

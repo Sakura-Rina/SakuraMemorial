@@ -36,6 +36,9 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import net.minecraft.core.particles.ParticleTypes;
 
 /**
  * Master controller block of the <b>Mnemosyne Athenaeum</b> (幻憶秘閣).
@@ -122,7 +125,7 @@ public class MnemosyneAthenaeumCoreBlock extends BaseEntityBlock {
         // Direct right-click with Wireless Mnemosyne Terminal (when ae2wtlib installed) binds cross-dimension infinite access
         if (ModItems.WIRELESS_MNEMOSYNE_TERMINAL != null && stack.is(ModItems.WIRELESS_MNEMOSYNE_TERMINAL.get())) {
             if (!level.isClientSide) {
-                com.sakurarina.sakuramemorial.compat.ae2wtlib.Ae2WtLibBridge.bindToCore(stack, level, pos);
+                Ae2WtLibBridge.bindToCore(stack, level, pos);
                 player.displayClientMessage(
                         Component.translatable("message.sakuramemorial.mnemosyne_terminal.bound_core",
                                 pos.getX(), pos.getY(), pos.getZ()),
@@ -166,12 +169,12 @@ public class MnemosyneAthenaeumCoreBlock extends BaseEntityBlock {
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
         if (state.getValue(ONLINE) && random.nextInt(4) == 0) {
-            int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(1, random);
+            int count = SakuraClientConfig.scaleParticleCount(1, random);
             for (int i = 0; i < count; i++) {
                 double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
                 double y = pos.getY() + 1.0 + random.nextDouble() * 0.4;
                 double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;
-                level.addParticle(net.minecraft.core.particles.ParticleTypes.CHERRY_LEAVES, x, y, z, 0, 0.01, 0);
+                level.addParticle(ParticleTypes.CHERRY_LEAVES, x, y, z, 0, 0.01, 0);
             }
         }
     }

@@ -25,6 +25,9 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.core.component.DataComponents;
 
 /**
  * Pure-reflection Apotheosis (apotheosis / apothic_enchanting) recipe adapter (zero compile-time dependency).
@@ -84,7 +87,7 @@ public final class ApotheosisRecipeCompat {
 
     private static List<RecipeHolder<?>> collectInfusionHolders(Level level) {
         List<RecipeHolder<?>> out = new ArrayList<>();
-        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Set<ResourceLocation> seen = new HashSet<>();
         boolean foundRegisteredType = false;
         for (String typeId : List.of(
                 "apothic_enchanting:infusion",
@@ -158,7 +161,7 @@ public final class ApotheosisRecipeCompat {
                         continue;
                     }
                     // Prevent infinite re-infusion of already-unbreakable charms
-                    if (isCharmInfusion && slotStack.has(net.minecraft.core.component.DataComponents.UNBREAKABLE)) {
+                    if (isCharmInfusion && slotStack.has(DataComponents.UNBREAKABLE)) {
                         continue;
                     }
 

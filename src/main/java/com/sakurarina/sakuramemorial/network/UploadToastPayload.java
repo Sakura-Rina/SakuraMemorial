@@ -11,6 +11,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.client.screen.UploadToastOverlay;
 
 /**
  * Server -> Client payload that displays a rich interactive pixel-drawn upload Toast
@@ -81,6 +82,6 @@ public record UploadToastPayload(
     }
 
     public static void handle(UploadToastPayload msg, IPayloadContext ctx) {
-        ctx.enqueueWork(() -> com.sakurarina.sakuramemorial.client.screen.UploadToastOverlay.pushToast(msg));
+        ctx.enqueueWork(() -> UploadToastOverlay.pushToast(msg));
     }
 }

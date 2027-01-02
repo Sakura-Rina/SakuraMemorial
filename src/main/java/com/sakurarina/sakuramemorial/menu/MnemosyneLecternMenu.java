@@ -95,6 +95,18 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import appeng.parts.AEBasePart;
+import com.sakurarina.sakuramemorial.ae2.BigAmountStorageCollector;
+import com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity;
+import com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge;
+import com.sakurarina.sakuramemorial.network.PatternUploadPayloads;
+import com.sakurarina.sakuramemorial.network.UploadToastPayload;
+import java.util.LinkedHashMap;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.world.item.component.MapPostProcessing;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
 
 /**
  * Wide AE2-native 13-tab Omniterminal menu extending {@link MEStorageMenu}
@@ -234,8 +246,8 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
     private int patternAccessShowMode = 0; // 0 = VISIBLE, 1 = NOT_FULL, 2 = ALL
     private final Long2ObjectOpenHashMap<PatternContainer> providerById = new Long2ObjectOpenHashMap<>();
     private final Map<PatternContainer, Long> idByProvider = new IdentityHashMap<>();
-    private final Map<Long, com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity> pantheonUnitById = new HashMap<>();
-    private final Map<com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity, Long> idByPantheonUnit = new IdentityHashMap<>();
+    private final Map<Long, PermafrostPantheonUnitBlockEntity> pantheonUnitById = new HashMap<>();
+    private final Map<PermafrostPantheonUnitBlockEntity, Long> idByPantheonUnit = new IdentityHashMap<>();
     private long nextProviderId = 1L;
 
     // Cell Workbench state
@@ -279,7 +291,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         }
 
         // 1. Player 4 Armor Slots + Offhand Slot (always visible alongside player
-        // inventory!)
+        // inventory)
         addSlot(new ArmorSlot(inv, 39, EquipmentSlot.HEAD), MnemosyneSlotSemantics.ARMOR_HELMET);
         addSlot(new ArmorSlot(inv, 38, EquipmentSlot.CHEST), MnemosyneSlotSemantics.ARMOR_CHEST);
         addSlot(new ArmorSlot(inv, 37, EquipmentSlot.LEGS), MnemosyneSlotSemantics.ARMOR_LEGS);
@@ -459,7 +471,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
     private void loadPersistedWorkState() {
         if (mnemosyneHost == null || player.level().isClientSide)
             return;
-        net.minecraft.nbt.CompoundTag tag = mnemosyneHost.getPersistedWorkState();
+        CompoundTag tag = mnemosyneHost.getPersistedWorkState();
         if (tag == null || tag.isEmpty())
             return;
         HolderLookup.Provider regs = player.level().registryAccess();
@@ -492,8 +504,8 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             if (tag.contains("LoomIdx")) {
                 this.selectedLoomIndex = Math.max(0, tag.getInt("LoomIdx"));
             }
-            if (tag.contains("PatIn", net.minecraft.nbt.Tag.TAG_LIST)) {
-                var list = tag.getList("PatIn", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            if (tag.contains("PatIn", Tag.TAG_LIST)) {
+                var list = tag.getList("PatIn", Tag.TAG_COMPOUND);
                 for (int i = 0; i < PATTERN_INPUT_SLOTS; i++)
                     patternInputs.set(i, null);
                 for (int i = 0; i < list.size(); i++) {
@@ -507,8 +519,8 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                     }
                 }
             }
-            if (tag.contains("PatOut", net.minecraft.nbt.Tag.TAG_LIST)) {
-                var list = tag.getList("PatOut", net.minecraft.nbt.Tag.TAG_COMPOUND);
+            if (tag.contains("PatOut", Tag.TAG_LIST)) {
+                var list = tag.getList("PatOut", Tag.TAG_COMPOUND);
                 for (int i = 0; i < PATTERN_OUTPUT_SLOTS; i++)
                     patternOutputs.set(i, null);
                 for (int i = 0; i < list.size(); i++) {
@@ -534,9 +546,9 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         if (loadingWorkState || mnemosyneHost == null || player == null || player.level().isClientSide)
             return;
         HolderLookup.Provider regs = player.level().registryAccess();
-        net.minecraft.nbt.CompoundTag tag = mnemosyneHost.getPersistedWorkState();
+        CompoundTag tag = mnemosyneHost.getPersistedWorkState();
         if (tag == null)
-            tag = new net.minecraft.nbt.CompoundTag();
+            tag = new CompoundTag();
 
         saveContainerToTag(tag, "CraftInv", craftInv, 9, regs);
         saveContainerToTag(tag, "PatternSlots", patternSlotInv, 2, regs);
@@ -552,11 +564,11 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         tag.putInt("ScIdx", selectedStonecutterIndex);
         tag.putInt("LoomIdx", selectedLoomIndex);
 
-        var inList = new net.minecraft.nbt.ListTag();
+        var inList = new ListTag();
         for (int i = 0; i < PATTERN_INPUT_SLOTS; i++) {
             GenericStack gs = patternInputs.get(i);
             if (gs != null && gs.what() != null && gs.amount() > 0L) {
-                var e = new net.minecraft.nbt.CompoundTag();
+                var e = new CompoundTag();
                 e.putInt("S", i);
                 e.put("G", GenericStack.writeTag(regs, gs));
                 inList.add(e);
@@ -564,11 +576,11 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         }
         tag.put("PatIn", inList);
 
-        var outList = new net.minecraft.nbt.ListTag();
+        var outList = new ListTag();
         for (int i = 0; i < PATTERN_OUTPUT_SLOTS; i++) {
             GenericStack gs = patternOutputs.get(i);
             if (gs != null && gs.what() != null && gs.amount() > 0L) {
-                var e = new net.minecraft.nbt.CompoundTag();
+                var e = new CompoundTag();
                 e.putInt("S", i);
                 e.put("G", GenericStack.writeTag(regs, gs));
                 outList.add(e);
@@ -580,13 +592,13 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
     }
 
     private static void saveContainerToTag(
-            net.minecraft.nbt.CompoundTag parent, String key, SimpleContainer inv, int count,
+            CompoundTag parent, String key, SimpleContainer inv, int count,
             HolderLookup.Provider regs) {
-        var list = new net.minecraft.nbt.ListTag();
+        var list = new ListTag();
         for (int i = 0; i < count; i++) {
             ItemStack st = inv.getItem(i);
             if (!st.isEmpty()) {
-                var e = new net.minecraft.nbt.CompoundTag();
+                var e = new CompoundTag();
                 e.putByte("Slot", (byte) i);
                 e.put("Item", st.save(regs));
                 list.add(e);
@@ -600,17 +612,17 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
     }
 
     private static void loadContainerFromTag(
-            net.minecraft.nbt.CompoundTag parent, String key, SimpleContainer inv, int count,
+            CompoundTag parent, String key, SimpleContainer inv, int count,
             HolderLookup.Provider regs) {
         for (int i = 0; i < count; i++)
             inv.setItem(i, ItemStack.EMPTY);
-        if (!parent.contains(key, net.minecraft.nbt.Tag.TAG_LIST))
+        if (!parent.contains(key, Tag.TAG_LIST))
             return;
-        var list = parent.getList(key, net.minecraft.nbt.Tag.TAG_COMPOUND);
+        var list = parent.getList(key, Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             var e = list.getCompound(i);
             int slot = e.getByte("Slot") & 0xFF;
-            if (slot >= 0 && slot < count && e.contains("Item", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            if (slot >= 0 && slot < count && e.contains("Item", Tag.TAG_COMPOUND)) {
                 inv.setItem(slot, ItemStack.parseOptional(regs, e.getCompound("Item")));
             }
         }
@@ -879,8 +891,8 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                 // Merge identical AEKey inputs & outputs (preserving order) so 9x9 Avaritia /
                 // Sakura Fabricator
                 // recipes never lose materials while still supporting up to 81 distinct inputs
-                // & 27 outputs!
-                java.util.LinkedHashMap<AEKey, Long> mergedIn = new java.util.LinkedHashMap<>();
+                // and 27 outputs
+                LinkedHashMap<AEKey, Long> mergedIn = new LinkedHashMap<>();
                 for (GenericStack gs : p.inputs()) {
                     if (gs != null && gs.what() != null && gs.amount() > 0L) {
                         mergedIn.merge(gs.what(), gs.amount(), (a, b) -> {
@@ -895,7 +907,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                         break;
                     patternInputs.set(idx++, new GenericStack(e.getKey(), e.getValue()));
                 }
-                java.util.LinkedHashMap<AEKey, Long> mergedOut = new java.util.LinkedHashMap<>();
+                LinkedHashMap<AEKey, Long> mergedOut = new LinkedHashMap<>();
                 for (GenericStack gs : p.outputs()) {
                     if (gs != null && gs.what() != null && gs.amount() > 0L) {
                         mergedOut.merge(gs.what(), gs.amount(), (a, b) -> {
@@ -1069,7 +1081,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                 if (!cur.isEmpty()) {
                     cur.shrink(1);
                     if (cur.isEmpty()) {
-                        // Try to auto-refill 1 item from ME network!
+                        // Attempt to auto-refill 1 item from the ME network
                         if (me != null && !origCopy.isEmpty()) {
                             AEItemKey k = AEItemKey.of(origCopy);
                             if (k != null && me.extract(k, 1L, Actionable.MODULATE, src) > 0L) {
@@ -1264,7 +1276,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                 && PatternDetailsHelper.isEncodedPattern(existingEncoded);
 
         // Auto-pull Blank Pattern directly from connected ME Network when local blank
-        // slot is empty (vanilla AE2 behavior!)
+        // slot is empty (matches AE2 behavior)
         boolean useLocalBlank = !blank.isEmpty() && AEItems.BLANK_PATTERN.is(blank);
         IGrid grid = resolveGrid();
         MEStorage me = (grid != null && getLinkStatus().connected()) ? grid.getStorageService().getInventory() : null;
@@ -1355,16 +1367,16 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
 
     private void uploadEncodedPattern(ServerPlayer sp, int target) {
         int toastTarget = target == 0
-                ? com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_WONDERLAND
+                ? UploadToastPayload.TARGET_WONDERLAND
                 : (target == 2
-                        ? com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_QUANTUM
-                        : com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_PANTHEON);
+                        ? UploadToastPayload.TARGET_QUANTUM
+                        : UploadToastPayload.TARGET_PANTHEON);
         IGrid grid = resolveGrid();
         if (grid == null) {
             String offlineKey = target == 0
                     ? "message.sakuramemorial.upload.wonderland_offline"
                     : "message.sakuramemorial.upload.pantheon_offline";
-            com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(sp, toastTarget,
+            PatternUploadPayloads.sendUploadFailure(sp, toastTarget,
                     offlineKey);
             return;
         }
@@ -1378,14 +1390,14 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         AEItemKey blankKey = AEItemKey.of(AEItems.BLANK_PATTERN);
 
         // Allow direct one-click Encode & Upload when the encoded slot is empty (still
-        // obeying all upload rules!)
+        // obeying all upload rules)
         if (encoded.isEmpty()) {
             if (!(player.level() instanceof ServerLevel sl)) {
                 return;
             }
             encoded = buildEncodedPatternStack(sl);
             if (encoded.isEmpty()) {
-                com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(
+                PatternUploadPayloads.sendUploadFailure(
                         sp, toastTarget, "message.sakuramemorial.upload.empty");
                 return;
             }
@@ -1393,7 +1405,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             boolean canPullMeBlank = !useLocalBlank && me != null && blankKey != null
                     && me.extract(blankKey, 1L, Actionable.SIMULATE, src) >= 1L;
             if (!useLocalBlank && !canPullMeBlank) {
-                com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(
+                PatternUploadPayloads.sendUploadFailure(
                         sp, toastTarget, "message.sakuramemorial.upload.no_blank_pattern");
                 return;
             }
@@ -1420,20 +1432,20 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
 
         if (target == 0) {
             // Sakura Wonderland upload (unified Toast + failure private Chat)
-            com.sakurarina.sakuramemorial.network.PatternUploadPayloads.executeWonderlandUpload(
+            PatternUploadPayloads.executeWonderlandUpload(
                     sp, grid, encoded, consumeSourcePattern);
         } else if (target == 1) {
             // Permafrost Pantheon smart upload (allows missing module/catalyst, auto-pulls
             // from ME, opens craft UI)
-            com.sakurarina.sakuramemorial.network.PatternUploadPayloads.executePantheonUpload(
+            PatternUploadPayloads.executePantheonUpload(
                     sp, grid, encoded, getLocator(), consumeSourcePattern);
         } else if (target == 2) {
             // Mnemosyne Quantum Crafter Unit upload (strictly molecular-assembler-compatible patterns only)
             var validated = SakuraWonderlandPatternHelper.decodeAndValidate(encoded, sp.level());
             if (validated == null) {
-                com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(
+                PatternUploadPayloads.sendUploadFailure(
                         sp,
-                        com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_QUANTUM,
+                        UploadToastPayload.TARGET_QUANTUM,
                         "message.sakuramemorial.upload.quantum_invalid");
                 return;
             }
@@ -1446,9 +1458,9 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                             if (!entry.pattern.isEmpty()) {
                                 var existingVal = SakuraWonderlandPatternHelper.decodeAndValidate(entry.pattern, sl);
                                 if (existingVal != null && validated.signature().equals(existingVal.signature())) {
-                                    com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(
+                                    PatternUploadPayloads.sendUploadFailure(
                                             sp,
-                                            com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_QUANTUM,
+                                            UploadToastPayload.TARGET_QUANTUM,
                                             "message.sakuramemorial.upload.quantum_duplicate");
                                     return;
                                 }
@@ -1491,14 +1503,14 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                             }
                         }
                     }
-                    com.sakurarina.sakuramemorial.network.PatternUploadPayloads.notifyQuantumUploadSuccess(
+                    PatternUploadPayloads.notifyQuantumUploadSuccess(
                             sp, placedPos, unitFree, totalFree);
                     return;
                 }
             }
-            com.sakurarina.sakuramemorial.network.PatternUploadPayloads.sendUploadFailure(
+            PatternUploadPayloads.sendUploadFailure(
                     sp,
-                    com.sakurarina.sakuramemorial.network.UploadToastPayload.TARGET_QUANTUM,
+                    UploadToastPayload.TARGET_QUANTUM,
                     "message.sakuramemorial.upload.quantum_full");
         }
     }
@@ -1536,8 +1548,8 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             }
         }
 
-        net.minecraft.nbt.CompoundTag workState = mnemosyneHost != null ? mnemosyneHost.getPersistedWorkState() : null;
-        var outcome = com.sakurarina.sakuramemorial.compat.external.AddonPatternConverterBridge.convert(
+        CompoundTag workState = mnemosyneHost != null ? mnemosyneHost.getPersistedWorkState() : null;
+        var outcome = AddonPatternConverterBridge.convert(
                 target, sl, source, workState, isWireless(), forceFromGrid ? null : options);
         if (!outcome.success() || outcome.result().isEmpty()) {
             sp.displayClientMessage(outcome.message().copy().withStyle(ChatFormatting.RED), true);
@@ -1597,7 +1609,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                 pos = be.getBlockPos();
                 if (be.getLevel() != null)
                     dim = be.getLevel().dimension().location().toString();
-            } else if (pc instanceof appeng.parts.AEBasePart part && part.getBlockEntity() != null) {
+            } else if (pc instanceof AEBasePart part && part.getBlockEntity() != null) {
                 BlockEntity be = part.getBlockEntity();
                 pos = be.getBlockPos();
                 if (be.getLevel() != null)
@@ -1639,20 +1651,20 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             idByPantheonUnit.clear();
             return List.of();
         }
-        List<com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity> units = new ArrayList<>();
-        for (var ctrl : grid.getMachines(com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonControllerBlockEntity.class)) {
+        List<PermafrostPantheonUnitBlockEntity> units = new ArrayList<>();
+        for (var ctrl : grid.getMachines(PermafrostPantheonControllerBlockEntity.class)) {
             if (ctrl == null || !ctrl.isFormed() || ctrl.getLevel() == null) {
                 continue;
             }
             Level lvl = ctrl.getLevel();
             for (BlockPos pos : ctrl.getModuleUnitPositions()) {
-                if (lvl.isLoaded(pos) && lvl.getBlockEntity(pos) instanceof com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity u
+                if (lvl.isLoaded(pos) && lvl.getBlockEntity(pos) instanceof PermafrostPantheonUnitBlockEntity u
                         && u.getItemHandler() != null && matchesPantheonUnitShowMode(u)) {
                     units.add(u);
                 }
             }
             for (BlockPos pos : ctrl.getCatalystUnitPositions()) {
-                if (lvl.isLoaded(pos) && lvl.getBlockEntity(pos) instanceof com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity u
+                if (lvl.isLoaded(pos) && lvl.getBlockEntity(pos) instanceof PermafrostPantheonUnitBlockEntity u
                         && u.getItemHandler() != null && matchesPantheonUnitShowMode(u)) {
                     units.add(u);
                 }
@@ -1683,7 +1695,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         return out;
     }
 
-    private boolean matchesPantheonUnitShowMode(com.sakurarina.sakuramemorial.block.entity.PermafrostPantheonUnitBlockEntity unit) {
+    private boolean matchesPantheonUnitShowMode(PermafrostPantheonUnitBlockEntity unit) {
         if (patternAccessShowMode == 1) { // NOT_FULL
             var inv = unit.getItemHandler();
             if (inv == null) return false;
@@ -2428,12 +2440,12 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         }
         if (extra.is(Items.PAPER) && !data.locked && data.scale < 4) {
             ItemStack preview = mapStack.copyWithCount(1);
-            preview.set(DataComponents.MAP_POST_PROCESSING, net.minecraft.world.item.component.MapPostProcessing.SCALE);
+            preview.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.SCALE);
             return preview;
         }
         if (extra.is(Items.GLASS_PANE) && !data.locked) {
             ItemStack preview = mapStack.copyWithCount(1);
-            preview.set(DataComponents.MAP_POST_PROCESSING, net.minecraft.world.item.component.MapPostProcessing.LOCK);
+            preview.set(DataComponents.MAP_POST_PROCESSING, MapPostProcessing.LOCK);
             return preview;
         }
         return ItemStack.EMPTY;
@@ -2498,7 +2510,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
                             taken.remove(DataComponents.MAP_POST_PROCESSING);
                         }
                     }
-                    // Consume BOTH inputs cleanly (fixes dupe bug!)
+                    // Consume both crafting inputs
                     mapStack.shrink(1);
                     extra.shrink(1);
                     p.level().playSound(null, p.blockPosition(), SoundEvents.UI_CARTOGRAPHY_TABLE_TAKE_RESULT,
@@ -2742,7 +2754,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         if (getLinkStatus().connected()) {
             IGrid grid = resolveGrid();
             MEStorage root = grid != null ? grid.getStorageService().getInventory() : this.storage;
-            current = com.sakurarina.sakuramemorial.ae2.BigAmountStorageCollector
+            current = BigAmountStorageCollector
                     .collectOverflowingAmounts(root, getPreviousAvailableStacks());
         } else {
             current = Map.of();
@@ -2867,7 +2879,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
         }
 
         // Loom pattern list (send ResourceLocation IDs so client renders real
-        // BannerPattern icon tiles & localized dye tooltips!)
+        // BannerPattern icon tiles and localized dye tooltips)
         List<String> loomNames = new ArrayList<>();
         if (activeTab == TAB_LOOM) {
             for (Holder<BannerPattern> h : getSelectableLoomPatterns(sp.level(), utilInv.getItem(2))) {
@@ -2944,7 +2956,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             return 1;
         }
         // Otherwise delegate directly to official MEStorageMenu (inserts straight into
-        // ME Network!)
+        // ME Network)
         return super.transferStackToMenu(input);
     }
 
@@ -2972,7 +2984,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             Slot s = slots.get(idx);
             if (s instanceof CraftingOutputSlot && s.hasItem() && !p.level().isClientSide) {
                 // Shift-click crafting result: craft up to 1 full stack iteratively with ME
-                // auto-refill!
+                // auto-refill
                 ItemStack first = s.getItem().copy();
                 int maxStack = first.getMaxStackSize();
                 int craftedTotal = 0;
@@ -3198,7 +3210,7 @@ public class MnemosyneLecternMenu extends MEStorageMenu {
             ItemStack stack = getItem();
             if (!stack.isEmpty() && !p.isCreative()
                     && EnchantmentHelper.has(stack,
-                            net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
+                            EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE)) {
                 return false;
             }
             return super.mayPickup(p);

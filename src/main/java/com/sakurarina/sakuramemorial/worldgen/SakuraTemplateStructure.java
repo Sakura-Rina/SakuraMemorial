@@ -24,6 +24,8 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemp
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.config.SakuraCommonConfig;
+import net.minecraft.core.QuartPos;
 
 /**
  * Dimension-aware modular template {@link Structure} supporting Overworld surface landmarks,
@@ -113,7 +115,7 @@ public final class SakuraTemplateStructure extends Structure {
 
     @Override
     protected Optional<GenerationStub> findGenerationPoint(GenerationContext context) {
-        if (!com.sakurarina.sakuramemorial.config.SakuraCommonConfig.isStructureAllowed(this.template)) {
+        if (!SakuraCommonConfig.isStructureAllowed(this.template)) {
             return Optional.empty();
         }
         Rotation rotation = Rotation.getRandom(context.random());
@@ -157,9 +159,9 @@ public final class SakuraTemplateStructure extends Structure {
             case OVERWORLD_SURFACE -> context.chunkGenerator().getSeaLevel();
         };
         if (!context.validBiome().test(context.chunkGenerator().getBiomeSource().getNoiseBiome(
-                net.minecraft.core.QuartPos.fromBlock(centerX),
-                net.minecraft.core.QuartPos.fromBlock(probeY),
-                net.minecraft.core.QuartPos.fromBlock(centerZ),
+                QuartPos.fromBlock(centerX),
+                QuartPos.fromBlock(probeY),
+                QuartPos.fromBlock(centerZ),
                 context.randomState().sampler()))) {
             return Optional.empty();
         }

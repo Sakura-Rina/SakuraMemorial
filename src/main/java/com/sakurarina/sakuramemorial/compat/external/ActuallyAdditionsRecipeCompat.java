@@ -22,6 +22,11 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
+import java.util.HashSet;
+import java.util.Set;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Isolated soft-dependency adapter for Actually Additions recipes:
@@ -567,9 +572,9 @@ public final class ActuallyAdditionsRecipeCompat {
 
     private static List<RecipeHolder<?>> getEmpowererRecipeHolders(Level level) {
         List<RecipeHolder<?>> out = new ArrayList<>();
-        java.util.Set<ResourceLocation> seen = new java.util.HashSet<>();
+        Set<ResourceLocation> seen = new HashSet<>();
         for (ResourceLocation typeId : List.of(EMPOWER_TYPE_ID, EMPOWERING_TYPE_ID)) {
-            for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+            for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
                 if (seen.add(holder.id())) {
                     out.add(holder);
                 }
@@ -579,7 +584,7 @@ public final class ActuallyAdditionsRecipeCompat {
     }
 
     private static List<Recipe<?>> getRecipesOfType(Level level, ResourceLocation typeId) {
-        List<RecipeHolder<?>> holders = com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString());
+        List<RecipeHolder<?>> holders = GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString());
         List<Recipe<?>> result = new ArrayList<>(holders.size());
         for (RecipeHolder<?> holder : holders) {
             result.add(holder.value());
@@ -589,8 +594,8 @@ public final class ActuallyAdditionsRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient laserMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AA_LASER);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, LASER_TYPE_ID.toString())) {
+        Ingredient laserMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AA_LASER);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, LASER_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "getInput", Ingredient.class);
@@ -622,7 +627,7 @@ public final class ActuallyAdditionsRecipeCompat {
             }
         }
 
-        Ingredient empMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AA_EMPOWERER);
+        Ingredient empMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AA_EMPOWERER);
         for (RecipeHolder<?> holder : getEmpowererRecipeHolders(level)) {
             Recipe<?> recipe = holder.value();
             try {
@@ -654,8 +659,8 @@ public final class ActuallyAdditionsRecipeCompat {
         }
 
         // Crusher (with secondary byproduct chance -> Sakura Disintegrator)
-        Ingredient crusherMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AA_CRUSHING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, CRUSHING_TYPE_ID.toString())) {
+        Ingredient crusherMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AA_CRUSHING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, CRUSHING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "getInput", Ingredient.class);
@@ -698,8 +703,8 @@ public final class ActuallyAdditionsRecipeCompat {
         }
 
         // Canola Press (Item -> Fluid, Sakura Phasor)
-        Ingredient pressMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AA_CANOLA_PRESS);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, PRESSING_TYPE_ID.toString())) {
+        Ingredient pressMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AA_CANOLA_PRESS);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, PRESSING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Ingredient input = invokeMethod(recipe, "getInput", Ingredient.class);
@@ -733,8 +738,8 @@ public final class ActuallyAdditionsRecipeCompat {
         }
 
         // Fermenting Barrel (Fluid -> Fluid, Sakura Phasor)
-        Ingredient fermMod = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AA_FERMENTING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, FERMENTING_TYPE_ID.toString())) {
+        Ingredient fermMod = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AA_FERMENTING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, FERMENTING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 FluidStack inFluid = extractFluidFieldOrMethod(recipe,
@@ -752,7 +757,7 @@ public final class ActuallyAdditionsRecipeCompat {
                         fermMod,
                         Optional.empty(),
                         List.of(),
-                        Optional.of(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(inFluid.getFluid(), inFluid.getAmount())),
+                        Optional.of(SizedFluidIngredient.of(inFluid.getFluid(), inFluid.getAmount())),
                         List.of(),
                         Optional.of(outFluid),
                         extractEnergy(recipe, 1000.0),

@@ -34,6 +34,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
 
 /**
  * Rolling Croquet Hedgehog ball! Whack with the Flamingo Mallet to bowl through enemies
@@ -88,7 +89,7 @@ public class CroquetHedgehogEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.9D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 0.9D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.7D));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
     }

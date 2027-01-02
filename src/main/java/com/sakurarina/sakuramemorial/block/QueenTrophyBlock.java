@@ -22,6 +22,11 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Commemorative glowing crown trophy dropped upon legitimately defeating the
@@ -78,20 +83,20 @@ public class QueenTrophyBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected net.minecraft.world.ItemInteractionResult useItemOn(
-            net.minecraft.world.item.ItemStack stack, BlockState state, Level level, BlockPos pos,
-            Player player, net.minecraft.world.InteractionHand hand, BlockHitResult hitResult) {
-        if (stack.getItem() instanceof net.minecraft.world.item.BlockItem) {
-            return net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+    protected ItemInteractionResult useItemOn(
+            ItemStack stack, BlockState state, Level level, BlockPos pos,
+            Player player, InteractionHand hand, BlockHitResult hitResult) {
+        if (stack.getItem() instanceof BlockItem) {
+            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }
         playCrownChime(level, pos);
-        return net.minecraft.world.ItemInteractionResult.sidedSuccess(level.isClientSide);
+        return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }
 
     private static void playCrownChime(Level level, BlockPos pos) {
         if (!level.isClientSide && level instanceof ServerLevel sl) {
             sl.playSound(null, pos,
-                    com.sakurarina.sakuramemorial.sound.ModSounds.TEASET_CHIME.get(), SoundSource.BLOCKS, 1.0F, 0.92F);
+                    ModSounds.TEASET_CHIME.get(), SoundSource.BLOCKS, 1.0F, 0.92F);
             sl.sendParticles(ParticleTypes.HEART,
                     pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 4, 0.25, 0.2, 0.25, 0.02);
             sl.sendParticles(ParticleTypes.CHERRY_LEAVES,

@@ -32,6 +32,8 @@ import org.joml.Vector3f;
 import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Homing Ice Qi Bolt (追蹤冰氣彈) fired by {@link IcyEntity}.
@@ -294,18 +296,18 @@ public class IcyBoltEntity extends Projectile {
     }
 
     private void spawnClientTrailParticles() {
-        if (com.sakurarina.sakuramemorial.config.SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
+        if (SakuraClientConfig.getParticleDensityMultiplier() <= 0.0) {
             return;
         }
         Vec3 pos = this.position();
         Vec3 vel = this.getDeltaMovement();
-        int mainCount = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int mainCount = SakuraClientConfig
                 .scaleParticleCount(1, this.random);
         for (int i = 0; i < mainCount; i++) {
             this.level().addParticle(ICE_TRAIL_CYAN, pos.x, pos.y, pos.z, -vel.x * 0.08, -vel.y * 0.08, -vel.z * 0.08);
         }
         if (this.tickCount % 2 == 0) {
-            int subCount = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+            int subCount = SakuraClientConfig
                     .scaleParticleCount(1, this.random);
             for (int i = 0; i < subCount; i++) {
                 this.level().addParticle(ParticleTypes.SNOWFLAKE, pos.x, pos.y, pos.z,
@@ -337,7 +339,7 @@ public class IcyBoltEntity extends Projectile {
             boolean hurt = target.hurt(frostSource, this.damage);
             if (hurt && target instanceof LivingEntity living && !(living instanceof IcyEntity) && living.isAlive()) {
                 boolean skipQueenFreeze = living instanceof QueenOfHeartsEntity
-                        && this.getOwner() instanceof net.minecraft.world.entity.player.Player ownerPlayer
+                        && this.getOwner() instanceof Player ownerPlayer
                         && (ownerPlayer.isCreative() || ownerPlayer.isSpectator());
                 if (!skipQueenFreeze) {
                     CryoSaberItem.applyPowderSnowFreeze(serverLevel, living, 60);
@@ -361,7 +363,7 @@ public class IcyBoltEntity extends Projectile {
         serverLevel.sendParticles(ICE_TRAIL_CYAN, loc.x, loc.y, loc.z, 8, 0.18, 0.18, 0.18, 0.0);
         serverLevel.sendParticles(ParticleTypes.SNOWFLAKE, loc.x, loc.y, loc.z, 6, 0.2, 0.2, 0.2, 0.05);
         serverLevel.playSound(null, loc.x, loc.y, loc.z,
-                com.sakurarina.sakuramemorial.sound.ModSounds.ICY_BOLT_HIT.get(), SoundSource.NEUTRAL, 0.55F, 1.05F);
+                ModSounds.ICY_BOLT_HIT.get(), SoundSource.NEUTRAL, 0.55F, 1.05F);
     }
 
     @Override

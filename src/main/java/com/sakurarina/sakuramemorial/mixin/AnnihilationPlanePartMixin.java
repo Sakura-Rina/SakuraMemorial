@@ -25,6 +25,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Optional;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Extends AE2's {@link AnnihilationPlanePart} with:
@@ -97,7 +98,7 @@ public abstract class AnnihilationPlanePartMixin {
         Optional<AnnihilationPlaneHarvestHelper.AirHarvestOutput> airOut =
                 AnnihilationPlaneHarvestHelper.resolveAirHarvest(serverLevel, hostPos, targetPos);
         if (airOut.isPresent()) {
-            int interval = Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks());
+            int interval = Math.max(1, SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks());
             this.sakuramemorial$airHarvestTicks += ticksSinceLastCall;
             if (this.sakuramemorial$airHarvestTicks >= interval) {
                 long cycles = this.sakuramemorial$airHarvestTicks / interval;
@@ -114,7 +115,7 @@ public abstract class AnnihilationPlanePartMixin {
         // Not performing air harvesting -> reset accumulator so stale ticks never leak across block changes
         this.sakuramemorial$airHarvestTicks = 0;
 
-        if (!com.sakurarina.sakuramemorial.config.SakuraServerConfig.isAnnihilationEnableNonAirHarvest()) {
+        if (!SakuraServerConfig.isAnnihilationEnableNonAirHarvest()) {
             return;
         }
 

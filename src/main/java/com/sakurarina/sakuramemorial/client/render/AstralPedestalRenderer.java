@@ -32,6 +32,8 @@ import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.item.CryoSaberItem;
+import net.minecraft.world.item.TieredItem;
 
 /**
  * Custom BlockEntityRenderer for {@link AstralPedestalBlockEntity} following strict 3-tier priority:
@@ -77,8 +79,8 @@ public class AstralPedestalRenderer implements BlockEntityRenderer<AstralPedesta
 
         // Weapons & tools with internal fluid tanks (e.g. Cryo Saber holding Glacial Aether)
         // must render as their actual item model instead of a fluid micro-cube.
-        boolean suppressContainerCube = stack.getItem() instanceof com.sakurarina.sakuramemorial.item.CryoSaberItem
-                || stack.getItem() instanceof net.minecraft.world.item.TieredItem;
+        boolean suppressContainerCube = stack.getItem() instanceof CryoSaberItem
+                || stack.getItem() instanceof TieredItem;
 
         // Priority 1: Non-empty Fluid Container
         FluidVisual fluidVisual = suppressContainerCube ? null : resolveContainedFluid(stack);

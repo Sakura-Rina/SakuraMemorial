@@ -10,7 +10,6 @@ import java.util.function.Supplier;
 /**
  * All functional units of the Permafrost Pantheon multiblock (excluding the Controller itself).
  * Ordered strictly for registration, Creative Mode Tab, JEI, and GuideME ordering.
- * Chemical units and Energy Buffer unit have been removed.
  */
 public enum PermafrostPantheonUnitKind {
     // Core functional units

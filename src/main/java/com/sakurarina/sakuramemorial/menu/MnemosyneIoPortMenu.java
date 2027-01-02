@@ -13,6 +13,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.ItemStackHandler;
 import net.neoforged.neoforge.items.SlotItemHandler;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.network.MnemosynePayloads;
+import java.math.BigInteger;
+import net.minecraft.server.level.ServerLevel;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 public class MnemosyneIoPortMenu extends AbstractContainerMenu {
 
@@ -79,15 +83,15 @@ public class MnemosyneIoPortMenu extends AbstractContainerMenu {
         if (ioPort != null) {
             data.set(0, ioPort.isIoDiskToMe() ? 1 : 0);
             data.set(1, ioPort.isIoThrottled() ? 1 : 0);
-            if (ioPort.getLevel() instanceof net.minecraft.server.level.ServerLevel sl
+            if (ioPort.getLevel() instanceof ServerLevel sl
                     && sl.getGameTime() % 10 == 0) {
                 var core = ioPort.getOwnerCore();
                 String res = core != null ? core.getMinReservedAeEnergy().toString() : "0";
                 for (var player : sl.players()) {
                     if (player.containerMenu == this) {
-                        net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(
+                        PacketDistributor.sendToPlayer(
                                 player,
-                                new com.sakurarina.sakuramemorial.network.MnemosynePayloads.SyncIoGui(
+                                new MnemosynePayloads.SyncIoGui(
                                         containerId,
                                         ioPort.getIoRatePerTickBig().toString(),
                                         ioPort.getIoLastEffectiveRateBig().toString(),
@@ -135,21 +139,21 @@ public class MnemosyneIoPortMenu extends AbstractContainerMenu {
         return clientEffectiveRateStr;
     }
 
-    public java.math.BigInteger getRatePerTickBig() {
+    public BigInteger getRatePerTickBig() {
         try {
-            java.math.BigInteger bi = new java.math.BigInteger(clientRateStr);
-            return bi.signum() > 0 ? bi : java.math.BigInteger.ONE;
+            BigInteger bi = new BigInteger(clientRateStr);
+            return bi.signum() > 0 ? bi : BigInteger.ONE;
         } catch (NumberFormatException ignored) {
-            return java.math.BigInteger.valueOf(4096L);
+            return BigInteger.valueOf(4096L);
         }
     }
 
-    public java.math.BigInteger getEffectiveRateBig() {
+    public BigInteger getEffectiveRateBig() {
         try {
-            java.math.BigInteger bi = new java.math.BigInteger(clientEffectiveRateStr);
-            return bi.signum() > 0 ? bi : java.math.BigInteger.ZERO;
+            BigInteger bi = new BigInteger(clientEffectiveRateStr);
+            return bi.signum() > 0 ? bi : BigInteger.ZERO;
         } catch (NumberFormatException ignored) {
-            return java.math.BigInteger.ZERO;
+            return BigInteger.ZERO;
         }
     }
 

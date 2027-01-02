@@ -21,6 +21,21 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.SakuraMemorial;
+import com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineType;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
+import java.util.HashSet;
+import java.util.Set;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.item.crafting.SmeltingRecipe;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
+import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 
 /**
  * Pure-reflection Mekanism recipe adapter. MUST ONLY be invoked via {@link MekanismRecipeBridge}
@@ -204,19 +219,19 @@ public final class MekanismRecipeCompat {
     }
 
     private static boolean matchesWhitelistItem(ItemStack out) {
-        ItemStack target = com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getActiveWhitelistTarget();
+        ItemStack target = GlobalRecipeSortCache.getActiveWhitelistTarget();
         if (target == null || target.isEmpty()) {
             return true;
         }
-        return com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.matchesWhitelistTarget(out, target);
+        return GlobalRecipeSortCache.matchesWhitelistTarget(out, target);
     }
 
     private static boolean matchesWhitelistFluid(FluidStack out) {
-        ItemStack target = com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getActiveWhitelistTarget();
+        ItemStack target = GlobalRecipeSortCache.getActiveWhitelistTarget();
         if (target == null || target.isEmpty()) {
             return true;
         }
-        return com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.matchesWhitelistFluidTarget(out, target);
+        return GlobalRecipeSortCache.matchesWhitelistFluidTarget(out, target);
     }
 
     public static Optional<MachineDynamicMatch> matchPhasorChemical(
@@ -232,16 +247,16 @@ public final class MekanismRecipeCompat {
         if (!(chemicalHandler instanceof PhasorChemicalCompat chem) || !PhasorChemicalCompat.MekReflect.AVAILABLE) {
             return Optional.empty();
         }
-        if (com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.VAPORIZATION.equals(recipeGroup)) {
+        if (ModuleRecipeGroups.VAPORIZATION.equals(recipeGroup)) {
             return matchVaporization(level, inputFluidTank1, inputFluidTank2, chem, maxParallel);
         }
-        if (com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.CONDENSATION.equals(recipeGroup)) {
+        if (ModuleRecipeGroups.CONDENSATION.equals(recipeGroup)) {
             return matchCondensation(level, chem, maxParallel, sink);
         }
-        if (com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.SUBLIMATION.equals(recipeGroup)) {
+        if (ModuleRecipeGroups.SUBLIMATION.equals(recipeGroup)) {
             return matchSublimation(level, inputItems, chem, maxParallel);
         }
-        if (com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.DEPOSITION.equals(recipeGroup)) {
+        if (ModuleRecipeGroups.DEPOSITION.equals(recipeGroup)) {
             return matchDeposition(level, chem, maxParallel, sink);
         }
         return Optional.empty();
@@ -487,8 +502,8 @@ public final class MekanismRecipeCompat {
 
             // 2. Fallback to vanilla RecipeType.SMELTING (authentic Energized Smelter behavior)
             if (singleOut.isEmpty()) {
-                net.minecraft.world.item.crafting.SingleRecipeInput singleIn =
-                        new net.minecraft.world.item.crafting.SingleRecipeInput(stack);
+                SingleRecipeInput singleIn =
+                        new SingleRecipeInput(stack);
                 var vanillaMatch = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, singleIn, level);
                 if (vanillaMatch.isPresent()) {
                     var vanillaRecipe = vanillaMatch.get().value();
@@ -797,7 +812,7 @@ public final class MekanismRecipeCompat {
                 continue;
             }
             FluidStack inFluid = ft.getFluid();
-            if (inFluid.isEmpty() || !inFluid.getFluid().isSame(net.minecraft.world.level.material.Fluids.WATER)
+            if (inFluid.isEmpty() || !inFluid.getFluid().isSame(Fluids.WATER)
                     || inFluid.getAmount() < 1000) {
                 continue;
             }
@@ -824,9 +839,9 @@ public final class MekanismRecipeCompat {
     private static Optional<MachineDynamicMatch> matchHeavyWater(
             FluidTank fluidIn1, FluidTank fluidIn2, int maxParallel, MachineDynamicMatch.OutputSink sink
     ) {
-        net.minecraft.world.level.material.Fluid heavyWater =
-                net.minecraft.core.registries.BuiltInRegistries.FLUID.get(ResourceLocation.parse("mekanism:heavy_water"));
-        if (heavyWater == net.minecraft.world.level.material.Fluids.EMPTY) {
+        Fluid heavyWater =
+                BuiltInRegistries.FLUID.get(ResourceLocation.parse("mekanism:heavy_water"));
+        if (heavyWater == Fluids.EMPTY) {
             return Optional.empty();
         }
         FluidStack sampleOut = new FluidStack(heavyWater, 1000);
@@ -839,7 +854,7 @@ public final class MekanismRecipeCompat {
                 continue;
             }
             FluidStack in = ft.getFluid();
-            if (in.getFluid() != net.minecraft.world.level.material.Fluids.WATER || in.getAmount() < 1000) {
+            if (in.getFluid() != Fluids.WATER || in.getAmount() < 1000) {
                 continue;
             }
             int maxBatch = Math.min(maxParallel, in.getAmount() / 1000);
@@ -852,7 +867,7 @@ public final class MekanismRecipeCompat {
                             20,
                             finalBatch,
                             () -> {
-                                ft.drain(1000 * finalBatch, net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction.EXECUTE);
+                                ft.drain(1000 * finalBatch, IFluidHandler.FluidAction.EXECUTE);
                                 sink.deliver(List.of(), Optional.of(new FluidStack(heavyWater, 1000 * finalBatch)));
                             }
                     ));
@@ -1369,8 +1384,8 @@ public final class MekanismRecipeCompat {
     private static Optional<MachineDynamicMatch> matchItemToFluid(
             Level level, ItemStackHandler inputItems, int maxParallel, MachineDynamicMatch.OutputSink sink
     ) {
-        net.minecraft.world.level.material.Fluid pasteFluid = BuiltInRegistries.FLUID.get(NUTRITIONAL_PASTE_ID);
-        if (pasteFluid == net.minecraft.world.level.material.Fluids.EMPTY) {
+        Fluid pasteFluid = BuiltInRegistries.FLUID.get(NUTRITIONAL_PASTE_ID);
+        if (pasteFluid == Fluids.EMPTY) {
             return Optional.empty();
         }
         for (int slot = 0; slot < inputItems.getSlots(); slot++) {
@@ -1378,7 +1393,7 @@ public final class MekanismRecipeCompat {
             if (st.isEmpty()) {
                 continue;
             }
-            net.minecraft.world.food.FoodProperties food = st.getFoodProperties(null);
+            FoodProperties food = st.getFoodProperties(null);
             if (food == null || food.nutrition() <= 0) {
                 continue;
             }
@@ -1627,7 +1642,7 @@ public final class MekanismRecipeCompat {
     }
 
     private static List<Recipe<?>> getRecipesOfType(Level level, ResourceLocation typeId) {
-        List<RecipeHolder<?>> holders = com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache
+        List<RecipeHolder<?>> holders = GlobalRecipeSortCache
                 .getSortedExternalRecipes(level, typeId.toString());
         if (holders.isEmpty()) {
             return List.of();
@@ -1639,18 +1654,18 @@ public final class MekanismRecipeCompat {
         return result;
     }
 
-    public static List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> collectJeiRecipes(Level level) {
-        List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out = new ArrayList<>();
+    public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
+        List<SakuraJeiRecipe> out = new ArrayList<>();
         // 1. Mekanism Smelting -> Calciner (explicit mekanism:smelting + synthesized vanilla RecipeType.SMELTING)
         collectEnergizedSmelterJei(level, out);
         // 2. Mekanism Crushing -> Disintegrator
-        collectItemToItemJei(level, CRUSHING_TYPE_ID, com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DISINTEGRATOR,
-                SakuraMachineMode.CRUSHING, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_CRUSHING,
+        collectItemToItemJei(level, CRUSHING_TYPE_ID, SakuraMachineType.SAKURA_DISINTEGRATOR,
+                SakuraMachineMode.CRUSHING, ModuleRecipeGroups.MEK_CRUSHING,
                 computeMachineEnergyAe("crusher", 50L, DEFAULT_MEK_TICKS), 60, out);
         // 3. Mekanism Sawing (with secondary chance) -> Disintegrator
-        net.minecraft.world.item.crafting.Ingredient sawFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_SAWING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SAWING_ID.toString())) {
+        Ingredient sawFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_SAWING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SAWING_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object inIng = invoke0(recipe, "getInput");
@@ -1678,8 +1693,8 @@ public final class MekanismRecipeCompat {
                 if (outs.isEmpty()) {
                     continue;
                 }
-                out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                        com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DISINTEGRATOR,
+                out.add(new SakuraJeiRecipe(
+                        SakuraMachineType.SAKURA_DISINTEGRATOR,
                         SakuraMachineMode.CRUSHING, sawFn, Optional.empty(),
                         List.of(extractSizedIngredient(inIng, repIn)),
                         Optional.empty(), outs, Optional.empty(),
@@ -1689,9 +1704,9 @@ public final class MekanismRecipeCompat {
             }
         }
         // 4. Mekanism Combining -> Polymerizer (MEK_COMBINING)
-        net.minecraft.world.item.crafting.Ingredient combFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_COMBINING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, COMBINING_TYPE_ID.toString())) {
+        Ingredient combFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_COMBINING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, COMBINING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object mainIng = invoke0(recipe, "getMainInput");
@@ -1703,8 +1718,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object outObj = invoke2(recipe, "getOutput", ItemStack.class, ItemStack.class, repMain, repExtra);
                 if (outObj instanceof ItemStack res && !res.isEmpty()) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_POLYMERIZER,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_POLYMERIZER,
                             SakuraMachineMode.POLYMERIZE, combFn, Optional.empty(),
                             List.of(
                                     extractSizedIngredient(mainIng, repMain),
@@ -1721,29 +1736,29 @@ public final class MekanismRecipeCompat {
         collectRotaryJei(level, out);
         collectOxidizingJei(level, out);
         collectCrystallizingJei(level, out);
-        collectItemToItemJei(level, ENRICHING_TYPE_ID, com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
-                SakuraMachineMode.FLUID_TO_SOLID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_ENRICHING,
+        collectItemToItemJei(level, ENRICHING_TYPE_ID, SakuraMachineType.SAKURA_PHASOR,
+                SakuraMachineMode.FLUID_TO_SOLID, ModuleRecipeGroups.MEK_ENRICHING,
                 computeMachineEnergyAe("enrichmentChamber", 50L, DEFAULT_MEK_TICKS), 60, out);
-        collectItemChemToItemJei(level, METALLURGIC_INFUSING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_METALLURGIC_INFUSING, out);
-        collectItemChemToItemJei(level, COMPRESSING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_COMPRESSING, out);
-        collectItemChemToItemJei(level, PURIFYING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_PURIFYING, out);
-        collectItemChemToItemJei(level, INJECTING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_INJECTING, out);
-        collectItemChemToItemJei(level, PAINTING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_PAINTING, out);
-        collectItemChemToItemJei(level, NUCLEOSYNTHESIZING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_NUCLEOSYNTHESIZING, out);
+        collectItemChemToItemJei(level, METALLURGIC_INFUSING_ID, ModuleRecipeGroups.MEK_METALLURGIC_INFUSING, out);
+        collectItemChemToItemJei(level, COMPRESSING_ID, ModuleRecipeGroups.MEK_COMPRESSING, out);
+        collectItemChemToItemJei(level, PURIFYING_ID, ModuleRecipeGroups.MEK_PURIFYING, out);
+        collectItemChemToItemJei(level, INJECTING_ID, ModuleRecipeGroups.MEK_INJECTING, out);
+        collectItemChemToItemJei(level, PAINTING_ID, ModuleRecipeGroups.MEK_PAINTING, out);
+        collectItemChemToItemJei(level, NUCLEOSYNTHESIZING_ID, ModuleRecipeGroups.MEK_NUCLEOSYNTHESIZING, out);
         collectDissolutionJei(level, out);
         collectWashingJei(level, out);
         collectReactionJei(level, out);
-        collectChemToChemJei(level, CENTRIFUGING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_CENTRIFUGING, out);
-        collectChemToChemJei(level, ACTIVATING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_ACTIVATING, out);
-        collectItemToChemJei(level, PIGMENT_EXTRACTING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_PIGMENT_EXTRACTING, out);
-        collectItemToChemJei(level, CHEMICAL_CONVERSION_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_CHEMICAL_CONVERSION, out);
+        collectChemToChemJei(level, CENTRIFUGING_ID, ModuleRecipeGroups.MEK_CENTRIFUGING, out);
+        collectChemToChemJei(level, ACTIVATING_ID, ModuleRecipeGroups.MEK_ACTIVATING, out);
+        collectItemToChemJei(level, PIGMENT_EXTRACTING_ID, ModuleRecipeGroups.MEK_PIGMENT_EXTRACTING, out);
+        collectItemToChemJei(level, CHEMICAL_CONVERSION_ID, ModuleRecipeGroups.MEK_CHEMICAL_CONVERSION, out);
         collectBoilerJei(out);
         collectNutritionalLiquifierJei(out);
         // 6. Mekanism Dreamweaver modules
         collectEvaporatingJei(level, out);
-        collectChemChemToChemJei(level, CHEMICAL_INFUSING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_CHEMICAL_INFUSING,
+        collectChemChemToChemJei(level, CHEMICAL_INFUSING_ID, ModuleRecipeGroups.MEK_CHEMICAL_INFUSING,
                 computeMachineEnergyAe("chemicalInfuser", 200L, DEFAULT_MEK_TICKS), 40, out);
-        collectChemChemToChemJei(level, PIGMENT_MIXING_ID, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_PIGMENT_MIXING,
+        collectChemChemToChemJei(level, PIGMENT_MIXING_ID, ModuleRecipeGroups.MEK_PIGMENT_MIXING,
                 computeMachineEnergyAe("pigmentMixer", 200L, DEFAULT_MEK_TICKS), 40, out);
         collectSeparatingJei(level, out);
         collectSpsJei(out);
@@ -1752,15 +1767,15 @@ public final class MekanismRecipeCompat {
 
     private static void collectEnergizedSmelterJei(
             Level level,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
         double defaultSmeltAe = computeMachineEnergyAe("energizedSmelter", 50L, DEFAULT_MEK_TICKS);
         int beforeSize = out.size();
         collectItemToItemJei(level, SMELTING_TYPE_ID,
-                com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_CALCINER,
-                SakuraMachineMode.SMELTING, com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_SMELTING,
+                SakuraMachineType.SAKURA_CALCINER,
+                SakuraMachineMode.SMELTING, ModuleRecipeGroups.MEK_SMELTING,
                 defaultSmeltAe, 60, out);
-        java.util.Set<ResourceLocation> seenRecipeIds = new java.util.HashSet<>();
+        Set<ResourceLocation> seenRecipeIds = new HashSet<>();
         for (int i = beforeSize; i < out.size(); i++) {
             ResourceLocation id = out.get(i).recipeId();
             if (id != null) {
@@ -1768,9 +1783,9 @@ public final class MekanismRecipeCompat {
             }
         }
         // Mekanism dynamically synthesizes Energized Smelter recipes from vanilla RecipeType.SMELTING
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_SMELTING);
-        for (RecipeHolder<net.minecraft.world.item.crafting.SmeltingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_SMELTING);
+        for (RecipeHolder<SmeltingRecipe> holder : level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING)) {
             if (seenRecipeIds.contains(holder.id())) {
                 continue;
             }
@@ -1785,13 +1800,13 @@ public final class MekanismRecipeCompat {
             int cookTime = Math.max(1, recipe.getCookingTime());
             double energyAe = computeMachineEnergyAe("energizedSmelter", 50L, cookTime);
             ResourceLocation synthId = ResourceLocation.fromNamespaceAndPath(
-                    com.sakurarina.sakuramemorial.SakuraMemorial.MOD_ID,
+                    SakuraMemorial.MOD_ID,
                     "mekanism_smelting/" + holder.id().getNamespace() + "_" + holder.id().getPath().replace('/', '_')
             );
-            out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                    com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_CALCINER,
+            out.add(new SakuraJeiRecipe(
+                    SakuraMachineType.SAKURA_CALCINER,
                     SakuraMachineMode.SMELTING, fn, Optional.empty(),
-                    List.of(new net.neoforged.neoforge.common.crafting.SizedIngredient(recipe.getIngredients().getFirst(), 1)),
+                    List.of(new SizedIngredient(recipe.getIngredients().getFirst(), 1)),
                     Optional.empty(), List.of(res.copy()), Optional.empty(),
                     energyAe, Math.min(200, cookTime), null, null
             ).withRecipeId(synthId));
@@ -1800,12 +1815,12 @@ public final class MekanismRecipeCompat {
 
     private static void collectItemToItemJei(
             Level level, ResourceLocation typeId,
-            com.sakurarina.sakuramemorial.machine.SakuraMachineType machine,
+            SakuraMachineType machine,
             SakuraMachineMode mode, ResourceLocation group, double energy, int ticks,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(group);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(group);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object inIng = invoke0(recipe, "getInput");
@@ -1815,7 +1830,7 @@ public final class MekanismRecipeCompat {
                 }
                 Object resObj = invoke1(recipe, "getOutput", ItemStack.class, repIn);
                 if (resObj instanceof ItemStack res && !res.isEmpty()) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
+                    out.add(new SakuraJeiRecipe(
                             machine, mode, fn, Optional.empty(),
                             List.of(extractSizedIngredient(inIng, repIn)),
                             Optional.empty(), List.of(res.copy()), Optional.empty(), energy, ticks, null, null
@@ -1826,12 +1841,12 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectRotaryJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient vapFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.VAPORIZATION);
-        net.minecraft.world.item.crafting.Ingredient condFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.CONDENSATION);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ROTARY_TYPE_ID.toString())) {
+    private static void collectRotaryJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient vapFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.VAPORIZATION);
+        Ingredient condFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.CONDENSATION);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ROTARY_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 if (Boolean.TRUE.equals(invoke0(recipe, "hasFluidToChemical"))) {
@@ -1840,8 +1855,8 @@ public final class MekanismRecipeCompat {
                     if (!repFluid.isEmpty()) {
                         Object chemOut = invoke1(recipe, "getChemicalOutput", FluidStack.class, repFluid);
                         if (!PhasorChemicalCompat.isEmpty(chemOut)) {
-                            out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                                    com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                            out.add(new SakuraJeiRecipe(
+                                    SakuraMachineType.SAKURA_PHASOR,
                                     SakuraMachineMode.VAPORIZATION, vapFn, Optional.empty(), List.of(),
                                     Optional.of(extractSizedFluidIngredient(flIng, repFluid)),
                                     List.of(), Optional.empty(),
@@ -1855,8 +1870,8 @@ public final class MekanismRecipeCompat {
                     if (!PhasorChemicalCompat.isEmpty(repChem)) {
                         Object flOut = invoke1(recipe, "getFluidOutput", PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS, repChem);
                         if (flOut instanceof FluidStack fs && !fs.isEmpty()) {
-                            out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                                    com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                            out.add(new SakuraJeiRecipe(
+                                    SakuraMachineType.SAKURA_PHASOR,
                                     SakuraMachineMode.CONDENSATION, condFn, Optional.empty(), List.of(), Optional.empty(),
                                     List.of(), Optional.of(fs.copy()),
                                     computeMachineEnergyAe("rotaryCondensentrator", 50L, DEFAULT_MEK_TICKS), 40, repChem, null
@@ -1869,10 +1884,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectOxidizingJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.SUBLIMATION);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, OXIDIZING_TYPE_ID.toString())) {
+    private static void collectOxidizingJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.SUBLIMATION);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, OXIDIZING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object inIng = invoke0(recipe, "getInput");
@@ -1882,8 +1897,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object chemOut = invoke1(recipe, "getOutput", ItemStack.class, repIn);
                 if (!PhasorChemicalCompat.isEmpty(chemOut)) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             SakuraMachineMode.SUBLIMATION, fn, Optional.empty(),
                             List.of(extractSizedIngredient(inIng, repIn)),
                             Optional.empty(), List.of(), Optional.empty(),
@@ -1895,10 +1910,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectCrystallizingJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.DEPOSITION);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, CRYSTALLIZING_TYPE_ID.toString())) {
+    private static void collectCrystallizingJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.DEPOSITION);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, CRYSTALLIZING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object repChem = firstChemRep(invoke0(recipe, "getInput"));
@@ -1907,8 +1922,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object itemOut = invoke1(recipe, "getOutput", PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS, repChem);
                 if (itemOut instanceof ItemStack res && !res.isEmpty()) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             SakuraMachineMode.DEPOSITION, fn, Optional.empty(), List.of(), Optional.empty(),
                             List.of(res.copy()), Optional.empty(),
                             computeMachineEnergyAe("chemicalCrystallizer", 400L, DEFAULT_MEK_TICKS), 80, repChem, null
@@ -1921,10 +1936,10 @@ public final class MekanismRecipeCompat {
 
     private static void collectItemChemToItemJei(
             Level level, ResourceLocation typeId, ResourceLocation group,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(group);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(group);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object itemIng = invoke0(recipe, "getItemInput");
@@ -1937,8 +1952,8 @@ public final class MekanismRecipeCompat {
                 if (itemOut instanceof ItemStack res && !res.isEmpty()) {
                     double energyAe = computeItemChemEnergyAe(typeId, recipe);
                     int ticks = NUCLEOSYNTHESIZING_ID.equals(typeId) ? readRecipeDurationClamped(recipe, 120) : 60;
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             null, fn, Optional.empty(),
                             List.of(extractSizedIngredient(itemIng, repItem)),
                             Optional.empty(), List.of(res.copy()), Optional.empty(), energyAe, ticks, repChem, null
@@ -1949,10 +1964,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectDissolutionJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_DISSOLUTION);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, DISSOLUTION_ID.toString())) {
+    private static void collectDissolutionJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_DISSOLUTION);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, DISSOLUTION_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object itemIng = invoke0(recipe, "getItemInput");
@@ -1963,8 +1978,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object chemOut = invoke2(recipe, "getOutput", ItemStack.class, PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS, repItem, repChem);
                 if (!PhasorChemicalCompat.isEmpty(chemOut)) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             null, fn, Optional.empty(),
                             List.of(extractSizedIngredient(itemIng, repItem)),
                             Optional.empty(), List.of(), Optional.empty(),
@@ -1976,10 +1991,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectWashingJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_WASHING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, WASHING_ID.toString())) {
+    private static void collectWashingJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_WASHING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, WASHING_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object flIng = invoke0(recipe, "getFluidInput");
@@ -1990,8 +2005,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object chemOut = invoke2(recipe, "getOutput", FluidStack.class, PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS, repFluid, repChem);
                 if (!PhasorChemicalCompat.isEmpty(chemOut)) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             null, fn, Optional.empty(), List.of(),
                             Optional.of(extractSizedFluidIngredient(flIng, repFluid)),
                             List.of(), Optional.empty(),
@@ -2003,14 +2018,14 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectReactionJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_REACTION);
+    private static void collectReactionJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_REACTION);
         Class<?> chemCls = PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS;
         if (chemCls == null) {
             return;
         }
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, REACTION_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, REACTION_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object itemIng = invoke0(recipe, "getInputSolid");
@@ -2033,8 +2048,8 @@ public final class MekanismRecipeCompat {
                 }
                 double energyAe = computeReactionEnergyAe(recipe);
                 int duration = readRecipeDurationClamped(recipe, 60);
-                out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                        com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                out.add(new SakuraJeiRecipe(
+                        SakuraMachineType.SAKURA_PHASOR,
                         null, fn, Optional.empty(),
                         List.of(extractSizedIngredient(itemIng, repItem)),
                         Optional.of(extractSizedFluidIngredient(flIng, repFluid)),
@@ -2049,10 +2064,10 @@ public final class MekanismRecipeCompat {
 
     private static void collectChemToChemJei(
             Level level, ResourceLocation typeId, ResourceLocation group,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(group);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(group);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object repChem = firstChemRep(invoke0(recipe, "getInput"));
@@ -2064,8 +2079,8 @@ public final class MekanismRecipeCompat {
                     double energyAe = CENTRIFUGING_ID.equals(typeId)
                             ? computeMachineEnergyAe("isotopicCentrifuge", 200L, DEFAULT_MEK_TICKS)
                             : 10_000.0;
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             null, fn, Optional.empty(), List.of(), Optional.empty(),
                             List.of(), Optional.empty(), energyAe, 60, repChem, chemOut
                     ).withRecipeId(holder.id()));
@@ -2077,10 +2092,10 @@ public final class MekanismRecipeCompat {
 
     private static void collectItemToChemJei(
             Level level, ResourceLocation typeId, ResourceLocation group,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(group);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(group);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object itemIng = invoke0(recipe, "getInput");
@@ -2093,8 +2108,8 @@ public final class MekanismRecipeCompat {
                     double energyAe = PIGMENT_EXTRACTING_ID.equals(typeId)
                             ? computeMachineEnergyAe("pigmentExtractor", 200L, DEFAULT_MEK_TICKS)
                             : 2500.0;
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_PHASOR,
                             null, fn, Optional.empty(),
                             List.of(extractSizedIngredient(itemIng, repItem)),
                             Optional.empty(), List.of(), Optional.empty(), energyAe, 40, null, chemOut
@@ -2105,20 +2120,20 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectBoilerJei(List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
+    private static void collectBoilerJei(List<SakuraJeiRecipe> out) {
         Object steamOut = createChemicalStack(STEAM_ID, 1000L);
         if (PhasorChemicalCompat.isEmpty(steamOut)) {
             return;
         }
-        out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+        out.add(new SakuraJeiRecipe(
+                SakuraMachineType.SAKURA_PHASOR,
                 SakuraMachineMode.VAPORIZATION,
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                        com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_BOILER),
+                ModuleRecipeGroups.ingredientOf(
+                        ModuleRecipeGroups.MEK_BOILER),
                 Optional.empty(),
                 List.of(),
-                Optional.of(net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(
-                        net.minecraft.world.level.material.Fluids.WATER, 1000)),
+                Optional.of(SizedFluidIngredient.of(
+                        Fluids.WATER, 1000)),
                 List.of(),
                 Optional.empty(),
                 5000.0,
@@ -2126,28 +2141,28 @@ public final class MekanismRecipeCompat {
                 null,
                 steamOut
         ).withRecipeId(ResourceLocation.fromNamespaceAndPath(
-                com.sakurarina.sakuramemorial.SakuraMemorial.MOD_ID, "mekanism/boiler_steam")));
+                SakuraMemorial.MOD_ID, "mekanism/boiler_steam")));
     }
 
-    private static void collectNutritionalLiquifierJei(List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.level.material.Fluid pasteFluid = BuiltInRegistries.FLUID.get(NUTRITIONAL_PASTE_ID);
-        if (pasteFluid == net.minecraft.world.level.material.Fluids.EMPTY) {
+    private static void collectNutritionalLiquifierJei(List<SakuraJeiRecipe> out) {
+        Fluid pasteFluid = BuiltInRegistries.FLUID.get(NUTRITIONAL_PASTE_ID);
+        if (pasteFluid == Fluids.EMPTY) {
             return;
         }
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_NUTRITIONAL_LIQUIFIER);
-        for (net.minecraft.world.item.Item item : BuiltInRegistries.ITEM) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_NUTRITIONAL_LIQUIFIER);
+        for (Item item : BuiltInRegistries.ITEM) {
             ItemStack stack = new ItemStack(item);
-            net.minecraft.world.food.FoodProperties food = stack.getFoodProperties(null);
+            FoodProperties food = stack.getFoodProperties(null);
             if (food == null || food.nutrition() <= 0) {
                 continue;
             }
             FluidStack pasteOut = new FluidStack(pasteFluid, food.nutrition() * 50);
             ItemStack container = food.usingConvertsTo().map(ItemStack::copy).orElse(ItemStack.EMPTY);
-            out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                    com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_PHASOR,
+            out.add(new SakuraJeiRecipe(
+                    SakuraMachineType.SAKURA_PHASOR,
                     null, fn, Optional.empty(),
-                    List.of(net.neoforged.neoforge.common.crafting.SizedIngredient.of(item, 1)),
+                    List.of(SizedIngredient.of(item, 1)),
                     Optional.empty(),
                     container.isEmpty() ? List.of() : List.of(container),
                     Optional.of(pasteOut),
@@ -2156,10 +2171,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectEvaporatingJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_EVAPORATING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, EVAPORATING_ID.toString())) {
+    private static void collectEvaporatingJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_EVAPORATING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, EVAPORATING_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object flIng = invoke0(recipe, "getInput");
@@ -2169,8 +2184,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object flOut = invoke1(recipe, "getOutput", FluidStack.class, repIn);
                 if (flOut instanceof FluidStack fs && !fs.isEmpty()) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DREAMWEAVER,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_DREAMWEAVER,
                             null, fn, Optional.empty(), List.of(),
                             Optional.of(extractSizedFluidIngredient(flIng, repIn)),
                             List.of(), Optional.of(fs.copy()), 5000.0, 40, null, null
@@ -2183,14 +2198,14 @@ public final class MekanismRecipeCompat {
 
     private static void collectChemChemToChemJei(
             Level level, ResourceLocation typeId, ResourceLocation group, double energy, int ticks,
-            List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out
+            List<SakuraJeiRecipe> out
     ) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(group);
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(group);
         Class<?> chemCls = PhasorChemicalCompat.MekReflect.CHEM_STACK_CLASS;
         if (chemCls == null) {
             return;
         }
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, typeId.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object repLeft = firstChemRep(invoke0(recipe, "getLeftInput"));
@@ -2200,8 +2215,8 @@ public final class MekanismRecipeCompat {
                 }
                 Object chemOut = invoke2(recipe, "getOutput", chemCls, chemCls, repLeft, repRight);
                 if (!PhasorChemicalCompat.isEmpty(chemOut)) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DREAMWEAVER,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_DREAMWEAVER,
                             null, fn, Optional.empty(), List.of(), Optional.empty(),
                             List.of(), Optional.empty(), energy, ticks, repLeft, chemOut
                     ).withSecondaryChemicals(repRight, null).withRecipeId(holder.id()));
@@ -2211,10 +2226,10 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static void collectSeparatingJei(Level level, List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
-        net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_SEPARATING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, SEPARATING_ID.toString())) {
+    private static void collectSeparatingJei(Level level, List<SakuraJeiRecipe> out) {
+        Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEK_SEPARATING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, SEPARATING_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 Object flIng = invoke0(recipe, "getInput");
@@ -2232,8 +2247,8 @@ public final class MekanismRecipeCompat {
                     continue;
                 }
                 double sepEnergyAe = computeSeparatingEnergyAe(recipe, Math.max(1, repIn.getAmount()));
-                out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                        com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DREAMWEAVER,
+                out.add(new SakuraJeiRecipe(
+                        SakuraMachineType.SAKURA_DREAMWEAVER,
                         null, fn, Optional.empty(), List.of(),
                         Optional.of(extractSizedFluidIngredient(flIng, repIn)),
                         List.of(), Optional.empty(), sepEnergyAe, 40,
@@ -2261,7 +2276,7 @@ public final class MekanismRecipeCompat {
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void collectSpsJei(List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out) {
+    private static void collectSpsJei(List<SakuraJeiRecipe> out) {
         try {
             Class<?> apiCls = Class.forName("mekanism.api.MekanismAPI");
             Registry chemRegistry = (Registry) apiCls.getField("CHEMICAL_REGISTRY").get(null);
@@ -2276,10 +2291,10 @@ public final class MekanismRecipeCompat {
             if (PhasorChemicalCompat.isEmpty(polStack) || PhasorChemicalCompat.isEmpty(antiStack)) {
                 return;
             }
-            net.minecraft.world.item.crafting.Ingredient fn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                    com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEK_SPS);
-            out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                    com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DREAMWEAVER,
+            Ingredient fn = ModuleRecipeGroups.ingredientOf(
+                    ModuleRecipeGroups.MEK_SPS);
+            out.add(new SakuraJeiRecipe(
+                    SakuraMachineType.SAKURA_DREAMWEAVER,
                     null, fn, Optional.empty(), List.of(), Optional.empty(),
                     List.of(), Optional.empty(), computeSpsEnergyAe(), 100, polStack, antiStack
             ));
@@ -2287,30 +2302,30 @@ public final class MekanismRecipeCompat {
         }
     }
 
-    private static net.neoforged.neoforge.common.crafting.SizedIngredient extractSizedIngredient(Object ing, ItemStack fallback) {
+    private static SizedIngredient extractSizedIngredient(Object ing, ItemStack fallback) {
         if (ing != null) {
             try {
                 Object inner = invoke0(ing, "ingredient");
-                if (inner instanceof net.neoforged.neoforge.common.crafting.SizedIngredient si) {
+                if (inner instanceof SizedIngredient si) {
                     return si;
                 }
             } catch (Throwable ignored) {
             }
         }
-        return net.neoforged.neoforge.common.crafting.SizedIngredient.of(fallback.getItem(), Math.max(1, fallback.getCount()));
+        return SizedIngredient.of(fallback.getItem(), Math.max(1, fallback.getCount()));
     }
 
-    private static net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient extractSizedFluidIngredient(Object ing, FluidStack fallback) {
+    private static SizedFluidIngredient extractSizedFluidIngredient(Object ing, FluidStack fallback) {
         if (ing != null) {
             try {
                 Object inner = invoke0(ing, "ingredient");
-                if (inner instanceof net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient sfi) {
+                if (inner instanceof SizedFluidIngredient sfi) {
                     return sfi;
                 }
             } catch (Throwable ignored) {
             }
         }
-        return net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient.of(fallback.getFluid(), Math.max(1, fallback.getAmount()));
+        return SizedFluidIngredient.of(fallback.getFluid(), Math.max(1, fallback.getAmount()));
     }
 
     private static ItemStack firstItemRep(Object ing) {

@@ -37,6 +37,7 @@ import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
 
 /**
  * Formed-state 3D OBJ &amp; Atrium VFX BlockEntityRenderer for the 5th endgame wonder:
@@ -124,7 +125,7 @@ public final class MnemosyneAthenaeumCoreRenderer implements BlockEntityRenderer
 
     @Override
     public int getViewDistance() {
-        return com.sakurarina.sakuramemorial.config.SakuraClientConfig.getMultiblockVfxViewDistance();
+        return SakuraClientConfig.getMultiblockVfxViewDistance();
     }
 
     private static float facingRotationDegrees(Direction facing) {

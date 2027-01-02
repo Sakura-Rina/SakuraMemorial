@@ -10,6 +10,9 @@ import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import com.sakurarina.sakuramemorial.item.EnvironmentCardItem;
+import com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem;
+import com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellItem;
 
 public class ModItemModelProvider extends ItemModelProvider {
 
@@ -32,7 +35,7 @@ public class ModItemModelProvider extends ItemModelProvider {
                 registerCosmiliteOmniToolModels();
                 return;
             }
-            if (item.get() instanceof com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem) {
+            if (item.get() instanceof MemorialRiuriArmorItem) {
                 registerMemorialRiuriArmorModel(item.getId().getPath());
                 return;
             }
@@ -62,14 +65,14 @@ public class ModItemModelProvider extends ItemModelProvider {
                 registerSakuraMemorialCableModel();
                 return;
             }
-            if (item.get() instanceof com.sakurarina.sakuramemorial.item.EnvironmentCardItem) {
+            if (item.get() instanceof EnvironmentCardItem) {
                 String path = item.getId().getPath();
                 withExistingParent(path, "item/generated")
                         .texture("layer0", modLoc("item/" + path))
                         .texture("layer1", modLoc("item/" + path + "_overlay"));
                 return;
             }
-            if (item.get() instanceof com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellItem) {
+            if (item.get() instanceof SakuraInfiniteCellItem) {
                 String path = item.getId().getPath();
                 withExistingParent(path, "item/generated")
                         .texture("layer0", modLoc("item/cell/infinite_cell_base"))

@@ -32,6 +32,8 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
 
 /**
  * Tweedledum &amp; Tweedledee — comic squabbling twin brothers who swap riddles and treats!
@@ -77,7 +79,7 @@ public class TweedleTwinEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.75D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 10.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -149,7 +151,7 @@ public class TweedleTwinEntity extends PathfinderMob {
                 case 2 -> new ItemStack(ModItems.DRINK_ME_BOTTLE.get());
                 default -> new ItemStack(Items.GOLDEN_CARROT);
             };
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             sl.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.85F, 1.25F);
             sl.sendParticles(ParticleTypes.HAPPY_VILLAGER, this.getX(), this.getY() + 1.1, this.getZ(), 8, 0.4, 0.3, 0.4, 0.02);

@@ -54,7 +54,7 @@ public class CreativeSakuraMemorialCellItem extends Item implements IDynamicName
     private static final int CREATIVE_LED_COLOR = 0xFF77C8;
 
     public CreativeSakuraMemorialCellItem(Properties properties) {
-        super(com.sakurarina.sakuramemorial.item.SakuraNameStyle.STORAGE_CREATIVE.applyTo(properties.stacksTo(1)));
+        super(SakuraNameStyle.STORAGE_CREATIVE.applyTo(properties.stacksTo(1)));
     }
 
     @Override

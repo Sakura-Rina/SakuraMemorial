@@ -36,6 +36,9 @@ import org.jetbrains.annotations.Nullable;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData;
+import net.minecraft.client.Minecraft;
 
 /**
  * Memorial Riuri Armor Set (幻忆琉璃套装) — Endgame AE-powered invisible crystalline armor.
@@ -226,13 +229,13 @@ public class MemorialRiuriArmorItem extends ArmorItem implements IAEItemPowerSto
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int pulseInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int pulseInterval = SakuraServerConfig
                 .getWirelessRefillIntervalTicks();
         if (serverLevel.getGameTime() % pulseInterval != 0) {
             return;
         }
         // Seal wireless AE armor recharging inside active prohibition Queen's Castles
-        if (entity != null && com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData
+        if (entity != null && WonderlandCastleSavedData
                 .isInActiveProhibitionCastle(serverLevel, entity.blockPosition())) {
             return;
         }
@@ -247,7 +250,7 @@ public class MemorialRiuriArmorItem extends ArmorItem implements IAEItemPowerSto
             return;
         }
 
-        double refillAe = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double refillAe = SakuraServerConfig
                 .computeWirelessAeRefillPerPulse(MAX_POWER);
         double needed = Math.min(MAX_POWER - currentPower, refillAe);
         double extracted = grid.getEnergyService().extractAEPower(needed, Actionable.MODULATE, PowerMultiplier.CONFIG);
@@ -398,12 +401,12 @@ public class MemorialRiuriArmorItem extends ArmorItem implements IAEItemPowerSto
 
     private static final class ClientBridge {
         private static boolean isLocalPlayerFullSetActive() {
-            var player = net.minecraft.client.Minecraft.getInstance().player;
+            var player = Minecraft.getInstance().player;
             return MemorialRiuriArmorItem.isFullSetActive(player);
         }
 
         private static long getLocalTotemRemainingTicks() {
-            var level = net.minecraft.client.Minecraft.getInstance().level;
+            var level = Minecraft.getInstance().level;
             return level == null ? 0L : MemorialRiuriArmorEvents.getClientTotemRemainingTicks(level.getGameTime());
         }
     }

@@ -18,6 +18,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.math.BigInteger;
 import java.util.List;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Enlarged telemetry &amp; live sub-CPU status menu for the <b>Somnium Planisphere Core</b>.
@@ -139,7 +140,7 @@ public class SomniumPlanisphereControllerMenu extends AbstractContainerMenu {
                 serverSelectedSubId,
                 statusItems,
                 blockEntity.getDispatchedBatchAccumulator().toString(),
-                Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductDispatchInterval())
+                Math.max(1, SakuraServerConfig.getSomniumByproductDispatchInterval())
         );
         PacketDistributor.sendToPlayer(sp, payload);
     }

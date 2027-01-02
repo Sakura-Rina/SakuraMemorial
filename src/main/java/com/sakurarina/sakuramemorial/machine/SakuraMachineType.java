@@ -33,6 +33,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.IntFunction;
 import java.util.function.Supplier;
+import com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry;
+import com.sakurarina.sakuramemorial.recipe.SakuraMachineRecipe;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper;
+import com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper;
 
 /**
  * Defines the 8 Sakura Memorial AE2-integrated machines, their slot/tank counts,
@@ -40,7 +44,7 @@ import java.util.function.Supplier;
  */
 public enum SakuraMachineType implements StringRepresentable {
 
-    // ==================== 4.1 能源與基礎機器 ====================
+    // ==================== 能源與基礎機器 ====================
     SAKURA_GENERATOR(
             "sakura_generator",
             32, 8,
@@ -211,7 +215,7 @@ public enum SakuraMachineType implements StringRepresentable {
             132, 18,
             -1, -1
     ),
-    // ==================== 4.2 繁櫻匯鑄儀 ====================
+    // ==================== 繁櫻匯鑄儀 ====================
     SAKURA_POLYMERIZER(
             "sakura_polymerizer",
             4, 1,
@@ -229,7 +233,7 @@ public enum SakuraMachineType implements StringRepresentable {
             124, 18,
             156, 18
     ),
-    // ==================== 4.3 繁櫻迴流儀 ====================
+    // ==================== 繁櫻迴流儀 ====================
     SAKURA_REFLUENTOR(
             "sakura_refluentor",
             16, 4,
@@ -260,7 +264,7 @@ public enum SakuraMachineType implements StringRepresentable {
             146, 18,
             -1, -1
     ),
-    // ==================== 4.4 繁櫻鍛冶儀 ====================
+    // ==================== 繁櫻鍛冶儀 ====================
     SAKURA_CALCINER(
             "sakura_calciner",
             16, 4,
@@ -278,7 +282,7 @@ public enum SakuraMachineType implements StringRepresentable {
             132, 18,
             -1, -1
     ),
-    // ==================== 4.5 繁櫻培育儀 ====================
+    // ==================== 繁櫻培育儀 ====================
     SAKURA_GERMINATOR(
             "sakura_germinator",
             0, 1,
@@ -296,7 +300,7 @@ public enum SakuraMachineType implements StringRepresentable {
             104, 18,
             184, 18
     ),
-    // ==================== 4.6 繁櫻解絡儀 ====================
+    // ==================== 繁櫻解絡儀 ====================
     SAKURA_DISINTEGRATOR(
             "sakura_disintegrator",
             16, 4,
@@ -314,7 +318,7 @@ public enum SakuraMachineType implements StringRepresentable {
             143, 18,
             219, 18
     ),
-    // ==================== 4.7 繁櫻嬗變儀 ====================
+    // ==================== 繁櫻嬗變儀 ====================
     SAKURA_PHASOR(
             "sakura_phasor",
             16, 4,
@@ -339,7 +343,7 @@ public enum SakuraMachineType implements StringRepresentable {
             150, 18,
             237, 18
     ),
-    // ==================== 4.8 繁櫻模造儀 ====================
+    // ==================== 繁櫻模造儀 ====================
     SAKURA_SYNTHESIZER(
             "sakura_synthesizer",
             16, 4,
@@ -357,7 +361,7 @@ public enum SakuraMachineType implements StringRepresentable {
             132, 18,
             -1, -1
     ),
-    // ==================== 4.9 繁櫻坍縮儀 ====================
+    // ==================== 繁櫻坍縮儀 ====================
     SAKURA_COLLAPSOR(
             "sakura_collapsor",
             16, 4,
@@ -375,7 +379,7 @@ public enum SakuraMachineType implements StringRepresentable {
             152, 18,
             -1, -1
     ),
-    // ==================== 4.10 繁櫻織夢儀 ====================
+    // ==================== 繁櫻織夢儀 ====================
     SAKURA_DREAMWEAVER(
             "sakura_dreamweaver",
             16, 4,
@@ -393,7 +397,7 @@ public enum SakuraMachineType implements StringRepresentable {
             203, 18,
             -1, -1
     ),
-    // ==================== 4.11 繁櫻構築儀 (Sakura Fabricator) ====================
+    // ==================== 繁櫻構築儀 (Sakura Fabricator) ====================
     SAKURA_FABRICATOR(
             "sakura_fabricator",
             81, 9,
@@ -599,7 +603,7 @@ public enum SakuraMachineType implements StringRepresentable {
     }
 
     /**
-     * Manual mode switching button is removed; mode is strictly driven by the Function Slot item.
+     * Returns whether manual mode cycling is enabled (always {@code false}; mode is driven by the Function Slot item).
      */
     public boolean hasModeSwitching() {
         return false;
@@ -907,8 +911,8 @@ public enum SakuraMachineType implements StringRepresentable {
             return ModItems.isPlaceholder(stack)
                     || ModuleRecipeGroups.hasRecipeGroup(stack, ModuleRecipeGroups.VANILLA_TOOL_RIGHT_CLICK)
                     || ModuleRecipeGroups.hasRecipeGroup(stack, ModuleRecipeGroups.WAXING)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerHelper.isValidTool(stack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraStarbreakerSpecialHelper.isAllowedSpecialFunctionItem(stack);
+                    || SakuraStarbreakerHelper.isValidTool(stack)
+                    || SakuraStarbreakerSpecialHelper.isAllowedSpecialFunctionItem(stack);
         }
         // 1. Filled module: strictly validate recipe_group ownership and reject unconfigured filled
         if (ModuleRecipeGroups.isFilled(stack)) {
@@ -936,11 +940,11 @@ public enum SakuraMachineType implements StringRepresentable {
         // 4. Machine-specific non-module items (presses, tiny TNT, overload TNT, villager workstations)
         Item item = stack.getItem();
         return switch (this) {
-            case SAKURA_SYNTHESIZER -> com.sakurarina.sakuramemorial.recipe.SakuraMachineRecipe.isAnyPress(stack);
+            case SAKURA_SYNTHESIZER -> SakuraMachineRecipe.isAnyPress(stack);
             case SAKURA_REFLUENTOR -> isTinyTnt(item) || isAe2LtOverloadTnt(item);
-            case SAKURA_EMPORIUM -> com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isWorkstationItem(stack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isBrushItem(stack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isFrogspawnItem(stack)
+            case SAKURA_EMPORIUM -> SakuraEmporiumRegistry.isWorkstationItem(stack)
+                    || SakuraEmporiumRegistry.isBrushItem(stack)
+                    || SakuraEmporiumRegistry.isFrogspawnItem(stack)
                     || stack.is(ModItems.FATHOMLESS_SIGIL.get());
             default -> false;
         };
@@ -1021,16 +1025,16 @@ public enum SakuraMachineType implements StringRepresentable {
         }
         if (isAe2LtAtLeast215()) {
             if (ModList.get().isLoaded("pigmeecraft")) {
-                com.sakurarina.sakuramemorial.SakuraMemorial.LOGGER.info(
+                SakuraMemorial.LOGGER.info(
                         "[Sakura Memorial] Detected ae2lt >= 2.1.5 and pigmeecraft; enabled Overload TNT -> pigmeecraft:research_note integration in Sakura Refluentor."
                 );
             } else {
-                com.sakurarina.sakuramemorial.SakuraMemorial.LOGGER.warn(
+                SakuraMemorial.LOGGER.warn(
                         "[Sakura Memorial] Detected ae2lt >= 2.1.5, but required dependency 'pigmeecraft' (Pigmee Craft) is not installed; skipping Overload TNT -> Research Note integration."
                 );
             }
         } else {
-            com.sakurarina.sakuramemorial.SakuraMemorial.LOGGER.info(
+            SakuraMemorial.LOGGER.info(
                     "[Sakura Memorial] Detected legacy ae2lt (< 2.1.5); enabled Overload TNT -> ae2lt:research_note integration in Sakura Refluentor."
             );
         }
@@ -1082,9 +1086,9 @@ public enum SakuraMachineType implements StringRepresentable {
         }
         if (this == SAKURA_EMPORIUM) {
             if (!functionStack.isEmpty() && (ModuleRecipeGroups.isBlank(functionStack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isWorkstationItem(functionStack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isBrushItem(functionStack)
-                    || com.sakurarina.sakuramemorial.recipe.SakuraEmporiumRegistry.isFrogspawnItem(functionStack))) {
+                    || SakuraEmporiumRegistry.isWorkstationItem(functionStack)
+                    || SakuraEmporiumRegistry.isBrushItem(functionStack)
+                    || SakuraEmporiumRegistry.isFrogspawnItem(functionStack))) {
                 return SakuraMachineMode.TRADING;
             }
             return null;

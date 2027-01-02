@@ -6,6 +6,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Mekanism-free interface for the quad chemical tanks (2 inputs + 2 outputs)
@@ -33,7 +34,7 @@ public interface IPhasorChemicalHandler {
     Component getChemicalDisplayName(int tank);
 
     @Nullable
-    default net.minecraft.resources.ResourceLocation getChemicalId(int tank) {
+    default ResourceLocation getChemicalId(int tank) {
         return null;
     }
 

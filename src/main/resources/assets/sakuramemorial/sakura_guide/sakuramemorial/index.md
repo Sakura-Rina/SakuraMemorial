@@ -24,7 +24,7 @@ Don't worry — this guide will walk you through everything step by step from sc
 | ⚡ **Wanting faster, stronger machines** | Head to [Upgrades & Modules](upgrades/index.md) |
 | 🤖 **Building full automation** | Head to [Automation & Machine UI](automation/index.md) |
 | 🧰 **Looking for tools & storage cells** | Head to [Tools & Storage](tools/index.md) |
-| 🗺️ **Exploring worldgen landmarks** | Head to [Structures and POIs](structures/index.md) |
+| 🗺 **Exploring worldgen landmarks** | Head to [Structures and POIs](structures/index.md) |
 | 🚀 **Building endgame giant multiblocks** | Head to [Large Multiblock Structures](multiblocks/index.md) |
 | 🐇 **Exploring Alice in Wonderland** | Head to [Alice in Wonderland](alice_in_wonderland/index.md) |
 | 🧸 **Collect adorable character Fumos** | Head to the [Fumo Collection](fumo/index.md) |
@@ -40,10 +40,3 @@ Don't worry — this guide will walk you through everything step by step from sc
 - **In-Game Help**: Supports **JEI** (recipe lookup), **Jade** (machine status), and this guide. Hover over a machine or module and press **`G`** to jump straight to its guide page!
 
 > 💡 **Tip**: The **`?` button** at the top-left of every machine's UI also opens that machine's guide page directly.
-
-## Credits
-- **Owner**: `Sakura-Rina`
-- **Architecture / Base Framework**: ME
-- **Lead Programmer**: Gemini 4 Neon High
-- **Lead Artist**: Gemini 4 Neon Medium
-- **Translation**: Gemini 4 Hydrogen Medium

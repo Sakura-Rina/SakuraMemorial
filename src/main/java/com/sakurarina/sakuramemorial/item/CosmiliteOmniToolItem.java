@@ -90,6 +90,26 @@ import org.jetbrains.annotations.Nullable;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import appeng.api.networking.security.IActionSource;
+import appeng.api.stacks.AEItemKey;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandBorderBlock;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.event.MnemosyneWirelessEvents;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
+import com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.LightningRodBlock;
+import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.neoforged.fml.ModList;
 
 /**
  * Cosmilite Omni-Tool (寰宇全能工具) — Endgame AE-powered all-in-one utility tool.
@@ -122,8 +142,8 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
     public static final double LIGHTNING_NATURAL_ENERGY_COST = 240_000.0;
 
     private static final long LIGHTNING_DEBOUNCE_TICKS = 4L;
-    private static final java.util.Map<java.util.UUID, Long> LAST_LIGHTNING_SUMMON_TICK =
-            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<java.util.UUID, Long> LAST_LIGHTNING_SUMMON_TICK =
+            new ConcurrentHashMap<>();
 
     public static int getEffectiveLightningMode(CosmiliteOmniToolData data) {
         if (data == null) {
@@ -131,7 +151,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         }
         int mode = data.lightningMode();
         if (mode == CosmiliteOmniToolData.LIGHTNING_NATURAL
-                && !net.neoforged.fml.ModList.get().isLoaded("ae2lt")) {
+                && !ModList.get().isLoaded("ae2lt")) {
             return CosmiliteOmniToolData.LIGHTNING_NORMAL;
         }
         return mode;
@@ -348,6 +368,10 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
      * enchantment negates the cost
      * using vanilla's {@code 1 / (level + 1)} probability formula.
      */
+    /**
+     * Consumes AE energy with Unbreaking enchantment discount
+     * ({@code 10%} per level, capped at {@code 80%} max reduction).
+     */
     private void consumeEnergy(ItemStack stack, double cost, @Nullable LivingEntity entity, Level level) {
         if (cost <= 0.0 || level.isClientSide) {
             return;
@@ -355,22 +379,8 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         if (entity instanceof Player player && player.getAbilities().instabuild) {
             return;
         }
-        int unbreakingLevel = getUnbreakingLevel(stack, level);
-        if (unbreakingLevel > 0 && level.getRandom().nextInt(unbreakingLevel + 1) > 0) {
-            return;
-        }
-        extractAEPower(stack, cost, Actionable.MODULATE);
-    }
-
-    private static int getUnbreakingLevel(ItemStack stack, Level level) {
-        try {
-            Holder<Enchantment> unbreaking = level.registryAccess()
-                    .lookupOrThrow(Registries.ENCHANTMENT)
-                    .getOrThrow(Enchantments.UNBREAKING);
-            return stack.getEnchantmentLevel(unbreaking);
-        } catch (Exception ignored) {
-            return 0;
-        }
+        double discounted = UnbreakingEnergyHelper.applyDiscount(stack, level, cost);
+        extractAEPower(stack, discounted, Actionable.MODULATE);
     }
 
     // ==================== Wireless Auto-Refill ====================
@@ -380,7 +390,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         if (level.isClientSide || !(level instanceof ServerLevel serverLevel)) {
             return;
         }
-        int pulseInterval = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        int pulseInterval = SakuraServerConfig
                 .getWirelessRefillIntervalTicks();
         if (serverLevel.getGameTime() % pulseInterval != 0) {
             return;
@@ -396,7 +406,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
             return;
         }
 
-        double refillAe = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        double refillAe = SakuraServerConfig
                 .computeWirelessAeRefillPerPulse(MAX_POWER);
         double needed = Math.min(MAX_POWER - currentPower, refillAe);
         double extracted = grid.getEnergyService().extractAEPower(needed, Actionable.MODULATE, PowerMultiplier.CONFIG);
@@ -474,7 +484,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         }
 
         // Sakura Wonderland Border Block & Border Barrier are exclusively breakable by a powered Cosmilite Omni-Tool (or Creative Mode)
-        if (state.getBlock() instanceof com.sakurarina.sakuramemorial.block.SakuraWonderlandBorderBlock) {
+        if (state.getBlock() instanceof SakuraWonderlandBorderBlock) {
             return data.hasAnyMiningToolEnabled();
         }
 
@@ -690,7 +700,9 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         }
 
         boolean creative = player.getAbilities().instabuild;
-        if (!creative && getAECurrentPower(stack) < BLINK_ENERGY_COST) {
+        double blinkCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, level, BLINK_ENERGY_COST);
+        if (!creative && getAECurrentPower(stack) < blinkCost) {
             if (!level.isClientSide) {
                 player.displayClientMessage(
                         Component.translatable("message.sakuramemorial.cosmilite_omni_tool.no_energy_blink")
@@ -706,8 +718,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
 
         if (level instanceof ServerLevel serverLevel) {
             if (!creative) {
-                // Strictly deduct 50,000 AE (not reduced by Unbreaking)
-                extractAEPower(stack, BLINK_ENERGY_COST, Actionable.MODULATE);
+                extractAEPower(stack, blinkCost, Actionable.MODULATE);
             }
             performBlinkDash(serverLevel, player);
             player.swing(hand, true);
@@ -788,7 +799,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
     /**
      * Intercepts Beehive honeycomb harvesting and Pumpkin carving before vanilla
      * block {@code useItemOn}
-     * runs, so we enforce the exact 500 AE energy cost and Unbreaking check.
+     * runs, enforcing the 500 AE energy cost and Unbreaking discount.
      */
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
@@ -868,10 +879,12 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
         if (!player.isShiftKeyDown()
                 && effLightningMode > CosmiliteOmniToolData.LIGHTNING_OFF
                 && context.getLevel().getBlockState(context.getClickedPos()).getBlock()
-                        instanceof net.minecraft.world.level.block.LightningRodBlock) {
-            double cost = (effLightningMode == CosmiliteOmniToolData.LIGHTNING_NATURAL)
-                    ? LIGHTNING_NATURAL_ENERGY_COST
-                    : LIGHTNING_NORMAL_ENERGY_COST;
+                        instanceof LightningRodBlock) {
+            double cost = UnbreakingEnergyHelper.applyDiscount(
+                    toolStack, context.getLevel(),
+                    (effLightningMode == CosmiliteOmniToolData.LIGHTNING_NATURAL)
+                            ? LIGHTNING_NATURAL_ENERGY_COST
+                            : LIGHTNING_NORMAL_ENERGY_COST);
             boolean creative = player.getAbilities().instabuild;
             if (!creative && getAECurrentPower(toolStack) < cost) {
                 if (!context.getLevel().isClientSide) {
@@ -893,7 +906,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
                     return InteractionResult.CONSUME;
                 }
                 BlockPos rodPos = context.getClickedPos();
-                if (com.sakurarina.sakuramemorial.worlddata.WonderlandCastleSavedData
+                if (WonderlandCastleSavedData
                         .isInActiveProhibitionOrBuffer(sl, rodPos)) {
                     sp.displayClientMessage(
                             Component.translatable("message.sakuramemorial.wonderland.castle_no_lightning")
@@ -905,8 +918,8 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
                 if (!creative) {
                     extractAEPower(toolStack, cost, Actionable.MODULATE);
                 }
-                net.minecraft.world.entity.LightningBolt bolt =
-                        net.minecraft.world.entity.EntityType.LIGHTNING_BOLT.create(sl);
+                LightningBolt bolt =
+                        EntityType.LIGHTNING_BOLT.create(sl);
                 if (bolt != null) {
                     bolt.moveTo(Vec3.atBottomCenterOf(rodPos.above()));
                     // Always visual-only so AE2LT Lightning Collector captures HV/EHV without hurting mobs/bosses or starting fires
@@ -1121,7 +1134,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
 
     private InteractionResult tryFlintAndSteelUseOn(UseOnContext context, Level level, BlockPos pos, BlockState state,
             Player player, ItemStack stack) {
-        // 1. Vanilla TntBlock & subclasses: ignite directly instead of placing adjacent fire!
+        // 1. Vanilla TntBlock and subclasses: ignite directly instead of placing adjacent fire
         if (state.getBlock() instanceof TntBlock) {
             if (!level.isClientSide) {
                 level.playSound(null, pos, SoundEvents.FLINTANDSTEEL_USE, SoundSource.BLOCKS,
@@ -1240,7 +1253,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
                     : player.getMainArm().getOpposite();
 
             if (blockState.shouldSpawnTerrainParticles()
-                    && blockState.getRenderShape() != net.minecraft.world.level.block.RenderShape.INVISIBLE) {
+                    && blockState.getRenderShape() != RenderShape.INVISIBLE) {
                 spawnBrushDustParticles(level, blockHit, blockState, livingEntity.getViewVector(0.0F), arm);
             }
 
@@ -1302,7 +1315,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
             }
         }
 
-        int scaledCount = com.sakurarina.sakuramemorial.config.SakuraClientConfig
+        int scaledCount = SakuraClientConfig
                 .scaleParticleCount(count, level.getRandom());
         for (int j = 0; j < scaledCount; j++) {
             level.addParticle(
@@ -1524,7 +1537,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
      */
     @Nullable
     public static BlockPos computeAngelCoreTarget(Level level, Player player, ItemStack offhand) {
-        if (offhand.isEmpty() || !(offhand.getItem() instanceof net.minecraft.world.item.BlockItem blockItem)) {
+        if (offhand.isEmpty() || !(offhand.getItem() instanceof BlockItem blockItem)) {
             return null;
         }
         Vec3 eye = player.getEyePosition();
@@ -1534,7 +1547,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
             return null;
         }
         BlockState placeState = blockItem.getBlock().defaultBlockState();
-        if (!level.isUnobstructed(placeState, targetPos, net.minecraft.world.phys.shapes.CollisionContext.of(player))) {
+        if (!level.isUnobstructed(placeState, targetPos, CollisionContext.of(player))) {
             return null;
         }
         return targetPos;
@@ -1543,21 +1556,21 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
     /**
      * Collects all contiguous block positions that Builder Wand Extend mode will place on {@code face}.
      */
-    public static java.util.List<BlockPos> collectBuilderExtendTargets(
+    public static List<BlockPos> collectBuilderExtendTargets(
             Level level, Player player, BlockPos clickedPos, Direction face, int maxCount
     ) {
         BlockState clickedState = level.getBlockState(clickedPos);
         if (clickedState.isAir()) {
-            return java.util.List.of();
+            return List.of();
         }
         Block targetBlock = clickedState.getBlock();
-        if (!(targetBlock.asItem() instanceof net.minecraft.world.item.BlockItem)) {
-            return java.util.List.of();
+        if (!(targetBlock.asItem() instanceof BlockItem)) {
+            return List.of();
         }
         int cap = Math.min(64, Math.max(1, maxCount));
-        java.util.ArrayDeque<BlockPos> queue = new java.util.ArrayDeque<>();
-        java.util.LinkedHashSet<BlockPos> visited = new java.util.LinkedHashSet<>();
-        java.util.List<BlockPos> placePositions = new java.util.ArrayList<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        LinkedHashSet<BlockPos> visited = new LinkedHashSet<>();
+        List<BlockPos> placePositions = new ArrayList<>();
         queue.add(clickedPos);
         visited.add(clickedPos);
 
@@ -1571,7 +1584,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
             BlockPos cur = queue.poll();
             BlockPos dst = cur.relative(face);
             if (level.isInWorldBounds(dst) && level.getBlockState(dst).canBeReplaced()
-                    && level.isUnobstructed(clickedState, dst, net.minecraft.world.phys.shapes.CollisionContext.of(player))) {
+                    && level.isUnobstructed(clickedState, dst, CollisionContext.of(player))) {
                 placePositions.add(dst);
             }
             for (Direction d : planeDirs) {
@@ -1590,10 +1603,11 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
     ) {
         ItemStack offhand = player.getOffhandItem();
         BlockPos targetPos = computeAngelCoreTarget(level, player, offhand);
-        if (targetPos == null || !(offhand.getItem() instanceof net.minecraft.world.item.BlockItem blockItem)) {
+        if (targetPos == null || !(offhand.getItem() instanceof BlockItem blockItem)) {
             return false;
         }
-        double cost = data.getMiningEnergyCost();
+        double cost = UnbreakingEnergyHelper.applyDiscount(
+                toolStack, level, data.getMiningEnergyCost());
         boolean creative = player.getAbilities().instabuild;
         if (!creative && getAECurrentPower(toolStack) < cost) {
             return false;
@@ -1621,15 +1635,16 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
             return false;
         }
         Block targetBlock = clickedState.getBlock();
-        net.minecraft.world.item.Item blockItemRaw = targetBlock.asItem();
-        if (!(blockItemRaw instanceof net.minecraft.world.item.BlockItem blockItem)) {
+        Item blockItemRaw = targetBlock.asItem();
+        if (!(blockItemRaw instanceof BlockItem blockItem)) {
             return false;
         }
         int maxCount = Math.min(64, Math.max(1, data.chainLimit()));
-        double perBlockCost = data.getMiningEnergyCost();
+        double perBlockCost = UnbreakingEnergyHelper.applyDiscount(
+                toolStack, level, data.getMiningEnergyCost());
         boolean creative = player.getAbilities().instabuild;
 
-        java.util.List<BlockPos> placePositions = collectBuilderExtendTargets(level, player, clickedPos, face, maxCount);
+        List<BlockPos> placePositions = collectBuilderExtendTargets(level, player, clickedPos, face, maxCount);
         if (placePositions.isEmpty()) {
             return false;
         }
@@ -1661,15 +1676,15 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
     /**
      * Pulls 1 block item strictly prioritizing:
      * 1. Linked ME Network (tool's own wireless link, or carried Wireless Mnemosyne Terminal)
-     * 2. Player main inventory (slots 0..35, preserving offhand!)
+     * 2. Player main inventory (slots 0..35, preserving offhand)
      * 3. Player offhand (only when both ME and main inventory have none)
      */
     private static boolean consumeBlockMeFirst(
-            ServerLevel level, ServerPlayer player, ItemStack toolStack, net.minecraft.world.item.BlockItem blockItem
+            ServerLevel level, ServerPlayer player, ItemStack toolStack, BlockItem blockItem
     ) {
-        appeng.api.stacks.AEItemKey key = appeng.api.stacks.AEItemKey.of(blockItem);
+        AEItemKey key = AEItemKey.of(blockItem);
         if (key != null) {
-            appeng.api.networking.security.IActionSource src = appeng.api.networking.security.IActionSource.ofPlayer(player);
+            IActionSource src = IActionSource.ofPlayer(player);
             // 1a. Tool's own linked ME grid
             IGrid grid = WirelessLinkHelper.syncAndResolveLinkedGrid(level, toolStack);
             if (grid != null) {
@@ -1679,9 +1694,9 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
                 }
             }
             // 1b. Carried Wireless Mnemosyne Terminal ME grid
-            ItemStack wt = com.sakurarina.sakuramemorial.event.MnemosyneWirelessEvents.findWirelessTerminal(player);
+            ItemStack wt = MnemosyneWirelessEvents.findWirelessTerminal(player);
             if (!wt.isEmpty()) {
-                IGrid wtGrid = com.sakurarina.sakuramemorial.event.MnemosyneWirelessEvents.resolveActiveGrid(player, wt);
+                IGrid wtGrid = MnemosyneWirelessEvents.resolveActiveGrid(player, wt);
                 if (wtGrid != null) {
                     long taken = wtGrid.getStorageService().getInventory().extract(key, 1L, Actionable.MODULATE, src);
                     if (taken >= 1L) {
@@ -1690,7 +1705,7 @@ public class CosmiliteOmniToolItem extends Item implements IAEItemPowerStorage, 
                 }
             }
         }
-        // 2. Player main inventory (preserve offhand!)
+        // 2. Player main inventory (preserving offhand)
         var inv = player.getInventory();
         for (int i = 0; i < inv.items.size(); i++) {
             ItemStack st = inv.items.get(i);

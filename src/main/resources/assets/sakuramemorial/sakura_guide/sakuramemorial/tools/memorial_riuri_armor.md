@@ -54,7 +54,7 @@ When wearing **all 4 powered pieces**, **creative flight** and **immunities to f
 > Activates automatically when wearing **all 4 powered pieces** (missing any piece or letting any piece hit 0 AE shows **Inactive** on the tooltip).
 > When a lethal hit would kill you, it triggers a **Totem of Undying effect + 5 seconds of invulnerability** (clearing negative effects and granting Regeneration, Absorption, and Fire Resistance). It drains half of one piece's maximum capacity (about **52.43G AE**, split across all 4) — **even if you don't have enough energy, it drains what's left and STILL saves your life!** Cooldown: **45 seconds**.
 
-> ⚠️ **Forced Lethal Damage**: **Falling into the Void** and forced-kill effects like **`/kill`** **cannot** be blocked by the energy shield and **cannot** trigger Phantom of the Past. Watch your step in the End!
+> ⚠ **Forced Lethal Damage**: **Falling into the Void** and forced-kill effects like **`/kill`** **cannot** be blocked by the energy shield and **cannot** trigger Phantom of the Past. Watch your step in the End!
 
 > 💡 **Enchantments Stopped Working?**: Don't panic! Your enchantments are **not gone** — that armor piece simply ran out of AE power. Charge it back up even a little and every enchantment immediately comes back online.
 

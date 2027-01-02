@@ -16,6 +16,11 @@ import org.jetbrains.annotations.Nullable;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import java.util.ArrayList;
 
 /**
  * Unified JEI display model for Sakura Memorial's custom machine categories.
@@ -286,7 +291,7 @@ public record SakuraJeiRecipe(
         if (hasFirst && !hasExtra) {
             return List.of(genericKeyInput);
         }
-        java.util.ArrayList<GenericStack> combined = new java.util.ArrayList<>();
+        ArrayList<GenericStack> combined = new ArrayList<>();
         if (hasFirst) {
             combined.add(genericKeyInput);
         }
@@ -308,15 +313,15 @@ public record SakuraJeiRecipe(
         Ingredient fn = resolveFunctionItem(recipe);
         Optional<Ingredient> cat = recipe.machine().hasCatalystSlot() ? recipe.catalyst() : Optional.empty();
         List<SizedFluidIngredient> allFluids = recipe.allFluidInputs();
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemIns = recipe.allChemicalInputs();
-        List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemOuts = recipe.allChemicalOutputs();
+        List<ChemicalStackSpec> chemIns = recipe.allChemicalInputs();
+        List<ChemicalStackSpec> chemOuts = recipe.allChemicalOutputs();
         if (recipe.machine().hasGenericKeySlots()) {
-            List<GenericStack> genericIns = new java.util.ArrayList<>();
+            List<GenericStack> genericIns = new ArrayList<>();
             for (SizedFluidIngredient sfi : allFluids) {
                 FluidStack[] stacks = sfi.getFluids();
                 if (stacks.length > 0 && !stacks[0].isEmpty()) {
                     genericIns.add(new GenericStack(
-                            appeng.api.stacks.AEFluidKey.of(stacks[0]),
+                            AEFluidKey.of(stacks[0]),
                             Math.max(1L, sfi.amount())
                     ));
                 }
@@ -330,13 +335,13 @@ public record SakuraJeiRecipe(
             }
             Object fallbackChemIn1 = null;
             Object fallbackChemIn2 = null;
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemIns) {
-                appeng.api.stacks.AEKey chemKey = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+            for (ChemicalStackSpec cs : chemIns) {
+                AEKey chemKey = PhasorChemicalBridge
                         .createAeKeyById(cs.chemicalId());
                 if (chemKey != null) {
                     genericIns.add(new GenericStack(chemKey, cs.amount()));
                 } else {
-                    Object chemStack = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+                    Object chemStack = PhasorChemicalBridge
                             .createChemicalStackById(cs.chemicalId(), cs.amount());
                     if (chemStack != null) {
                         if (fallbackChemIn1 == null) {
@@ -348,7 +353,7 @@ public record SakuraJeiRecipe(
                 }
             }
 
-            List<GenericStack> genericOuts = new java.util.ArrayList<>();
+            List<GenericStack> genericOuts = new ArrayList<>();
             if (recipe.genericKeyOutputs() != null) {
                 for (GenericStack gs : recipe.genericKeyOutputs()) {
                     if (gs != null && gs.what() != null && gs.amount() > 0L) {
@@ -358,13 +363,13 @@ public record SakuraJeiRecipe(
             }
             Object fallbackChemOut1 = null;
             Object fallbackChemOut2 = null;
-            for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
-                appeng.api.stacks.AEKey chemKey = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+            for (ChemicalStackSpec cs : chemOuts) {
+                AEKey chemKey = PhasorChemicalBridge
                         .createAeKeyById(cs.chemicalId());
                 if (chemKey != null) {
                     genericOuts.add(new GenericStack(chemKey, cs.amount()));
                 } else {
-                    Object chemStack = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+                    Object chemStack = PhasorChemicalBridge
                             .createChemicalStackById(cs.chemicalId(), cs.amount());
                     if (chemStack != null) {
                         if (fallbackChemOut1 == null) {
@@ -394,10 +399,10 @@ public record SakuraJeiRecipe(
                     .withGenericKeyOutputs(genericOuts);
         }
         Object chemInObj = chemIns.isEmpty() ? null
-                : com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+                : PhasorChemicalBridge
                 .createChemicalStackById(chemIns.getFirst().chemicalId(), chemIns.getFirst().amount());
         Object chemOutObj = chemOuts.isEmpty() ? null
-                : com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+                : PhasorChemicalBridge
                 .createChemicalStackById(chemOuts.getFirst().chemicalId(), chemOuts.getFirst().amount());
         return new SakuraJeiRecipe(
                 recipe.machine(),

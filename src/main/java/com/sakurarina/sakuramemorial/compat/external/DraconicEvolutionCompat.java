@@ -24,6 +24,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
 
 /**
  * Isolated soft-dependency adapter for Draconic Evolution Fusion Crafting
@@ -92,7 +93,7 @@ public final class DraconicEvolutionCompat {
             return Optional.empty();
         }
 
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, FUSION_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, FUSION_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 int recipeTier = extractRecipeTier(recipe);
@@ -173,7 +174,7 @@ public final class DraconicEvolutionCompat {
         if (level == null) {
             return results;
         }
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, FUSION_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, FUSION_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 int recipeTier = extractRecipeTier(recipe);

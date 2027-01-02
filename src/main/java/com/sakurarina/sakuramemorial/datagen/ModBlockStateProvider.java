@@ -29,6 +29,38 @@ import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock;
+import com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock;
+import com.sakurarina.sakuramemorial.block.AstralSpireUnitBlock;
+import com.sakurarina.sakuramemorial.block.AuthorFumoBlock;
+import com.sakurarina.sakuramemorial.block.CheshirePhaseConnectorBlock;
+import com.sakurarina.sakuramemorial.block.ChessPromotionPedestalBlock;
+import com.sakurarina.sakuramemorial.block.ChronoWatchAcceleratorBlock;
+import com.sakurarina.sakuramemorial.block.FourSuitCelestialAnchorBlock;
+import com.sakurarina.sakuramemorial.block.LookingGlassPatternProviderBlock;
+import com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumCoreBlock;
+import com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock;
+import com.sakurarina.sakuramemorial.block.PermafrostPantheonUnitBlock;
+import com.sakurarina.sakuramemorial.block.RoyalRoseTeasetBlock;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock;
+import com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock;
+import com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock;
+import com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock;
+import com.sakurarina.sakuramemorial.block.SomniumPlanisphereUnitBlock;
+import com.sakurarina.sakuramemorial.block.WhiteRabbitPlushBlock;
+import com.sakurarina.sakuramemorial.block.WonderlandKeyholeDoorBlock;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind;
+import java.util.List;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.packs.PackType;
+import net.minecraft.world.level.block.SnowyDirtBlock;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 public class ModBlockStateProvider extends BlockStateProvider {
 
@@ -177,43 +209,43 @@ public class ModBlockStateProvider extends BlockStateProvider {
         // 12. Astral Convergence Spire Multiblock blocks
         registerCube(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get());
         registerSpireControllerBlock();
-        for (var unitKind : com.sakurarina.sakuramemorial.multiblock.AstralSpireUnitKind.values()) {
+        for (var unitKind : AstralSpireUnitKind.values()) {
             if (unitKind.isRegistered() && unitKind.getBlockOrNull() != null) {
                 registerSpireOnlineCube(unitKind.getBlockOrNull(), unitKind.getId(),
-                        com.sakurarina.sakuramemorial.block.AstralSpireUnitBlock.ONLINE);
+                        AstralSpireUnitBlock.ONLINE);
             }
         }
-        for (var cellTier : com.sakurarina.sakuramemorial.multiblock.AstralSpireCellTier.values()) {
+        for (var cellTier : AstralSpireCellTier.values()) {
             registerSpireOnlineCube(cellTier.getBlock(), cellTier.getId(),
-                    com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock.ONLINE);
+                    AstralSpireEnergyCellBlock.ONLINE);
         }
 
         // 13. Permafrost Pantheon Multiblock blocks (strictly after Astral Convergence Spire)
         registerCube(ModBlocks.PERMAFROST_PANTHEON_CASING.get());
         registerTranslucentCube(ModBlocks.PERMAFROST_PANTHEON_IRIDESCENT_GLASS.get(), "permafrost_pantheon_iridescent_glass");
         registerPantheonControllerBlock();
-        for (var unitKind : com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonUnitKind.values()) {
+        for (var unitKind : PermafrostPantheonUnitKind.values()) {
             if (unitKind.isRegistered() && unitKind.getBlockOrNull() != null) {
                 registerSpireOnlineCube(unitKind.getBlockOrNull(), unitKind.getId(),
-                        com.sakurarina.sakuramemorial.block.PermafrostPantheonUnitBlock.ONLINE);
+                        PermafrostPantheonUnitBlock.ONLINE);
             }
         }
 
         // 14. Somnium Planisphere Multiblock blocks (strictly after Permafrost Pantheon)
         registerCube(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get());
         registerPlanisphereControllerBlock();
-        for (var unitKind : com.sakurarina.sakuramemorial.multiblock.SomniumPlanisphereUnitKind.values()) {
+        for (var unitKind : SomniumPlanisphereUnitKind.values()) {
             registerSpireOnlineCube(unitKind.getBlock(), unitKind.getId(),
-                    com.sakurarina.sakuramemorial.block.SomniumPlanisphereUnitBlock.ONLINE);
+                    SomniumPlanisphereUnitBlock.ONLINE);
         }
 
         // 15. Sakura Wonderland Multiblock blocks (strictly after Somnium Planisphere)
         registerCube(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get());
         registerWonderlandBarrierBlock();
         registerWonderlandCoreBlock();
-        for (var unitKind : com.sakurarina.sakuramemorial.multiblock.SakuraWonderlandUnitKind.values()) {
+        for (var unitKind : SakuraWonderlandUnitKind.values()) {
             registerSpireOnlineCube(unitKind.getBlock(), unitKind.getId(),
-                    com.sakurarina.sakuramemorial.block.SakuraWonderlandUnitBlock.ONLINE);
+                    SakuraWonderlandUnitBlock.ONLINE);
         }
 
         // 16. Mnemosyne Athenaeum Multiblock blocks (47x47x47)
@@ -226,15 +258,15 @@ public class ModBlockStateProvider extends BlockStateProvider {
         {
             ModelFile coreModel = models().cubeAll("mnemosyne_athenaeum_core", modLoc("block/mnemosyne_athenaeum_core"));
             getVariantBuilder(ModBlocks.MNEMOSYNE_ATHENAEUM_CORE.get()).forAllStates(st -> {
-                Direction facing = st.getValue(com.sakurarina.sakuramemorial.block.MnemosyneAthenaeumCoreBlock.FACING);
+                Direction facing = st.getValue(MnemosyneAthenaeumCoreBlock.FACING);
                 int rotY = ((int) facing.toYRot() + 180) % 360;
                 return ConfiguredModel.builder().modelFile(coreModel).rotationY(rotY).build();
             });
             simpleBlockItem(ModBlocks.MNEMOSYNE_ATHENAEUM_CORE.get(), coreModel);
         }
-        for (var unitKind : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.values()) {
+        for (var unitKind : MnemosyneUnitKind.values()) {
             if (unitKind.isRegistered() && unitKind.getBlockOrNull() != null) {
-                if (unitKind == com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.LECTERN) {
+                if (unitKind == MnemosyneUnitKind.LECTERN) {
                     ModelFile lecternModel = models().getExistingFile(modLoc("block/mnemosyne_athenaeum_lectern"));
                     horizontalBlock(unitKind.getBlockOrNull(), lecternModel);
                     simpleBlockItem(unitKind.getBlockOrNull(), lecternModel);
@@ -265,7 +297,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         );
         getVariantBuilder(ModBlocks.WONDERLAND_GRASS_BLOCK.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder().modelFile(grassModel).build(),
-                net.minecraft.world.level.block.SnowyDirtBlock.SNOWY
+                SnowyDirtBlock.SNOWY
         );
         simpleBlockItem(ModBlocks.WONDERLAND_GRASS_BLOCK.get(), grassModel);
         registerCube(ModBlocks.WONDERLAND_SOIL.get());
@@ -373,7 +405,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModelFile lgAnchorModel = models().cubeAll("looking_glass_anchor", modLoc("block/looking_glass_anchor"));
         getVariantBuilder(ModBlocks.LOOKING_GLASS_ANCHOR.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder().modelFile(lgAnchorModel).build(),
-                com.sakurarina.sakuramemorial.block.StructureProtectedBlock.FROM_STRUCTURE
+                StructureProtectedBlock.FROM_STRUCTURE
         );
         simpleBlockItem(ModBlocks.LOOKING_GLASS_ANCHOR.get(), lgAnchorModel);
         ModelFile altarModel = models().getExistingFile(modLoc("block/queen_trial_altar"));
@@ -390,7 +422,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         );
         getVariantBuilder(ModBlocks.CHESS_PROMOTION_PEDESTAL.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder().modelFile(pedModel).build(),
-                com.sakurarina.sakuramemorial.block.ChessPromotionPedestalBlock.TRIAL_ACTIVE
+                ChessPromotionPedestalBlock.TRIAL_ACTIVE
         );
         simpleBlockItem(ModBlocks.CHESS_PROMOTION_PEDESTAL.get(), pedModel);
 
@@ -403,9 +435,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(ModBlocks.WONDERLAND_KEYHOLE_DOOR.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder()
                         .modelFile(keyholeModel)
-                        .rotationY((int) state.getValue(com.sakurarina.sakuramemorial.block.WonderlandKeyholeDoorBlock.FACING).toYRot() + 180)
+                        .rotationY((int) state.getValue(WonderlandKeyholeDoorBlock.FACING).toYRot() + 180)
                         .build(),
-                com.sakurarina.sakuramemorial.block.StructureProtectedBlock.FROM_STRUCTURE
+                StructureProtectedBlock.FROM_STRUCTURE
         );
         simpleBlockItem(ModBlocks.WONDERLAND_KEYHOLE_DOOR.get(), keyholeModel);
 
@@ -414,9 +446,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(ModBlocks.WHITE_RABBIT_PLUSH.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder()
                         .modelFile(rabbitPlushModel)
-                        .rotationY(((int) state.getValue(com.sakurarina.sakuramemorial.block.WhiteRabbitPlushBlock.FACING).toYRot() + 180) % 360)
+                        .rotationY(((int) state.getValue(WhiteRabbitPlushBlock.FACING).toYRot() + 180) % 360)
                         .build(),
-                com.sakurarina.sakuramemorial.block.WhiteRabbitPlushBlock.WATERLOGGED
+                WhiteRabbitPlushBlock.WATERLOGGED
         );
         simpleBlockItem(ModBlocks.WHITE_RABBIT_PLUSH.get(), rabbitPlushModel);
 
@@ -424,23 +456,23 @@ public class ModBlockStateProvider extends BlockStateProvider {
         getVariantBuilder(ModBlocks.ROYAL_ROSE_TEASET.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder()
                         .modelFile(teasetModel)
-                        .rotationY(((int) state.getValue(com.sakurarina.sakuramemorial.block.RoyalRoseTeasetBlock.FACING).toYRot() + 180) % 360)
+                        .rotationY(((int) state.getValue(RoyalRoseTeasetBlock.FACING).toYRot() + 180) % 360)
                         .build(),
-                com.sakurarina.sakuramemorial.block.RoyalRoseTeasetBlock.WATERLOGGED
+                RoyalRoseTeasetBlock.WATERLOGGED
         );
         simpleBlockItem(ModBlocks.ROYAL_ROSE_TEASET.get(), teasetModel);
 
         ModelFile fumoParticleModel = models().getBuilder("author_fumo")
                 .texture("particle", modLoc("block/wonderland_grass_block_top"));
-        // Note: item model author_fumo.json (parent builtin/entity) is hand-authored and left untouched!
+        // author_fumo.json (parent builtin/entity) is maintained manually in assets
         getVariantBuilder(ModBlocks.AUTHOR_FUMO.get()).forAllStatesExcept(
                 state -> ConfiguredModel.builder().modelFile(fumoParticleModel).build(),
-                com.sakurarina.sakuramemorial.block.AuthorFumoBlock.FACING,
-                com.sakurarina.sakuramemorial.block.AuthorFumoBlock.WATERLOGGED
+                AuthorFumoBlock.FACING,
+                AuthorFumoBlock.WATERLOGGED
         );
 
         // Character Fumo plushies (item models are hand-authored builtin/entity in src/main/resources)
-        for (var fumo : java.util.List.of(
+        for (var fumo : List.of(
                 ModBlocks.RIURI_FUMO, ModBlocks.SHIORI_FUMO, ModBlocks.VIVIAN_FUMO, ModBlocks.FROSTELLA_FUMO,
                 ModBlocks.AYA_FUMO, ModBlocks.ANN_FUMO, ModBlocks.FREYNIA_FUMO,
                 ModBlocks.SHADOW_MISTRESS_FUMO, ModBlocks.YINXIN_FUMO, ModBlocks.ARTEMIS_FUMO,
@@ -451,14 +483,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     .texture("particle", modLoc("entity/" + fumoName));
             getVariantBuilder(fumo.get()).forAllStatesExcept(
                     state -> ConfiguredModel.builder().modelFile(fumoModel).build(),
-                    com.sakurarina.sakuramemorial.block.AuthorFumoBlock.FACING,
-                    com.sakurarina.sakuramemorial.block.AuthorFumoBlock.WATERLOGGED
+                    AuthorFumoBlock.FACING,
+                    AuthorFumoBlock.WATERLOGGED
             );
         }
 
         simpleBlockWithItem(ModBlocks.TWIN_STAR_QUANTUM_BRIDGE.get(), cubeAll(ModBlocks.TWIN_STAR_QUANTUM_BRIDGE.get()));
 
-        // Phase 6: Wonderland x AE2 Devices
+        // Wonderland AE2 Devices
         {
             ModelFile lgOff = models().cubeAll("looking_glass_pattern_provider", modLoc("block/looking_glass_pattern_provider"));
             ModelFile lgOn = models().cubeAll("looking_glass_pattern_provider_on", modLoc("block/looking_glass_pattern_provider_on"));
@@ -469,9 +501,9 @@ public class ModBlockStateProvider extends BlockStateProvider {
             ModelFile lgDirOff = models().cube("looking_glass_pattern_provider_dir", baseOff, baseOff, arrowOff, baseOff, baseOff, baseOff).texture("particle", baseOff);
             ModelFile lgDirOn = models().cube("looking_glass_pattern_provider_dir_on", baseOn, baseOn, arrowOn, baseOn, baseOn, baseOn).texture("particle", baseOn);
             getVariantBuilder(ModBlocks.LOOKING_GLASS_PATTERN_PROVIDER.get()).forAllStates(state -> {
-                boolean online = state.getValue(com.sakurarina.sakuramemorial.block.LookingGlassPatternProviderBlock.ONLINE);
-                var pd = state.getValue(com.sakurarina.sakuramemorial.block.LookingGlassPatternProviderBlock.PUSH_DIRECTION);
-                if (pd == com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PushDir.NONE) {
+                boolean online = state.getValue(LookingGlassPatternProviderBlock.ONLINE);
+                var pd = state.getValue(LookingGlassPatternProviderBlock.PUSH_DIRECTION);
+                if (pd == SakuraMemorialPatternProviderBlock.PushDir.NONE) {
                     return ConfiguredModel.builder().modelFile(online ? lgOn : lgOff).build();
                 }
                 Direction dir = pd.toDirection();
@@ -491,8 +523,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
             ModelFile chOn = models().cubeAll("cheshire_phase_connector_on", modLoc("block/cheshire_phase_connector_on"));
             getVariantBuilder(ModBlocks.CHESHIRE_PHASE_CONNECTOR.get()).forAllStates(state ->
                     ConfiguredModel.builder()
-                            .modelFile(state.getValue(com.sakurarina.sakuramemorial.block.CheshirePhaseConnectorBlock.ONLINE)
-                                    && state.getValue(com.sakurarina.sakuramemorial.block.CheshirePhaseConnectorBlock.LINKED)
+                            .modelFile(state.getValue(CheshirePhaseConnectorBlock.ONLINE)
+                                    && state.getValue(CheshirePhaseConnectorBlock.LINKED)
                                     ? chOn : chOff)
                             .build()
             );
@@ -509,7 +541,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     modLoc("block/chrono_watch_accelerator_top_on"));
             getVariantBuilder(ModBlocks.CHRONO_WATCH_ACCELERATOR.get()).forAllStates(state ->
                     ConfiguredModel.builder()
-                            .modelFile(state.getValue(com.sakurarina.sakuramemorial.block.ChronoWatchAcceleratorBlock.ONLINE) ? cwOn : cwOff)
+                            .modelFile(state.getValue(ChronoWatchAcceleratorBlock.ONLINE) ? cwOn : cwOff)
                             .build()
             );
             simpleBlockItem(ModBlocks.CHRONO_WATCH_ACCELERATOR.get(), cwOff);
@@ -525,8 +557,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                     modLoc("block/four_suit_celestial_anchor_top_on"));
             getVariantBuilder(ModBlocks.FOUR_SUIT_CELESTIAL_ANCHOR.get()).forAllStates(state ->
                     ConfiguredModel.builder()
-                            .modelFile(state.getValue(com.sakurarina.sakuramemorial.block.FourSuitCelestialAnchorBlock.ONLINE)
-                                    && state.getValue(com.sakurarina.sakuramemorial.block.FourSuitCelestialAnchorBlock.LOCKED)
+                            .modelFile(state.getValue(FourSuitCelestialAnchorBlock.ONLINE)
+                                    && state.getValue(FourSuitCelestialAnchorBlock.LOCKED)
                                     ? anOn : anOff)
                             .build()
             );
@@ -551,7 +583,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private void registerCube(Block block) {
-        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
         ModelFile cube = models().cubeAll(name, modLoc("block/" + name));
         if (block instanceof StructureProtectedBlock) {
             getVariantBuilder(block).forAllStatesExcept(
@@ -565,7 +597,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
     }
 
     private void registerHorizontalCube(Block block) {
-        String name = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(block).getPath();
+        String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
         ModelFile cube = models().cubeAll(name, modLoc("block/" + name));
         horizontalBlock(block, cube);
         simpleBlockItem(block, cube);
@@ -746,8 +778,8 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .texture("particle", modLoc("block/" + id + "_front_on"));
 
         getVariantBuilder(ModBlocks.SAKURA_MEMORIAL_PATTERN_PROVIDER.get()).forAllStates(state -> {
-            var pushDir = state.getValue(com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.PUSH_DIRECTION);
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.SakuraMemorialPatternProviderBlock.ONLINE);
+            var pushDir = state.getValue(SakuraMemorialPatternProviderBlock.PUSH_DIRECTION);
+            boolean online = state.getValue(SakuraMemorialPatternProviderBlock.ONLINE);
             Direction facing = pushDir.toDirection();
             if (facing == null) {
                 return ConfiguredModel.builder()
@@ -781,7 +813,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
         ModelFile onModel = models().cubeAll(id + "_on", modLoc("block/" + id + "_on"));
 
         getVariantBuilder(ModBlocks.SAKURA_MEMORIAL_INTERFACE.get()).forAllStates(state -> {
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.SakuraMemorialInterfaceBlock.ONLINE);
+            boolean online = state.getValue(SakuraMemorialInterfaceBlock.ONLINE);
             return ConfiguredModel.builder()
                     .modelFile(online ? onModel : offModel)
                     .build();
@@ -801,14 +833,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/astral_convergence_spire_blank_unit_on"));
 
         getVariantBuilder(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get()).forAllStatesExcept(state -> {
-            Direction facing = state.getValue(com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock.FACING);
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock.ONLINE);
+            Direction facing = state.getValue(AstralSpireControllerBlock.FACING);
+            boolean online = state.getValue(AstralSpireControllerBlock.ONLINE);
             int rotY = ((int) facing.toYRot() + 180) % 360;
             return ConfiguredModel.builder()
                     .modelFile(online ? onModel : offModel)
                     .rotationY(rotY)
                     .build();
-        }, com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock.FORMED);
+        }, AstralSpireControllerBlock.FORMED);
 
         simpleBlockItem(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CONTROLLER.get(), offModel);
     }
@@ -830,14 +862,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/permafrost_pantheon_blank_unit_on"));
 
         getVariantBuilder(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get()).forAllStatesExcept(state -> {
-            Direction facing = state.getValue(com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock.FACING);
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock.ONLINE);
+            Direction facing = state.getValue(PermafrostPantheonControllerBlock.FACING);
+            boolean online = state.getValue(PermafrostPantheonControllerBlock.ONLINE);
             int rotY = ((int) facing.toYRot() + 180) % 360;
             return ConfiguredModel.builder()
                     .modelFile(online ? onModel : offModel)
                     .rotationY(rotY)
                     .build();
-        }, com.sakurarina.sakuramemorial.block.PermafrostPantheonControllerBlock.FORMED);
+        }, PermafrostPantheonControllerBlock.FORMED);
 
         simpleBlockItem(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get(), offModel);
     }
@@ -854,14 +886,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 modLoc("block/somnium_planisphere_blank_unit_on"));
 
         getVariantBuilder(ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get()).forAllStatesExcept(state -> {
-            Direction facing = state.getValue(com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock.FACING);
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock.ONLINE);
+            Direction facing = state.getValue(SomniumPlanisphereControllerBlock.FACING);
+            boolean online = state.getValue(SomniumPlanisphereControllerBlock.ONLINE);
             int rotY = ((int) facing.toYRot() + 180) % 360;
             return ConfiguredModel.builder()
                     .modelFile(online ? onModel : offModel)
                     .rotationY(rotY)
                     .build();
-        }, com.sakurarina.sakuramemorial.block.SomniumPlanisphereControllerBlock.FORMED);
+        }, SomniumPlanisphereControllerBlock.FORMED);
 
         simpleBlockItem(ModBlocks.SOMNIUM_PLANISPHERE_CONTROLLER.get(), offModel);
     }
@@ -888,14 +920,14 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .texture("particle", coreOn);
 
         getVariantBuilder(ModBlocks.SAKURA_WONDERLAND_CORE.get()).forAllStatesExcept(state -> {
-            Direction facing = state.getValue(com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock.FACING);
-            boolean online = state.getValue(com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock.ONLINE);
+            Direction facing = state.getValue(SakuraWonderlandCoreBlock.FACING);
+            boolean online = state.getValue(SakuraWonderlandCoreBlock.ONLINE);
             int rotY = ((int) facing.toYRot() + 180) % 360;
             return ConfiguredModel.builder()
                     .modelFile(online ? onModel : offModel)
                     .rotationY(rotY)
                     .build();
-        }, com.sakurarina.sakuramemorial.block.SakuraWonderlandCoreBlock.FORMED);
+        }, SakuraWonderlandCoreBlock.FORMED);
 
         simpleBlockItem(ModBlocks.SAKURA_WONDERLAND_CORE.get(), offModel);
     }
@@ -903,7 +935,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
     private void registerSpireOnlineCube(
             Block block,
             String id,
-            net.minecraft.world.level.block.state.properties.BooleanProperty onlineProp
+            BooleanProperty onlineProp
     ) {
         ModelFile offModel = models().cubeAll(id, modLoc("block/" + id));
         ModelFile onModel = models().cubeAll(id + "_on", modLoc("block/" + id + "_on"));
@@ -936,17 +968,17 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
     private void registerMachineBlock(SakuraMachineType machineType) {
         String id = machineType.getId();
-        if (models().existingFileHelper.exists(modLoc("blockstates/" + id + ".json"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES)) {
+        if (models().existingFileHelper.exists(modLoc("blockstates/" + id + ".json"), PackType.CLIENT_RESOURCES)) {
             return;
         }
-        if (!models().existingFileHelper.exists(modLoc("textures/block/" + id + "_front.png"), net.minecraft.server.packs.PackType.CLIENT_RESOURCES)) {
+        if (!models().existingFileHelper.exists(modLoc("textures/block/" + id + "_front.png"), PackType.CLIENT_RESOURCES)) {
             return;
         }
         ResourceLocation parentBase = modLoc("block/sakura_machine_base");
         ResourceLocation topOff = modLoc("block/" + id + "_top");
         ResourceLocation topOn = models().existingFileHelper.exists(
                 modLoc("textures/block/" + id + "_top_on.png"),
-                net.minecraft.server.packs.PackType.CLIENT_RESOURCES)
+                PackType.CLIENT_RESOURCES)
                 ? modLoc("block/" + id + "_top_on")
                 : topOff;
         ResourceLocation frontOff = modLoc("block/" + id + "_front");

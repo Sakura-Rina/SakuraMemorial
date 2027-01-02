@@ -28,6 +28,10 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.sounds.SoundEvent;
 
 /**
  * The dreamy White Queen of the Looking-Glass Chessboard — trades sweet treats for jam-day wisdom
@@ -49,7 +53,7 @@ public class WhiteQueenEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.85D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 0.85D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.65D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -77,7 +81,7 @@ public class WhiteQueenEntity extends PathfinderMob {
                 case 1 -> new ItemStack(ModItems.DRINK_ME_BOTTLE.get());
                 default -> new ItemStack(ModItems.WONDERLAND_TEA.get());
             };
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             sl.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.85F, 1.35F);
             sl.sendParticles(ParticleTypes.CHERRY_LEAVES, this.getX(), this.getY() + 1.4, this.getZ(), 14, 0.45, 0.5, 0.45, 0.04);
@@ -112,7 +116,7 @@ public class WhiteQueenEntity extends PathfinderMob {
             } else {
                 gift = new ItemStack(ModItems.EAT_ME_CAKE.get(), 2);
             }
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             sl.playSound(null, this.blockPosition(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.NEUTRAL, 0.85F, 1.25F);
             sl.sendParticles(ParticleTypes.END_ROD, this.getX(), this.getY() + 1.4, this.getZ(), 26, 0.6, 0.7, 0.6, 0.08);
@@ -129,8 +133,8 @@ public class WhiteQueenEntity extends PathfinderMob {
     }
 
     @Override
-    protected net.minecraft.sounds.SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.CHESS_QUEEN_DEATH.get();
+    protected SoundEvent getDeathSound() {
+        return ModSounds.CHESS_QUEEN_DEATH.get();
     }
 
     @Override

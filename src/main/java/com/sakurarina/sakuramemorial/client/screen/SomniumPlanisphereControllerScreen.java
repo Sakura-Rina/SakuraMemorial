@@ -22,6 +22,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat;
+import com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper;
+import com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload;
+import java.math.BigInteger;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn responsive {@code 427×226} Riuri Pearl-Pink &amp; Astral Twilight-Violet telemetry &amp;
@@ -50,7 +56,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
     private static final int ITEM_ROW_H = 17;
 
     private static boolean isByproductEnabled() {
-        return com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductCosmicAmount() > 0L;
+        return SakuraServerConfig.getSomniumByproductCosmicAmount() > 0L;
     }
 
     private static int poolWellH() {
@@ -429,15 +435,15 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
         g.drawString(font, unitClip, x + mainW - 6 - uw, y + 21, tierColor(menu.getHighestStorageTier()), false);
 
         // Cosmic Reverie byproduct progress bar (y+32..y+43, cleanly inside poolWellH=46)
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductCosmicAmount();
+        long bpAmt = SakuraServerConfig.getSomniumByproductCosmicAmount();
         if (bpAmt > 0L) {
             int bpInt = Math.max(1, menu.getByproductDispatchInterval());
-            double bpRatio = Math.min(1.0, com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.ratio(
-                    menu.getByproductDispatchAccum(), java.math.BigInteger.valueOf(bpInt)));
+            double bpRatio = Math.min(1.0, AstralSpireEnergyFormat.ratio(
+                    menu.getByproductDispatchAccum(), BigInteger.valueOf(bpInt)));
             String bpTxt = Component.translatable("gui.sakuramemorial.planisphere.jade.byproduct",
-                    com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.format(menu.getByproductDispatchAccum()),
+                    AstralSpireEnergyFormat.format(menu.getByproductDispatchAccum()),
                     bpInt,
-                    com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.formatLong(bpAmt)).getString();
+                    AstralSpireEnergyFormat.formatLong(bpAmt)).getString();
             MultiblockGuiDraw.drawGlossyBar(g, font, x + 6, y + 32, mainW - 12, 12,
                     bpRatio, 0xFF6B4EA0, 0xFF140B22, 0xFFA982FF, 0xFF5A33A8, bpTxt, 1.0F);
         }
@@ -597,7 +603,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
         }
         if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, tabModelY(), sz, sz)) {
             PacketDistributor.sendToServer(
-                    new com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload(menu.containerId));
+                    new ToggleMultiblockCustomModelPayload(menu.containerId));
             return true;
         }
         if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, tabModeY(), sz, sz)) {
@@ -839,14 +845,14 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
         }
 
         // Cosmic Reverie byproduct bar tooltip
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductCosmicAmount();
+        long bpAmt = SakuraServerConfig.getSomniumByproductCosmicAmount();
         if (bpAmt > 0L && MultiblockGuiDraw.isInside(mouseX, mouseY, mx + 6, topPos + POOL_Y + 32, mainW - 12, 10)) {
             int bpInt = Math.max(1, menu.getByproductDispatchInterval());
             g.renderComponentTooltip(font, List.of(
                     Component.translatable("gui.sakuramemorial.planisphere.jade.byproduct",
-                            com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.format(menu.getByproductDispatchAccum()),
+                            AstralSpireEnergyFormat.format(menu.getByproductDispatchAccum()),
                             bpInt,
-                            com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.formatLong(bpAmt))
+                            AstralSpireEnergyFormat.formatLong(bpAmt))
                             .withStyle(ChatFormatting.LIGHT_PURPLE)
             ), mouseX, mouseY);
             return;
@@ -958,7 +964,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
                 var k = SomniumCraftConfirmScreen.extractKeyFromIcon(list.get(idx).displayIcon());
                 if (k != null) {
                     return new SomniumCraftConfirmScreen.HoveredAeKey(
-                            k, new net.minecraft.client.renderer.Rect2i(rx + 3, ry, RAIL_W - 11, CPU_ROW_H));
+                            k, new Rect2i(rx + 3, ry, RAIL_W - 11, CPU_ROW_H));
                 }
                 return null;
             }
@@ -978,7 +984,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
                     var k = SomniumCraftConfirmScreen.extractKeyFromIcon(list.get(idx).displayIcon());
                     if (k != null) {
                         return new SomniumCraftConfirmScreen.HoveredAeKey(
-                                k, new net.minecraft.client.renderer.Rect2i(mx + 4, ry, mainW - 54, ITEM_ROW_H));
+                                k, new Rect2i(mx + 4, ry, mainW - 54, ITEM_ROW_H));
                     }
                     return null;
                 }
@@ -993,7 +999,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
                     var k = SomniumCraftConfirmScreen.extractKeyFromIcon(items.get(idx).displayIcon());
                     if (k != null) {
                         return new SomniumCraftConfirmScreen.HoveredAeKey(
-                                k, new net.minecraft.client.renderer.Rect2i(mx + 4, ry, mainW - 14, ITEM_ROW_H));
+                                k, new Rect2i(mx + 4, ry, mainW - 14, ITEM_ROW_H));
                     }
                     return null;
                 }
@@ -1008,8 +1014,8 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
                 return bigStr;
             }
             try {
-                java.math.BigInteger bi = new java.math.BigInteger(bigStr);
-                if (bi.compareTo(com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.LONG_MAX_BIG) > 0) {
+                BigInteger bi = new BigInteger(bigStr);
+                if (bi.compareTo(GenesisTierHelper.LONG_MAX_BIG) > 0) {
                     return SomniumPlanisphereTier.formatBigAmount(bi);
                 }
             } catch (NumberFormatException ignored) {
@@ -1045,7 +1051,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
     private static String fmtSubTarget(SyncSomniumPlanisphereGuiPayload.SubCpuEntry e) {
         if (e.targetAmountBig() != null && !e.targetAmountBig().isEmpty()) {
             try {
-                return SomniumPlanisphereTier.formatBigAmount(new java.math.BigInteger(e.targetAmountBig()));
+                return SomniumPlanisphereTier.formatBigAmount(new BigInteger(e.targetAmountBig()));
             } catch (NumberFormatException ignored) {
             }
         }
@@ -1055,7 +1061,7 @@ public class SomniumPlanisphereControllerScreen extends AbstractContainerScreen<
     private static String fmtSubBytes(SyncSomniumPlanisphereGuiPayload.SubCpuEntry e) {
         if (e.allocatedBytesBig() != null && !e.allocatedBytesBig().isEmpty()) {
             try {
-                return SomniumPlanisphereTier.formatPlanBytes(new java.math.BigInteger(e.allocatedBytesBig()));
+                return SomniumPlanisphereTier.formatPlanBytes(new BigInteger(e.allocatedBytesBig()));
             } catch (NumberFormatException ignored) {
             }
         }

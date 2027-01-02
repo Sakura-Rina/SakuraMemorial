@@ -20,6 +20,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Dedicated binding tool exclusively for pairing Cheshire Phase Connectors
@@ -59,7 +60,7 @@ public class CheshirePhaseLinkerItem extends Item {
                 } else {
                     stack.set(ModDataComponents.CHESHIRE_LINK_SOURCE.get(), GlobalPos.of(level.dimension(), pos));
                     level.playSound(null, pos,
-                            com.sakurarina.sakuramemorial.sound.ModSounds.CHESHIRE_PHASE.get(), SoundSource.PLAYERS,
+                            ModSounds.CHESHIRE_PHASE.get(), SoundSource.PLAYERS,
                             0.85F, 0.95F);
                     player.displayClientMessage(
                             Component.translatable("message.sakuramemorial.wonderland.cheshire_recorded",
@@ -100,7 +101,7 @@ public class CheshirePhaseLinkerItem extends Item {
                         other.linkWith(connector);
                         stack.remove(ModDataComponents.CHESHIRE_LINK_SOURCE.get());
                         level.playSound(null, pos,
-                                com.sakurarina.sakuramemorial.sound.ModSounds.CHESHIRE_PHASE.get(), SoundSource.PLAYERS,
+                                ModSounds.CHESHIRE_PHASE.get(), SoundSource.PLAYERS,
                                 0.95F, 1.05F);
                         player.displayClientMessage(
                                 Component.translatable("message.sakuramemorial.wonderland.cheshire_linked",

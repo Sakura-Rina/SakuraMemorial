@@ -24,7 +24,7 @@ navigation:
 | ⚡ **想讓機器更快、更強** | 前往 [升級卡與模塊](upgrades/index.md) |
 | 🤖 **想做全自動化** | 前往 [自動化與機器介面](automation/index.md) |
 | 🧰 **想找工具與儲存元件** | 前往 [工具與儲存](tools/index.md) |
-| 🗺️ **探索世界生成建築與地標** | 前往 [結構與地標](structures/index.md) |
+| 🗺 **探索世界生成建築與地標** | 前往 [結構與地標](structures/index.md) |
 | 🚀 **建造終局大型多方塊巨構** | 前往 [大型多方塊結構](multiblocks/index.md) |
 | 🐇 **探索愛麗絲夢遊仙境** | 前往 [愛麗絲夢遊仙境](alice_in_wonderland/index.md) |
 | 🧸 **收藏可愛角色玩偶（Fumo）** | 前往 [角色玩偶圖鑑](fumo/index.md) |
@@ -40,10 +40,3 @@ navigation:
 - **遊戲內說明**：支援 **JEI**（查配方）、**Jade**（看機器狀態）與本指南。把滑鼠移到機器或模塊上按下 **`G`**，就能直接跳到對應頁面！
 
 > 💡 **小提示**：每台機器介面左上方的 **`?` 按鈕** 也會直接打開那台機器的說明頁。
-
-## 製作名單
-- **擁有者**：`Sakura-Rina`
-- **架構 / 基礎框架**：ME
-- **主程式**：Gemini 4 Neon High
-- **主美術**：Gemini 4 Neon Medium
-- **翻譯**：Gemini 4 Hydrogen Medium

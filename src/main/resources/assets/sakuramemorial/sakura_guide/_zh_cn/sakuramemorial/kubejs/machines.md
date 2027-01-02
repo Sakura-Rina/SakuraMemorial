@@ -10,28 +10,33 @@ navigation:
 写配方前，先确认机器有没有对应的格子或储罐。**配方的原料不能超过机器的格数，流体、AE 键与化学品也只能用在具备对应槽位的机器上。**
 
 ## 单方块机器
-- `sakura_dreamweaver`：物品格（入／出）：16／16 ｜ 流体（入／出）：多流体入／出（经 AE 键） ｜ AE 键（`generic_key_*`）：✅ 16／16 ｜ 化学品（`chemical_*`）：✅（需 `appmek`） ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ **完整支持**
-- `sakura_forger`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：❌ ｜ KubeJS 支持：✅ 推荐
-- `sakura_polymerizer`：物品格（入／出）：4／4 ｜ 流体（入／出）：✅／✅ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_refluentor`：物品格（入／出）：16／16 ｜ 流体（入／出）：✅／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_calciner`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_disintegrator`：物品格（入／出）：16／16 ｜ 流体（入／出）：✅／✅ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_phasor`：物品格（入／出）：16／16 ｜ 流体（入／出）：✅／✅ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：✅ 1／1（需 `mekanism`） ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_synthesizer`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_collapsor`：物品格（入／出）：16／8 ｜ 流体（入／出）：✅／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_fabricator`：物品格（入／出）：81／9 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：✅ 推荐
-- `sakura_germinator`：物品格（入／出）：0／16 ｜ 流体（入／出）：✅／✅ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：✅ 4 格 ｜ 功能槽：✅ ｜ KubeJS 支持：✅（用 `.catalyst()`）
-- `sakura_vacuum_station`：物品格（入／出）：4／4 ｜ 流体（入／出）：❌／✅ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：✅ 输出（需 `mekanism`） ｜ 催化剂：❌ ｜ 功能槽：❌ ｜ KubeJS 支持：⚠️ 进阶
-- `sakura_bottling_station`：物品格（入／出）：4／4 ｜ 流体（入／出）：✅／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：✅ 输入（需 `mekanism`） ｜ 催化剂：❌ ｜ 功能槽：❌ ｜ KubeJS 支持：⚠️ 进阶
-- `sakura_tideveil`：物品格（入／出）：0／32 ｜ 流体（入／出）：✅／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：✅ 1 格 ｜ 功能槽：❌ ｜ KubeJS 支持：⚠️ 进阶
-- `sakura_emporium`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：✅ ｜ KubeJS 支持：⚠️ 需设置白名单
-- `sakura_mixer`：物品格（入／出）：4／3 ｜ 流体（入／出）：✅ 仅收水／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：❌ ｜ KubeJS 支持：❌ 不建议
-- `sakura_harmonizer`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：❌ ｜ KubeJS 支持：❌ 不读取自定义配方
-- `sakura_starbreaker`：物品格（入／出）：16／16 ｜ 流体（入／出）：❌／❌ ｜ AE 键（`generic_key_*`）：❌ ｜ 化学品（`chemical_*`）：❌ ｜ 催化剂：❌ ｜ 功能槽：🔧 工具槽 ｜ KubeJS 支持：❌ 不读取自定义配方
 
+| 机器 ID | 物品格（入／出） | 流体（入／出） | AE 键 | 化学品 | 催化剂 | 功能槽 | KubeJS 支持 |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `sakura_dreamweaver` | `16 / 16` | 多流体（经 AE 键） | `16 / 16` | 需 `appmek` | 无 | 有 | **完整支持** |
+| `sakura_forger` | `16 / 16` | 无 | 无 | 无 | 无 | 无 | 推荐 |
+| `sakura_polymerizer` | `4 / 4` | 有／有 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_refluentor` | `16 / 16` | 有／无 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_calciner` | `16 / 16` | 无 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_disintegrator` | `16 / 16` | 有／有 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_phasor` | `16 / 16` | 有／有 | 无 | `1 / 1`（需 `mekanism`） | 无 | 有 | 推荐 |
+| `sakura_synthesizer` | `16 / 16` | 无 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_collapsor` | `16 / 8` | 有／无 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_fabricator` | `81 / 9` | 无 | 无 | 无 | 无 | 有 | 推荐 |
+| `sakura_germinator` | `0 / 16` | 有／有 | 无 | 无 | `4` 格 | 有 | 推荐（用 `.catalyst()`） |
+| `sakura_vacuum_station` | `4 / 4` | 无／有 | 无 | 输出（需 `mekanism`） | 无 | 无 | 进阶 |
+| `sakura_bottling_station` | `4 / 4` | 有／无 | 无 | 输入（需 `mekanism`） | 无 | 无 | 进阶 |
+| `sakura_tideveil` | `0 / 32` | 有／无 | 无 | 无 | `1` 格 | 无 | 进阶 |
+| `sakura_emporium` | `16 / 16` | 无 | 无 | 无 | 无 | 有 | 进阶（需设白名单） |
+| `sakura_mixer` | `4 / 3` | 仅收水／无 | 无 | 无 | 无 | 无 | 不建议 |
+| `sakura_harmonizer` | `16 / 16` | 无 | 无 | 无 | 无 | 无 | 不支持自定义配方 |
+| `sakura_starbreaker` | `16 / 16` | 无 | 无 | 无 | 无 | 工具槽 | 不支持自定义配方 |
 
 ## 多方块：永冻圣殿（`permafrost_pantheon`）
-- `permafrost_pantheon`：物品：✅ 不限格数 ｜ 多流体：✅ ｜ AE 键（`generic_key_*`）：✅（样板模式） ｜ 化学品（`chemical_*`）：✅（样板模式 + `appmek`） ｜ 专属参数：`.order()`、 `.minTier()`、 `.requirement()` ｜ KubeJS 支持：✅ **完整支持**
+
+| 机器 ID | 物品 | 多流体 | AE 键（`generic_key_*`） | 化学品（`chemical_*`） | 专属参数 | KubeJS 支持 |
+| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| `permafrost_pantheon` | 不限格数 | 有 | 有（样板模式） | 有（样板模式 + `appmek`） | `.order()`、`.minTier()`、`.requirement()` | **完整支持** |
 
 
 ## 重点说明

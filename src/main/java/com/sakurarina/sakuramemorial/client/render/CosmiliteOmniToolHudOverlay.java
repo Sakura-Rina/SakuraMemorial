@@ -24,6 +24,9 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import org.jetbrains.annotations.Nullable;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import net.minecraft.util.Mth;
 
 /**
  * Renders a compact HUD badge to the right of the crosshair (inspired by Create's Engineer's Goggles)
@@ -101,9 +104,9 @@ public final class CosmiliteOmniToolHudOverlay {
 
         // Anchor relative to center crosshair using ClientConfig offsets (Create Engineer's Goggles style)
         int x = graphics.guiWidth() / 2
-                + com.sakurarina.sakuramemorial.config.SakuraClientConfig.getOmniToolHudOffsetX();
+                + SakuraClientConfig.getOmniToolHudOffsetX();
         int y = graphics.guiHeight() / 2 - boxH / 2
-                + com.sakurarina.sakuramemorial.config.SakuraClientConfig.getOmniToolHudOffsetY();
+                + SakuraClientConfig.getOmniToolHudOffsetY();
 
         // Shift down slightly when looking at a Create goggles-capable block to avoid HUD overlap
         if (isLookingAtCreateGoggleTarget(mc)) {
@@ -111,8 +114,8 @@ public final class CosmiliteOmniToolHudOverlay {
         }
 
         // Clamp BOTH X and Y strictly within screen bounds
-        x = net.minecraft.util.Mth.clamp(x, 4, Math.max(4, graphics.guiWidth() - boxW - 4));
-        y = net.minecraft.util.Mth.clamp(y, 4, Math.max(4, graphics.guiHeight() - boxH - 4));
+        x = Mth.clamp(x, 4, Math.max(4, graphics.guiWidth() - boxW - 4));
+        y = Mth.clamp(y, 4, Math.max(4, graphics.guiHeight() - boxH - 4));
 
         graphics.fill(x, y, x + boxW, y + boxH, 0xB81C1822);
         graphics.renderOutline(x, y, boxW, boxH, ctrlForced && !data.chainEnabled() ? 0xFF4DEEEA : 0xFFD68BB5);
@@ -151,8 +154,8 @@ public final class CosmiliteOmniToolHudOverlay {
     }
 
     private static int computeEffectiveDisplayLimit(OmniToolChainShape shape, int configuredLimit) {
-        int maxChain = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getToolMaxChainLimit();
-        int clamped = net.minecraft.util.Mth.clamp(configuredLimit, CosmiliteOmniToolData.MIN_CHAIN_LIMIT, maxChain);
+        int maxChain = SakuraServerConfig.getToolMaxChainLimit();
+        int clamped = Mth.clamp(configuredLimit, CosmiliteOmniToolData.MIN_CHAIN_LIMIT, maxChain);
         return switch (shape) {
             case TUNNEL_1X2 -> Math.min(maxChain, Math.min(512, Math.max(1, (clamped + 1) / 2)) * 2);
             case TUNNEL_3X3 -> Math.min(maxChain, Math.min(100, Math.max(1, (clamped + 8) / 9)) * 9);

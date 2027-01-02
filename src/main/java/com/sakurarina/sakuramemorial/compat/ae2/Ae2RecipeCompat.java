@@ -30,6 +30,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
 
 /**
  * Reflection-safe adapter for AE2 Inscriber (ae2:inscriber) and Charger (ae2:charger) recipes.
@@ -65,17 +67,17 @@ public final class Ae2RecipeCompat {
             return Optional.empty();
         }
         boolean isUniversalPress = SakuraMachineRecipe.isUniversalPress(pressStack);
-        ItemStack whitelistTarget = com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getActiveWhitelistTarget();
+        ItemStack whitelistTarget = GlobalRecipeSortCache.getActiveWhitelistTarget();
         boolean hasWhitelist = whitelistTarget != null && !whitelistTarget.isEmpty();
 
         Optional<MachineDynamicMatch> pressDupFallback = Optional.empty();
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache
                 .getSortedExternalRecipes(level, INSCRIBER_TYPE_ID.toString())) {
             InscriberParts parts = extractInscriberParts(holder.value(), level);
             if (parts == null || parts.middle().isEmpty() || parts.result().isEmpty()) {
                 continue;
             }
-            if (hasWhitelist && !com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache
+            if (hasWhitelist && !GlobalRecipeSortCache
                     .matchesWhitelistTarget(parts.result(), whitelistTarget)) {
                 continue;
             }
@@ -461,7 +463,7 @@ public final class Ae2RecipeCompat {
      */
     public static List<SakuraJeiRecipe> collectInscriberCrushingJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AE_CRUSHING);
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AE_CRUSHING);
         for (RecipeHolder<?> holder : getRecipeHoldersOfType(level, INSCRIBER_TYPE_ID)) {
             Recipe<?> recipe = holder.value();
             InscriberParts parts = extractInscriberParts(recipe, level);
@@ -494,7 +496,7 @@ public final class Ae2RecipeCompat {
      */
     public static List<SakuraJeiRecipe> collectInscriberProcessorJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AE_PROCESSOR);
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AE_PROCESSOR);
         for (RecipeHolder<?> holder : getRecipeHoldersOfType(level, INSCRIBER_TYPE_ID)) {
             Recipe<?> recipe = holder.value();
             InscriberParts parts = extractInscriberParts(recipe, level);
@@ -528,7 +530,7 @@ public final class Ae2RecipeCompat {
      */
     public static List<SakuraJeiRecipe> collectChargerJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.AE_CHARGER);
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.AE_CHARGER);
         for (RecipeHolder<?> holder : getRecipeHoldersOfType(level, CHARGER_TYPE_ID)) {
             Recipe<?> recipe = holder.value();
             try {

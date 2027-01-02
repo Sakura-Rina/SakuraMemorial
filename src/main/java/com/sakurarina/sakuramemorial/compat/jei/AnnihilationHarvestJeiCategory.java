@@ -40,6 +40,11 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import java.util.Locale;
+import net.minecraft.world.item.BlockItem;
 
 /**
  * Clean, minimal-text JEI category using AE2's ME Annihilation Plane as
@@ -103,7 +108,7 @@ public final class AnnihilationHarvestJeiCategory implements IRecipeCategory<Ann
                 int airTicks = Math.max(1, SakuraServerConfig.getAnnihilationAirHarvestIntervalTicks());
                 String airSecNum = (airTicks % 20 == 0)
                         ? Integer.toString(airTicks / 20)
-                        : String.format(java.util.Locale.ROOT, "%.1f", airTicks / 20.0);
+                        : String.format(Locale.ROOT, "%.1f", airTicks / 20.0);
                 String airSec = airSecNum + "s";
 
                 // 1. AE2 Sky Stone Dust (Overworld top)
@@ -288,14 +293,14 @@ public final class AnnihilationHarvestJeiCategory implements IRecipeCategory<Ann
                 List<ItemStack> weepingBlocks = new ArrayList<>();
                 List<FluidStack> weepingFluids = new ArrayList<>();
                 long maxWeepingYield = 1L;
-                for (var spec : com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+                for (var spec : AstralSpireFuelHelper
                                 .getAllCoolantSpecs()) {
-                        long y = com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper
+                        long y = AnnihilationPlaneHarvestHelper
                                         .computeWeepingRimeYieldFromMultiplier(spec.multiplier());
                         if (y <= 0L) {
                                 continue;
                         }
-                        if (spec.isSolid() && spec.item() instanceof net.minecraft.world.item.BlockItem) {
+                        if (spec.isSolid() && spec.item() instanceof BlockItem) {
                                 weepingBlocks.add(new ItemStack(spec.item()));
                                 maxWeepingYield = Math.max(maxWeepingYield, y);
                         } else if (spec.isFluid() && spec.fluid() != null) {
@@ -304,9 +309,9 @@ public final class AnnihilationHarvestJeiCategory implements IRecipeCategory<Ann
                         }
                 }
                 weepingBlocks.add(new ItemStack(Items.POWDER_SNOW_BUCKET));
-                for (var entry : com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+                for (var entry : AstralSpireFuelHelper
                                 .getLiquidChemicalCoolantFluidMap().entrySet()) {
-                        long y = com.sakurarina.sakuramemorial.ae2.AnnihilationPlaneHarvestHelper
+                        long y = AnnihilationPlaneHarvestHelper
                                         .computeWeepingRimeYieldFromMultiplier(entry.getValue().multiplier());
                         if (y > 0L) {
                                 weepingFluids.add(new FluidStack(entry.getKey(), 1000));
@@ -445,7 +450,7 @@ public final class AnnihilationHarvestJeiCategory implements IRecipeCategory<Ann
                 long spireThresh = Math.max(1_000L, SakuraServerConfig.getSpireByproductAeThreshold());
                 long spireByp = SakuraServerConfig.getSpireByproductVoltaicAmount();
                 if (spireByp > 0L) {
-                        String spireThreshStr = com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat
+                        String spireThreshStr = AstralSpireEnergyFormat
                                         .formatLong(spireThresh);
                         list.add(new Entry(
                                         id("key_voltaic_surge"),

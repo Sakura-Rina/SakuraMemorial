@@ -16,6 +16,9 @@ import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
 
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat;
+import com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper;
 
 /**
  * Jade tooltip provider for the <b>Somnium Planisphere Controller</b> and all functional ring units.
@@ -56,15 +59,15 @@ public enum SomniumPlanisphereJadeProvider implements IBlockComponentProvider, I
                 data.putDouble("PowerAe", ctrl.getCurrentPowerUsage());
                 data.putString("ByproductDispatchAccum", ctrl.getDispatchedBatchAccumulator().toString());
                 data.putInt("ByproductDispatchInterval",
-                        Math.max(1, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductDispatchInterval()));
+                        Math.max(1, SakuraServerConfig.getSomniumByproductDispatchInterval()));
                 data.putLong("ByproductCosmicAmt",
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSomniumByproductCosmicAmount());
+                        SakuraServerConfig.getSomniumByproductCosmicAmount());
                 var grid = ctrl.getMainNode().getGrid();
                 if (grid != null) {
                     data.putString("NetEnergyStored",
-                            com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.getNetworkAeEnergyStored(grid).toString());
+                            GenesisTierHelper.getNetworkAeEnergyStored(grid).toString());
                     data.putString("NetEnergyMax",
-                            com.sakurarina.sakuramemorial.multiblock.GenesisTierHelper.getNetworkAeEnergyMax(grid).toString());
+                            GenesisTierHelper.getNetworkAeEnergyMax(grid).toString());
                 }
             } else if (ctrl.getLastFailureReason() != null) {
                 data.putString("FailReason", ctrl.getLastFailureReason().getString());
@@ -99,8 +102,8 @@ public enum SomniumPlanisphereJadeProvider implements IBlockComponentProvider, I
                 ? "∞+"
                 : (infinite
                 ? "∞"
-                : (SomniumPlanisphereTier.formatBytes(com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.parseSafe(data.getString("AvailBytesBig")))
-                + " / " + SomniumPlanisphereTier.formatBytes(com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.parseSafe(data.getString("TotalBytesBig")))));
+                : (SomniumPlanisphereTier.formatBytes(AstralSpireEnergyFormat.parseSafe(data.getString("AvailBytesBig")))
+                + " / " + SomniumPlanisphereTier.formatBytes(AstralSpireEnergyFormat.parseSafe(data.getString("TotalBytesBig")))));
         SomniumPlanisphereTier par = SomniumPlanisphereTier.byRank(data.getInt("ParallelRank"));
         String thrMax = data.getBoolean("UnlimitedThreads")
                 ? "∞"
@@ -120,8 +123,8 @@ public enum SomniumPlanisphereJadeProvider implements IBlockComponentProvider, I
                 .withStyle(ChatFormatting.GOLD));
 
         if (data.contains("NetEnergyStored")) {
-            var stored = com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyStored"));
-            var max = com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyMax"));
+            var stored = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyStored"));
+            var max = AstralSpireEnergyFormat.parseSafe(data.getString("NetEnergyMax"));
             MultiblockJadeHelper.addNetworkEnergyBar(
                     tooltip, snownee.jade.api.ui.IElementHelper.get(), stored, max, null);
         }
@@ -129,10 +132,10 @@ public enum SomniumPlanisphereJadeProvider implements IBlockComponentProvider, I
         long cosmicAmt = data.getLong("ByproductCosmicAmt");
         if (cosmicAmt > 0L) {
             tooltip.add(Component.translatable("gui.sakuramemorial.planisphere.jade.byproduct",
-                    com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.format(
-                            com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.parseSafe(data.getString("ByproductDispatchAccum"))),
+                    AstralSpireEnergyFormat.format(
+                            AstralSpireEnergyFormat.parseSafe(data.getString("ByproductDispatchAccum"))),
                     Math.max(1, data.getInt("ByproductDispatchInterval")),
-                    com.sakurarina.sakuramemorial.multiblock.AstralSpireEnergyFormat.formatLong(cosmicAmt))
+                    AstralSpireEnergyFormat.formatLong(cosmicAmt))
                     .withStyle(ChatFormatting.LIGHT_PURPLE));
         }
 

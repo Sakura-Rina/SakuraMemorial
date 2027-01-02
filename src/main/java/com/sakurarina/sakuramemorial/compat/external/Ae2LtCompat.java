@@ -30,6 +30,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * Isolated soft-dependency adapter for AE2 Lightning Tech (ae2lt).
@@ -212,7 +214,7 @@ public final class Ae2LtCompat {
                 continue;
             }
             List<SizedIngredient> inputs = new ArrayList<>();
-            java.util.Set<Integer> unconsumedIndices = new java.util.HashSet<>();
+            Set<Integer> unconsumedIndices = new HashSet<>();
             for (int i = 0; i < entry.consumedIngredients().size(); i++) {
                 inputs.add(new SizedIngredient(entry.consumedIngredients().get(i), Math.max(1, entry.consumedCounts().get(i))));
             }

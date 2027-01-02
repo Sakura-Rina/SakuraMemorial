@@ -15,6 +15,8 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint;
+import net.minecraft.core.Direction;
 
 /**
  * The 5 ordered blueprint modes supported by the Dreamwand (幻夢法杖):
@@ -77,7 +79,7 @@ public enum DreamwandBlueprint implements StringRepresentable {
             case PERMAFROST_PANTHEON -> PermafrostPantheonBlueprint.get();
             case SOMNIUM_PLANISPHERE -> SomniumPlanisphereBlueprint.get();
             case SAKURA_WONDERLAND -> SakuraWonderlandBlueprint.get();
-            case MNEMOSYNE_ATHENAEUM -> com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint.get();
+            case MNEMOSYNE_ATHENAEUM -> MnemosyneAthenaeumBlueprint.get();
         };
     }
 
@@ -120,7 +122,7 @@ public enum DreamwandBlueprint implements StringRepresentable {
             case PERMAFROST_PANTHEON -> PermafrostPantheonBlueprint.ROLE_CONTROLLER.equals(role);
             case SOMNIUM_PLANISPHERE -> SomniumPlanisphereBlueprint.ROLE_CONTROLLER.equals(role);
             case SAKURA_WONDERLAND -> SakuraWonderlandBlueprint.ROLE_CORE.equals(role);
-            case MNEMOSYNE_ATHENAEUM -> com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint.ROLE_CORE.equals(role);
+            case MNEMOSYNE_ATHENAEUM -> MnemosyneAthenaeumBlueprint.ROLE_CORE.equals(role);
             case NONE -> false;
         };
     }
@@ -141,15 +143,15 @@ public enum DreamwandBlueprint implements StringRepresentable {
             case PERMAFROST_PANTHEON -> PermafrostPantheonBlueprint.ROLE_VFX_AIR.equals(role);
             case SOMNIUM_PLANISPHERE -> SomniumPlanisphereBlueprint.ROLE_VFX_AIR.equals(role);
             case SAKURA_WONDERLAND -> SakuraWonderlandBlueprint.ROLE_VFX_AIR.equals(role);
-            case MNEMOSYNE_ATHENAEUM -> com.sakurarina.sakuramemorial.multiblock.MnemosyneAthenaeumBlueprint.ROLE_VFX_AIR.equals(role);
+            case MNEMOSYNE_ATHENAEUM -> MnemosyneAthenaeumBlueprint.ROLE_VFX_AIR.equals(role);
             case NONE -> false;
         };
     }
 
-    public static net.minecraft.core.Direction getControllerFacing(BlockState state) {
+    public static Direction getControllerFacing(BlockState state) {
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
             return state.getValue(BlockStateProperties.HORIZONTAL_FACING);
         }
-        return net.minecraft.core.Direction.NORTH;
+        return Direction.NORTH;
     }
 }

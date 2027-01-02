@@ -77,6 +77,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import appeng.items.misc.WrappedGenericStack;
+import com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import java.util.function.Supplier;
 
 /**
  * Universal recipe resolver &amp; pattern validator for the <b>Permafrost Pantheon</b> multiblock.
@@ -162,7 +169,7 @@ public final class PermafrostPantheonRecipeResolver {
     private static volatile List<ItemStack> cachedAllKnownModules = null;
 
     public record ManualCraftMatch(
-            java.math.BigInteger totalEnergy,
+            BigInteger totalEnergy,
             long batchCount,
             ItemStack displayIcon,
             String displayName,
@@ -371,7 +378,7 @@ public final class PermafrostPantheonRecipeResolver {
     private static final ThreadLocal<boolean[]> ADDON_UNIT_FLAGS = ThreadLocal.withInitial(() -> new boolean[2]);
 
     public static <T> T withAddonUnits(boolean hasMultiplicationUnit, boolean hasLightningCollapseMatrixUnit,
-                                       java.util.function.Supplier<T> action) {
+                                       Supplier<T> action) {
         boolean[] prev = ADDON_UNIT_FLAGS.get();
         boolean prevMult = prev[0];
         boolean prevMatrix = prev[1];
@@ -423,11 +430,11 @@ public final class PermafrostPantheonRecipeResolver {
         }
         List<GenericStack> mergedInputs = mergeGenericStacks(rawInputs);
 
-        com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper.OverloadNbtInfo overloadInfo =
-                com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper.inspectOverloadPattern(pattern);
+        SpecialPatternCompatHelper.OverloadNbtInfo overloadInfo =
+                SpecialPatternCompatHelper.inspectOverloadPattern(pattern);
         boolean allowOmniversalFluidLcm =
-                com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper.isOmniversalPattern(pattern)
-                        && com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                SpecialPatternCompatHelper.isOmniversalPattern(pattern)
+                        && SpecialPatternCompatHelper
                                 .isPureNonItem1000MbPattern(mergedInputs, claimedOutputs);
 
         PatternValidation primaryResult = validatePatternCore(
@@ -508,7 +515,7 @@ public final class PermafrostPantheonRecipeResolver {
             return new PatternValidation(PatternStatus.VALID, harmonizerEnergy.get(), PermafrostPantheonRecipe.Requirement.NONE, PermafrostPantheonTier.NONE);
         }
 
-        // Step C: Custom SakuraMachineRecipes across all Pantheon-compatible machines (including Forger, Mixer, Bottling, Vacuum!)
+        // Step C: Custom SakuraMachineRecipes across all Pantheon-compatible machines (including Forger, Mixer, Bottling, Vacuum)
         Optional<Double> customMachineEnergy = tryMatchCustomMachineForPattern(
                 level, effectiveModules, effectiveCatalysts, virtualItems, virtualFluid1, virtualKeys,
                 claimedOutputs, false, false, ignoreNbtOutputItems, allowOmniversalFluidLcm);
@@ -604,11 +611,11 @@ public final class PermafrostPantheonRecipeResolver {
             rawInputs.add(new GenericStack(possible[0].what(), totalAmt));
         }
         List<GenericStack> mergedInputs = mergeGenericStacks(rawInputs);
-        var overloadInfo = com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+        var overloadInfo = SpecialPatternCompatHelper
                 .inspectOverloadPattern(pattern);
         boolean allowOmniversalFluidLcm =
-                com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper.isOmniversalPattern(pattern)
-                        && com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                SpecialPatternCompatHelper.isOmniversalPattern(pattern)
+                        && SpecialPatternCompatHelper
                                 .isPureNonItem1000MbPattern(mergedInputs, claimedOutputs);
 
         ItemStackHandler virtualItems = buildVirtualItemHandler(mergedInputs);
@@ -818,10 +825,10 @@ public final class PermafrostPantheonRecipeResolver {
                     continue;
                 }
             }
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
+            List<ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
             if (!reqChems.isEmpty()) {
                 boolean chemsOk = true;
-                for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec reqChem : reqChems) {
+                for (ChemicalStackSpec reqChem : reqChems) {
                     AEKey chemKey = PhasorChemicalBridge.createAeKeyById(reqChem.chemicalId());
                     if (chemKey == null) {
                         chemsOk = false;
@@ -849,7 +856,7 @@ public final class PermafrostPantheonRecipeResolver {
             int allowedScale = 1;
             if (allowOmniversalFluidLcm && recipe.itemInputs().isEmpty() && recipe.copyItemOutputs().isEmpty()) {
                 List<Long> unitAmounts = collectNonItemUnitAmounts(reqFluids, recipe.genericKeyInputs(), reqChems, unitOutputs);
-                allowedScale = (int) com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                allowedScale = (int) SpecialPatternCompatHelper
                         .computeFluidBucketLcmScale(unitAmounts);
             }
             int scale = findCoveringScale(unitOutputs, claimedOutputs, Math.min(maxScale, allowedScale), ignoreNbtOutputItems);
@@ -1113,10 +1120,10 @@ public final class PermafrostPantheonRecipeResolver {
                     continue;
                 }
             }
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
+            List<ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
             if (!reqChems.isEmpty()) {
                 boolean chemsOk = true;
-                for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec reqChem : reqChems) {
+                for (ChemicalStackSpec reqChem : reqChems) {
                     AEKey chemKey = PhasorChemicalBridge.createAeKeyById(reqChem.chemicalId());
                     if (chemKey == null) {
                         chemsOk = false;
@@ -1146,7 +1153,7 @@ public final class PermafrostPantheonRecipeResolver {
             int allowedScale = 1;
             if (allowOmniversalFluidLcm && recipe.itemInputs().isEmpty() && recipe.copyItemOutputs().isEmpty()) {
                 List<Long> unitAmounts = collectNonItemUnitAmounts(reqFluids, recipe.genericKeyInputs(), reqChems, unitOutputs);
-                allowedScale = (int) com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                allowedScale = (int) SpecialPatternCompatHelper
                         .computeFluidBucketLcmScale(unitAmounts);
             }
             // Strictly enforce 1:1 original recipe, except exact 1B (1000 mB) LCM scale for pure fluid/chemical Omniversal Patterns
@@ -1287,10 +1294,10 @@ public final class PermafrostPantheonRecipeResolver {
                     continue;
                 }
             }
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
+            List<ChemicalStackSpec> reqChems = recipe.allChemicalInputs();
             if (!reqChems.isEmpty()) {
                 boolean chemsOk = true;
-                for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec reqChem : reqChems) {
+                for (ChemicalStackSpec reqChem : reqChems) {
                     AEKey chemKey = PhasorChemicalBridge.createAeKeyById(reqChem.chemicalId());
                     if (chemKey == null) {
                         chemsOk = false;
@@ -1318,7 +1325,7 @@ public final class PermafrostPantheonRecipeResolver {
             int allowedScale = 1;
             if (allowOmniversalFluidLcm && recipe.itemInputs().isEmpty() && recipe.copyItemOutputs().isEmpty()) {
                 List<Long> unitAmounts = collectNonItemUnitAmounts(reqFluids, recipe.genericKeyInputs(), reqChems, unitOutputs);
-                allowedScale = (int) com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                allowedScale = (int) SpecialPatternCompatHelper
                         .computeFluidBucketLcmScale(unitAmounts);
             }
             // Strictly enforce 1:1 original recipe, except exact 1B (1000 mB) LCM scale for pure fluid/chemical Omniversal Patterns
@@ -1333,7 +1340,7 @@ public final class PermafrostPantheonRecipeResolver {
     private static List<Long> collectNonItemUnitAmounts(
             List<SizedFluidIngredient> reqFluids,
             List<GenericStack> genericInputs,
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> reqChems,
+            List<ChemicalStackSpec> reqChems,
             List<GenericStack> unitOutputs
     ) {
         List<Long> amounts = new ArrayList<>();
@@ -1347,7 +1354,7 @@ public final class PermafrostPantheonRecipeResolver {
                 amounts.add(gs.amount());
             }
         }
-        for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec ch : reqChems) {
+        for (ChemicalStackSpec ch : reqChems) {
             if (ch != null && ch.amount() > 0L) {
                 amounts.add(ch.amount());
             }
@@ -1363,7 +1370,7 @@ public final class PermafrostPantheonRecipeResolver {
     @Nullable
     private static List<GenericStack> combineKeyAndChemicalOutputs(
             List<GenericStack> genericOuts,
-            List<com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec> chemOuts
+            List<ChemicalStackSpec> chemOuts
     ) {
         if (chemOuts == null || chemOuts.isEmpty()) {
             return genericOuts == null ? List.of() : genericOuts;
@@ -1372,7 +1379,7 @@ public final class PermafrostPantheonRecipeResolver {
         if (genericOuts != null) {
             merged.addAll(genericOuts);
         }
-        for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : chemOuts) {
+        for (ChemicalStackSpec cs : chemOuts) {
             AEKey chemKey = PhasorChemicalBridge.createAeKeyById(cs.chemicalId());
             if (chemKey == null) {
                 return null;
@@ -1450,7 +1457,7 @@ public final class PermafrostPantheonRecipeResolver {
             boolean allowOmniversalFluidLcm
     ) {
         int maxScale = allowOmniversalFluidLcm
-                ? (int) com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper.BUCKET_MB
+                ? (int) SpecialPatternCompatHelper.BUCKET_MB
                 : 1;
         for (int pass = 0; pass < (effectiveCatalysts.isEmpty() ? 1 : 2); pass++) {
             boolean useCatalysts = (pass == 1);
@@ -1490,7 +1497,7 @@ public final class PermafrostPantheonRecipeResolver {
                     List<GenericStack> captured = cap.getCaptured();
                     int batch = Math.max(1, match.get().batchCount());
                     if (allowOmniversalFluidLcm
-                            && !com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                            && !SpecialPatternCompatHelper
                                     .isValidOmniversalFluidLcmBatch(inputs, captured, batch)) {
                         continue;
                     }
@@ -1551,7 +1558,7 @@ public final class PermafrostPantheonRecipeResolver {
             return Optional.empty();
         }
 
-        // Priority 1: Permafrost Pantheon Exclusive Recipes (so players immediately craft Pattern Unit first!)
+        // Priority 1: Permafrost Pantheon exclusive recipes
         Optional<ManualCraftMatch> exclusive = matchExclusiveManual(level, safeItems, safeFluid, maxParallel, fitChecker);
         if (exclusive.isPresent()) {
             return exclusive;
@@ -1635,7 +1642,7 @@ public final class PermafrostPantheonRecipeResolver {
                             ItemStack icon = iconForKey(primary.what());
                             String name = primary.what().getDisplayName().getString();
                             long batch = Math.max(1L, m.batchCount());
-                            java.math.BigInteger totalEnergy = safeEnergyMul(m.baseEnergy(), batch);
+                            BigInteger totalEnergy = safeEnergyMul(m.baseEnergy(), batch);
                             return Optional.of(new ManualCraftMatch(
                                     totalEnergy,
                                     batch,
@@ -2647,7 +2654,7 @@ public final class PermafrostPantheonRecipeResolver {
         if (key instanceof AEItemKey itemKey) {
             return itemKey.toStack(1);
         }
-        return appeng.items.misc.WrappedGenericStack.wrap(key, 0);
+        return WrappedGenericStack.wrap(key, 0);
     }
 
     private static ItemStackHandler buildVirtualItemHandler(List<GenericStack> mergedInputs) {
@@ -2739,14 +2746,14 @@ public final class PermafrostPantheonRecipeResolver {
         return mergeGenericStacks(list);
     }
 
-    private static java.math.BigInteger safeEnergyMul(double unitEnergy, long batch) {
+    private static BigInteger safeEnergyMul(double unitEnergy, long batch) {
         if (batch <= 0L || unitEnergy <= 0.0 || !Double.isFinite(unitEnergy)) {
-            return java.math.BigInteger.ONE;
+            return BigInteger.ONE;
         }
-        java.math.BigDecimal prod = java.math.BigDecimal.valueOf(unitEnergy)
-                .multiply(java.math.BigDecimal.valueOf(batch));
-        java.math.BigInteger res = prod.setScale(0, java.math.RoundingMode.CEILING).toBigInteger();
-        return res.max(java.math.BigInteger.ONE);
+        BigDecimal prod = BigDecimal.valueOf(unitEnergy)
+                .multiply(BigDecimal.valueOf(batch));
+        BigInteger res = prod.setScale(0, RoundingMode.CEILING).toBigInteger();
+        return res.max(BigInteger.ONE);
     }
 
     private static List<GenericStack> scaleGenericOutputs(List<GenericStack> unit, long batch) {

@@ -26,6 +26,11 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.Optional;
+import java.util.function.Consumer;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.neoforged.neoforge.common.util.TriState;
 
 /**
  * Runtime automation hooks for the standalone <b>Wireless Mnemosyne Terminal</b>:
@@ -67,15 +72,15 @@ public final class MnemosyneWirelessEvents {
         return ItemStack.EMPTY;
     }
 
-    private static ItemStack findInCurios(Player player, net.minecraft.world.item.Item targetItem) {
+    private static ItemStack findInCurios(Player player, Item targetItem) {
         try {
             Class<?> apiCls = Class.forName("top.theillusivec4.curios.api.CuriosApi");
-            var getInv = apiCls.getMethod("getCuriosInventory", net.minecraft.world.entity.LivingEntity.class);
-            var opt = (java.util.Optional<?>) getInv.invoke(null, player);
+            var getInv = apiCls.getMethod("getCuriosInventory", LivingEntity.class);
+            var opt = (Optional<?>) getInv.invoke(null, player);
             if (opt.isPresent()) {
                 Object handler = opt.get();
-                var findFirst = handler.getClass().getMethod("findFirstCurio", net.minecraft.world.item.Item.class);
-                var foundOpt = (java.util.Optional<?>) findFirst.invoke(handler, targetItem);
+                var findFirst = handler.getClass().getMethod("findFirstCurio", Item.class);
+                var foundOpt = (Optional<?>) findFirst.invoke(handler, targetItem);
                 if (foundOpt.isPresent()) {
                     Object slotRes = foundOpt.get();
                     var stackM = slotRes.getClass().getMethod("stack");
@@ -199,7 +204,7 @@ public final class MnemosyneWirelessEvents {
             stack.shrink((int) put);
             if (stack.isEmpty()) {
                 event.getItemEntity().discard();
-                event.setCanPickup(net.neoforged.neoforge.common.util.TriState.FALSE);
+                event.setCanPickup(TriState.FALSE);
             }
         }
     }
@@ -254,7 +259,7 @@ public final class MnemosyneWirelessEvents {
     }
 
     private static void tryRestockTarget(
-            ServerPlayer sp, ItemStack template, ItemStack current, java.util.function.Consumer<ItemStack> setter
+            ServerPlayer sp, ItemStack template, ItemStack current, Consumer<ItemStack> setter
     ) {
         if (template.getMaxStackSize() <= 1) return;
         ItemStack term = findWirelessTerminal(sp);

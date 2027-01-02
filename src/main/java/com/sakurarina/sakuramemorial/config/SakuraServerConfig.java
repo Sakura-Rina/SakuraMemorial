@@ -4,6 +4,16 @@ import com.sakurarina.sakuramemorial.SakuraMemorial;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.List;
+import com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Locale;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Server-side configuration ({@code <world>/serverconfig/sakuramemorial-server.toml}).
@@ -15,7 +25,7 @@ public final class SakuraServerConfig {
 
     public static final ModConfigSpec SPEC;
 
-    // ==================== Spec Values ====================
+    // ==================== Config Values ====================
 
     // [machines]
     private static final ModConfigSpec.IntValue GENERATOR_PASSIVE_AE_PER_TICK;
@@ -341,10 +351,10 @@ public final class SakuraServerConfig {
     private static volatile boolean junkExcludeEnchantedOrNamed = true;
     private static volatile boolean junkExcludeEnergyItems = true;
     private static volatile boolean junkExcludeRareItems = true;
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> junkExtraBlacklistIds = java.util.Set.of();
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> junkExtraBlacklistTags = java.util.Set.of();
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> junkExtraWhitelistIds = java.util.Set.of();
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> junkExtraWhitelistTags = java.util.Set.of();
+    private static volatile Set<ResourceLocation> junkExtraBlacklistIds = Set.of();
+    private static volatile Set<ResourceLocation> junkExtraBlacklistTags = Set.of();
+    private static volatile Set<ResourceLocation> junkExtraWhitelistIds = Set.of();
+    private static volatile Set<ResourceLocation> junkExtraWhitelistTags = Set.of();
 
     private static volatile boolean enableMultiblockSpawnGuard = true;
     private static volatile int multiblockRevalidateIntervalTicks = 80;
@@ -425,9 +435,9 @@ public final class SakuraServerConfig {
     private static volatile int buddingGrowthChance = 5;
     private static volatile int buddingDecayChance = 12;
     private static volatile int cheshirePhaseMaxRange = 32;
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> queenCastleAllowedItemIds =
+    private static volatile Set<ResourceLocation> queenCastleAllowedItemIds =
             parseIdOrTagSet(DEFAULT_QUEEN_CASTLE_ALLOWED_ITEMS, false);
-    private static volatile java.util.Set<net.minecraft.resources.ResourceLocation> queenCastleAllowedItemTags =
+    private static volatile Set<ResourceLocation> queenCastleAllowedItemTags =
             parseIdOrTagSet(DEFAULT_QUEEN_CASTLE_ALLOWED_ITEMS, true);
 
     private static volatile List<String> extraInfiniteResourceStorageClasses = List.of();
@@ -1009,8 +1019,8 @@ public final class SakuraServerConfig {
         }
 
         // Notify downstream caches
-        com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.bakeFromConfig();
-        com.sakurarina.sakuramemorial.block.entity.MnemosyneAthenaeumCoreBlockEntity.onConfigReloaded();
+        AstralSpireFuelHelper.bakeFromConfig();
+        MnemosyneAthenaeumCoreBlockEntity.onConfigReloaded();
     }
 
     // ==================== Safe Baked Getters ====================
@@ -1317,24 +1327,24 @@ public final class SakuraServerConfig {
         return cheshirePhaseMaxRange;
     }
 
-    public static boolean isQueenCastleWhitelistedItem(net.minecraft.world.item.ItemStack stack) {
+    public static boolean isQueenCastleWhitelistedItem(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;
         }
-        net.minecraft.resources.ResourceLocation id = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem());
+        ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
         if (queenCastleAllowedItemIds.contains(id)) {
             return true;
         }
-        for (net.minecraft.resources.ResourceLocation tagId : queenCastleAllowedItemTags) {
-            if (stack.is(net.minecraft.tags.ItemTags.create(tagId))) {
+        for (ResourceLocation tagId : queenCastleAllowedItemTags) {
+            if (stack.is(ItemTags.create(tagId))) {
                 return true;
             }
         }
         return false;
     }
 
-    private static java.util.Set<net.minecraft.resources.ResourceLocation> parseIdOrTagSet(List<? extends String> raw, boolean tagsOnly) {
-        java.util.Set<net.minecraft.resources.ResourceLocation> out = new java.util.HashSet<>();
+    private static Set<ResourceLocation> parseIdOrTagSet(List<? extends String> raw, boolean tagsOnly) {
+        Set<ResourceLocation> out = new HashSet<>();
         if (raw != null) {
             for (String entry : raw) {
                 if (entry == null) continue;
@@ -1342,21 +1352,21 @@ public final class SakuraServerConfig {
                 if (s.isEmpty()) continue;
                 boolean isTag = s.startsWith("#");
                 if (isTag != tagsOnly) continue;
-                net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(isTag ? s.substring(1).trim() : s);
+                ResourceLocation rl = ResourceLocation.tryParse(isTag ? s.substring(1).trim() : s);
                 if (rl != null) out.add(rl);
             }
         }
-        return out.isEmpty() ? java.util.Set.of() : java.util.Set.copyOf(out);
+        return out.isEmpty() ? Set.of() : Set.copyOf(out);
     }
 
     private static List<String> sanitizeClassPrefixList(List<? extends String> raw) {
         if (raw == null || raw.isEmpty()) {
             return List.of();
         }
-        java.util.ArrayList<String> out = new java.util.ArrayList<>(raw.size());
+        ArrayList<String> out = new ArrayList<>(raw.size());
         for (String s : raw) {
             if (s == null) continue;
-            String trimmed = s.trim().toLowerCase(java.util.Locale.ROOT);
+            String trimmed = s.trim().toLowerCase(Locale.ROOT);
             if (!trimmed.isEmpty()) {
                 out.add(trimmed);
             }
@@ -1373,28 +1383,28 @@ public final class SakuraServerConfig {
     }
 
     private static void parseJunkIdOrTagList(List<? extends String> raw, boolean blacklist) {
-        java.util.Set<net.minecraft.resources.ResourceLocation> ids = new java.util.HashSet<>();
-        java.util.Set<net.minecraft.resources.ResourceLocation> tags = new java.util.HashSet<>();
+        Set<ResourceLocation> ids = new HashSet<>();
+        Set<ResourceLocation> tags = new HashSet<>();
         if (raw != null) {
             for (String entry : raw) {
                 if (entry == null) continue;
                 String s = entry.trim();
                 if (s.isEmpty()) continue;
                 if (s.startsWith("#")) {
-                    net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(s.substring(1).trim());
+                    ResourceLocation rl = ResourceLocation.tryParse(s.substring(1).trim());
                     if (rl != null) tags.add(rl);
                 } else {
-                    net.minecraft.resources.ResourceLocation rl = net.minecraft.resources.ResourceLocation.tryParse(s);
+                    ResourceLocation rl = ResourceLocation.tryParse(s);
                     if (rl != null) ids.add(rl);
                 }
             }
         }
         if (blacklist) {
-            junkExtraBlacklistIds = java.util.Set.copyOf(ids);
-            junkExtraBlacklistTags = java.util.Set.copyOf(tags);
+            junkExtraBlacklistIds = Set.copyOf(ids);
+            junkExtraBlacklistTags = Set.copyOf(tags);
         } else {
-            junkExtraWhitelistIds = java.util.Set.copyOf(ids);
-            junkExtraWhitelistTags = java.util.Set.copyOf(tags);
+            junkExtraWhitelistIds = Set.copyOf(ids);
+            junkExtraWhitelistTags = Set.copyOf(tags);
         }
     }
 
@@ -1426,19 +1436,19 @@ public final class SakuraServerConfig {
         return junkExcludeRareItems;
     }
 
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> getJunkExtraBlacklistIds() {
+    public static Set<ResourceLocation> getJunkExtraBlacklistIds() {
         return junkExtraBlacklistIds;
     }
 
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> getJunkExtraBlacklistTags() {
+    public static Set<ResourceLocation> getJunkExtraBlacklistTags() {
         return junkExtraBlacklistTags;
     }
 
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> getJunkExtraWhitelistIds() {
+    public static Set<ResourceLocation> getJunkExtraWhitelistIds() {
         return junkExtraWhitelistIds;
     }
 
-    public static java.util.Set<net.minecraft.resources.ResourceLocation> getJunkExtraWhitelistTags() {
+    public static Set<ResourceLocation> getJunkExtraWhitelistTags() {
         return junkExtraWhitelistTags;
     }
 }

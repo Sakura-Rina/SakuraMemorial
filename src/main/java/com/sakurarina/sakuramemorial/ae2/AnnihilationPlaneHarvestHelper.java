@@ -44,6 +44,13 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.item.ModDataComponents;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.entity.player.Player;
 
 /**
  * Custom ME Annihilation Plane harvesting rules for Sakura Memorial AE Keys.
@@ -141,7 +148,7 @@ public final class AnnihilationPlaneHarvestHelper {
         if (lightEmission <= 0) {
             return 0L;
         }
-        long basePerLight = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getRadiantGleamBasePerLight();
+        long basePerLight = SakuraServerConfig.getRadiantGleamBasePerLight();
         if (basePerLight <= 0L) {
             return 0L;
         }
@@ -172,12 +179,12 @@ public final class AnnihilationPlaneHarvestHelper {
 
         // 1. Abyssal Dread: Deep Dark (high yield) or Soul Sand Valley (low yield)
         if (biome.is(Biomes.DEEP_DARK)) {
-            long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getAbyssalDreadDeepDarkYield();
+            long yield = SakuraServerConfig.getAbyssalDreadDeepDarkYield();
             return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ABYSSAL_DREAD, yield))
                     : Optional.empty();
         }
         if (biome.is(Biomes.SOUL_SAND_VALLEY)) {
-            long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            long yield = SakuraServerConfig
                     .getAbyssalDreadSoulSandValleyYield();
             return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ABYSSAL_DREAD, yield))
                     : Optional.empty();
@@ -187,7 +194,7 @@ public final class AnnihilationPlaneHarvestHelper {
         // Y > 128 && Y < maxBuildHeight - 1
         boolean isMountain = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(C_IS_MOUNTAIN);
         if (isMountainAirEligible(isMountain, hostY, maxBuildHeight)) {
-            long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getEtherealHazeAirYield();
+            long yield = SakuraServerConfig.getEtherealHazeAirYield();
             return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ETHEREAL_HAZE, yield))
                     : Optional.empty();
         }
@@ -198,7 +205,7 @@ public final class AnnihilationPlaneHarvestHelper {
         @SuppressWarnings("deprecation")
         int seaLevel = level.getSeaLevel();
         if (isSwampAirEligible(isSwamp, hostY, seaLevel, maxBuildHeight)) {
-            long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getBlightIchorAirYield();
+            long yield = SakuraServerConfig.getBlightIchorAirYield();
             return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.BLIGHT_ICHOR, yield))
                     : Optional.empty();
         }
@@ -211,7 +218,7 @@ public final class AnnihilationPlaneHarvestHelper {
      * own position without requiring the machine's block position itself to be air.
      */
     public static Optional<AirHarvestOutput> resolveStarbreakerAirHarvest(ServerLevel level, BlockPos machinePos) {
-        return resolveStarbreakerAirHarvest(level, machinePos, java.util.List.of(), java.util.List.of());
+        return resolveStarbreakerAirHarvest(level, machinePos, List.of(), List.of());
     }
 
     /**
@@ -221,25 +228,25 @@ public final class AnnihilationPlaneHarvestHelper {
     public static Optional<AirHarvestOutput> resolveStarbreakerAirHarvest(
             ServerLevel level,
             BlockPos machinePos,
-            java.util.List<ResourceLocation> overrideBiomes,
-            java.util.List<com.sakurarina.sakuramemorial.item.ModDataComponents.EnvironmentCardData> overrideHeights
+            List<ResourceLocation> overrideBiomes,
+            List<ModDataComponents.EnvironmentCardData> overrideHeights
     ) {
         if (!level.isInWorldBounds(machinePos) || !level.isLoaded(machinePos)) {
             return Optional.empty();
         }
-        java.util.List<Holder<Biome>> candidateBiomes;
+        List<Holder<Biome>> candidateBiomes;
         if (overrideBiomes != null && !overrideBiomes.isEmpty()) {
-            candidateBiomes = new java.util.ArrayList<>(overrideBiomes.size());
+            candidateBiomes = new ArrayList<>(overrideBiomes.size());
             var lookup = level.registryAccess().lookupOrThrow(Registries.BIOME);
             for (ResourceLocation biomeId : overrideBiomes) {
-                lookup.get(net.minecraft.resources.ResourceKey.create(Registries.BIOME, biomeId))
+                lookup.get(ResourceKey.create(Registries.BIOME, biomeId))
                         .ifPresent(candidateBiomes::add);
             }
             if (candidateBiomes.isEmpty()) {
                 return Optional.empty();
             }
         } else {
-            candidateBiomes = java.util.List.of(level.getBiome(machinePos));
+            candidateBiomes = List.of(level.getBiome(machinePos));
         }
 
         int hostY = machinePos.getY();
@@ -270,12 +277,12 @@ public final class AnnihilationPlaneHarvestHelper {
 
         for (Holder<Biome> biome : candidateBiomes) {
             if (biome.is(Biomes.DEEP_DARK)) {
-                long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getAbyssalDreadDeepDarkYield();
+                long yield = SakuraServerConfig.getAbyssalDreadDeepDarkYield();
                 return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ABYSSAL_DREAD, yield))
                         : Optional.empty();
             }
             if (biome.is(Biomes.SOUL_SAND_VALLEY)) {
-                long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                long yield = SakuraServerConfig
                         .getAbyssalDreadSoulSandValleyYield();
                 return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ABYSSAL_DREAD, yield))
                         : Optional.empty();
@@ -283,14 +290,14 @@ public final class AnnihilationPlaneHarvestHelper {
 
             boolean isMountain = biome.is(BiomeTags.IS_MOUNTAIN) || biome.is(C_IS_MOUNTAIN);
             if (isMountain && mountainHeightOk) {
-                long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getEtherealHazeAirYield();
+                long yield = SakuraServerConfig.getEtherealHazeAirYield();
                 return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.ETHEREAL_HAZE, yield))
                         : Optional.empty();
             }
 
             boolean isSwamp = biome.is(C_IS_SWAMP) || biome.is(Biomes.SWAMP) || biome.is(Biomes.MANGROVE_SWAMP);
             if (isSwamp && swampHeightOk) {
-                long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getBlightIchorAirYield();
+                long yield = SakuraServerConfig.getBlightIchorAirYield();
                 return yield > 0L ? Optional.of(new AirHarvestOutput(SakuraMemorialKey.BLIGHT_ICHOR, yield))
                         : Optional.empty();
             }
@@ -306,14 +313,14 @@ public final class AnnihilationPlaneHarvestHelper {
             ServerLevel level,
             BlockPos targetPos,
             BlockState state) {
-        return resolveBlockOrFluidHarvest(level, targetPos, state, java.util.List.of());
+        return resolveBlockOrFluidHarvest(level, targetPos, state, List.of());
     }
 
     public static Optional<BlockHarvestOutput> resolveBlockOrFluidHarvest(
             ServerLevel level,
             BlockPos targetPos,
             BlockState state,
-            java.util.List<Holder<Biome>> extraBiomes) {
+            List<Holder<Biome>> extraBiomes) {
         if (state.isAir()) {
             return Optional.empty();
         }
@@ -327,7 +334,7 @@ public final class AnnihilationPlaneHarvestHelper {
             if (isFluidBlacklisted(fluid)) {
                 return Optional.empty();
             }
-            long chronoYield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            long chronoYield = SakuraServerConfig
                     .getChronoEchoPerXpSourceBlock();
             return chronoYield > 0L
                     ? Optional.of(new BlockHarvestOutput(SakuraMemorialKey.CHRONO_ECHO, chronoYield, true))
@@ -370,21 +377,21 @@ public final class AnnihilationPlaneHarvestHelper {
         if (isFlowerForest && state.getFluidState().isEmpty()) {
             if (!state.is(BlockTags.LOGS)) {
                 if (state.is(BlockTags.FLOWERS)) {
-                    long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                    long yield = SakuraServerConfig
                             .getVitalityPrimaFlowerYield();
                     return yield > 0L
                             ? Optional.of(new BlockHarvestOutput(SakuraMemorialKey.VITALITY_PRIMA, yield, false))
                             : Optional.empty();
                 }
                 if (state.is(BlockTags.SAPLINGS)) {
-                    long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                    long yield = SakuraServerConfig
                             .getVitalityPrimaSaplingYield();
                     return yield > 0L
                             ? Optional.of(new BlockHarvestOutput(SakuraMemorialKey.VITALITY_PRIMA, yield, false))
                             : Optional.empty();
                 }
                 if (state.is(BlockTags.LEAVES)) {
-                    long yield = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                    long yield = SakuraServerConfig
                             .getVitalityPrimaLeavesYield();
                     return yield > 0L
                             ? Optional.of(new BlockHarvestOutput(SakuraMemorialKey.VITALITY_PRIMA, yield, false))
@@ -416,7 +423,7 @@ public final class AnnihilationPlaneHarvestHelper {
     }
 
     public static long computeWeepingRimeYieldFromMultiplier(double coolantMultiplier) {
-        long base = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getWeepingRimePerCoolantMultiplier();
+        long base = SakuraServerConfig.getWeepingRimePerCoolantMultiplier();
         if (base <= 0L || !Double.isFinite(coolantMultiplier) || coolantMultiplier <= 0.0) {
             return 0L;
         }
@@ -424,7 +431,7 @@ public final class AnnihilationPlaneHarvestHelper {
     }
 
     public static long resolveCoolantWeepingRimeYield(Fluid fluid) {
-        var spec = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+        var spec = AstralSpireFuelHelper
                 .resolveWeepingRimeFluidCoolantSpec(fluid);
         if (spec == null) {
             return 0L;
@@ -436,14 +443,14 @@ public final class AnnihilationPlaneHarvestHelper {
         Block block = state.getBlock();
         // 1. Block-form Powder Snow -> uses Powder Snow fluid coolant efficiency
         if (block == Blocks.POWDER_SNOW) {
-            var spec = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+            var spec = AstralSpireFuelHelper
                     .resolveCoolantSpec(ModFluids.POWDER_SNOW.source().get());
             double mult = spec != null ? spec.multiplier() : 4.0;
             return computeWeepingRimeYieldFromMultiplier(mult);
         }
         // 2. Snow layers -> single-layer solid coolant yield * layers (1..8)
         if (block == Blocks.SNOW) {
-            var spec = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+            var spec = AstralSpireFuelHelper
                     .resolveSolidCoolantSpec(Items.SNOW);
             if (spec == null) {
                 return 0L;
@@ -455,7 +462,7 @@ public final class AnnihilationPlaneHarvestHelper {
         // 3. Any solid coolant block registered in AstralSpireFuelHelper
         Item blockItem = block.asItem();
         if (blockItem != Items.AIR) {
-            var spec = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper
+            var spec = AstralSpireFuelHelper
                     .resolveSolidCoolantSpec(blockItem);
             if (spec != null) {
                 return computeWeepingRimeYieldFromMultiplier(spec.multiplier());
@@ -471,7 +478,7 @@ public final class AnnihilationPlaneHarvestHelper {
             @Nullable UUID ownerUuid,
             IEnergySource energySource,
             PickupSink sink) {
-        if (!com.sakurarina.sakuramemorial.config.SakuraServerConfig.isAnnihilationEnableNonAirHarvest()) {
+        if (!SakuraServerConfig.isAnnihilationEnableNonAirHarvest()) {
             return PickupStrategy.Result.CANT_PICKUP;
         }
         if (!level.isInWorldBounds(targetPos) || !level.isLoaded(targetPos)) {
@@ -541,7 +548,7 @@ public final class AnnihilationPlaneHarvestHelper {
             ServerLevel level,
             BlockPos targetPos,
             BlockState state,
-            net.minecraft.world.entity.player.Player fakePlayer) {
+            Player fakePlayer) {
         if (state.getBlock() instanceof BucketPickup bucketPickup) {
             var picked = bucketPickup.pickupBlock(fakePlayer, level, targetPos, state);
             if (!picked.isEmpty()) {
@@ -561,7 +568,7 @@ public final class AnnihilationPlaneHarvestHelper {
             ServerLevel level,
             BlockPos targetPos,
             BlockState state,
-            net.minecraft.world.entity.player.Player fakePlayer) {
+            Player fakePlayer) {
         // Handle double-tall plants (e.g. Rose Bush, Peony, Lilac, Sunflower) cleanly
         // so the paired half drops nothing
         if (state.hasProperty(DoublePlantBlock.HALF)) {

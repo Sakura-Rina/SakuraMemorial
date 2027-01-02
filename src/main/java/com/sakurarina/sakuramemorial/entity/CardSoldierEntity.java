@@ -39,6 +39,9 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Playing-Card Soldier of the Queen of Hearts (Heart, Spade, Diamond, Club).
@@ -162,7 +165,7 @@ public class CardSoldierEntity extends PathfinderMob {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.2D, false));
         this.goalSelector.addGoal(3, new PaintWhiteRosesGoal(this));
-        this.goalSelector.addGoal(4, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(4, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.85D));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
@@ -222,8 +225,8 @@ public class CardSoldierEntity extends PathfinderMob {
                 if (curTarget != null) {
                     boolean tooFar = !curTarget.isAlive() || this.distanceToSqr(curTarget) > 28.0D * 28.0D;
                     if (!tooFar && !this.summonedMinion
-                            && com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.hasBoundHome(this)) {
-                        BlockPos home = com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.getHomePos(this);
+                            && WonderlandHomeHelper.hasBoundHome(this)) {
+                        BlockPos home = WonderlandHomeHelper.getHomePos(this);
                         if (curTarget.distanceToSqr(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D) > 30.0D * 30.0D) {
                             tooFar = true;
                         }
@@ -278,7 +281,7 @@ public class CardSoldierEntity extends PathfinderMob {
 
     @Override
     protected SoundEvent getDeathSound() {
-        return com.sakurarina.sakuramemorial.sound.ModSounds.CARD_SOLDIER_DEATH.get();
+        return ModSounds.CARD_SOLDIER_DEATH.get();
     }
 
     /**

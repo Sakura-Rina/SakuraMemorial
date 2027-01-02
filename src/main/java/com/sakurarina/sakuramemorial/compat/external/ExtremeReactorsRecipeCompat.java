@@ -30,6 +30,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import appeng.api.stacks.GenericStack;
 
 /**
  * Pure-reflection Extreme Reactors (bigreactors) recipe adapter (zero compile-time dependency).
@@ -233,7 +234,7 @@ public final class ExtremeReactorsRecipeCompat {
         return Optional.empty();
     }
 
-    // ==================== Dreamweaver: Fluidizer Fluid Mixing (2 fluid inputs!) ====================
+    // ==================== Dreamweaver: Fluidizer Fluid Mixing (2 fluid inputs) ====================
 
     public static Optional<MachineDynamicMatch> matchFluidizerFluidMixing(
             Level level, @Nullable DistinctGenericKeyInv keyIn, @Nullable FluidTank fluidIn1, @Nullable FluidTank fluidIn2,
@@ -352,7 +353,7 @@ public final class ExtremeReactorsRecipeCompat {
             }
         }
 
-        // 4. Fluidizer Fluid Mixing -> Dreamweaver (multi-fluid inputs!)
+        // 4. Fluidizer Fluid Mixing -> Dreamweaver (multi-fluid inputs)
         Ingredient ffmFn = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.ER_FLUIDIZER_FLUID_MIXING);
         for (RecipeHolder<?> holder : collectFluidizerHolders(level, "FluidMixing", "bigreactors:fluidizerfluidmixing")) {
             Recipe<?> r = holder.value();
@@ -372,7 +373,7 @@ public final class ExtremeReactorsRecipeCompat {
                 if (in2Choices.length > 0 && !in2Choices[0].isEmpty()) {
                     AEFluidKey fk2 = AEFluidKey.of(in2Choices[0]);
                     if (fk2 != null) {
-                        jei = jei.withGenericKeyInputs(List.of(new appeng.api.stacks.GenericStack(fk2, req2.amount())));
+                        jei = jei.withGenericKeyInputs(List.of(new GenericStack(fk2, req2.amount())));
                     }
                 }
                 out.add(jei);

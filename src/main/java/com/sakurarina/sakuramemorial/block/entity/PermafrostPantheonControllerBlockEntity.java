@@ -84,6 +84,13 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import appeng.me.service.CraftingService;
+import com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey;
+import com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper;
+import com.sakurarina.sakuramemorial.config.SakuraClientConfig;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.network.PatternUploadPayloads;
+import net.neoforged.fml.ModList;
 
 /**
  * Master controller BlockEntity for the endgame <b>Permafrost Pantheon</b>
@@ -829,13 +836,13 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
                 getFacing());
         if (res.status() == MultiblockBlueprint.Status.UNLOADED) {
             validationDirty = true;
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            ticksUntilValidation = SakuraServerConfig
                     .getMultiblockUnloadedRetryIntervalTicks();
             return;
         }
 
         validationDirty = false;
-        ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        ticksUntilValidation = SakuraServerConfig
                 .getMultiblockRevalidateIntervalTicks();
 
         if (res.status() == MultiblockBlueprint.Status.VALID) {
@@ -1154,7 +1161,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
                             continue;
                         }
                         IPatternDetails details = PatternDetailsHelper.decodePattern(stack, level);
-                        if (!com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                        if (!SpecialPatternCompatHelper
                                 .isAcceptedSpecialProcessingPattern(details)) {
                             unit.setPatternSlotStatus(i, PermafrostPantheonRecipeResolver.PatternStatus.INVALID.id());
                             continue;
@@ -1237,7 +1244,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
             return new ValidatedUpload(null, null, PermafrostPantheonRecipeResolver.PatternStatus.INVALID);
         }
         IPatternDetails details = PatternDetailsHelper.decodePattern(stack, level);
-        if (!com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+        if (!SpecialPatternCompatHelper
                 .isAcceptedSpecialProcessingPattern(details)) {
             return new ValidatedUpload(null, null, PermafrostPantheonRecipeResolver.PatternStatus.INVALID);
         }
@@ -1454,7 +1461,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
             return UploadOutcome.of(UploadResult.INVALID);
         }
         IPatternDetails details = PatternDetailsHelper.decodePattern(stack, level);
-        if (!com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+        if (!SpecialPatternCompatHelper
                 .isAcceptedSpecialProcessingPattern(details)) {
             return UploadOutcome.of(UploadResult.INVALID);
         }
@@ -1641,7 +1648,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
                         if (ord.playerUuid != null && level instanceof ServerLevel sl) {
                             ServerPlayer sp = sl.getServer().getPlayerList().getPlayer(ord.playerUuid);
                             if (sp != null) {
-                                com.sakurarina.sakuramemorial.network.PatternUploadPayloads
+                                PatternUploadPayloads
                                         .notifyPantheonPostCraftAutoPull(sp, placed, ord.isModule);
                             }
                         }
@@ -1823,7 +1830,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
 
         // Genesis Speed Unit: verify reserve energy BEFORE accepting (so inputs aren't
         // consumed without energy),
-        // then delete inputs (handled by AE2 on true) and emit outputs instantaneously!
+        // then let AE2 consume inputs on true and emit outputs immediately
         if (isGenesisInstant) {
             if (!consumePowerForTask(craftEnergy)) {
                 return false;
@@ -2308,7 +2315,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
                 }
             }
             // 2. Fallback to standard 64-bit AE2 CPUs (bounded)
-            if (rem.signum() > 0 && grid.getCraftingService() instanceof appeng.me.service.CraftingService cs) {
+            if (rem.signum() > 0 && grid.getCraftingService() instanceof CraftingService cs) {
                 int guard = 0;
                 while (rem.signum() > 0 && guard++ < 64) {
                     long chunk = GenesisTierHelper.clampToPositiveLong(rem);
@@ -2462,7 +2469,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
         BlockPos altarBase = MultiblockBlueprint.toWorldPos(worldPosition, PermafrostPantheonBlueprint.ALTAR_BASE_LOCAL,
                 getFacing());
         int baseCount = visualState == VisualState.CRAFTING ? 4 : 1;
-        int count = com.sakurarina.sakuramemorial.config.SakuraClientConfig.scaleParticleCount(baseCount, rand);
+        int count = SakuraClientConfig.scaleParticleCount(baseCount, rand);
         for (int i = 0; i < count; i++) {
             double angle = rand.nextDouble() * Math.PI * 2.0;
             double rad = 0.6 + rand.nextDouble() * 2.4;
@@ -2569,18 +2576,18 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
     }
 
     public boolean hasEffectiveMultiplicationUnit() {
-        return hasMultiplicationUnit && net.neoforged.fml.ModList.get().isLoaded("data_energistics");
+        return hasMultiplicationUnit && ModList.get().isLoaded("data_energistics");
     }
 
     public boolean hasEffectiveLightningMatrixUnit() {
-        return hasLightningCollapseMatrixUnit && net.neoforged.fml.ModList.get().isLoaded("ae2lt");
+        return hasLightningCollapseMatrixUnit && ModList.get().isLoaded("ae2lt");
     }
 
     private void produceMortalDevotionByproduct(BigInteger completedCount) {
         BigInteger count = (completedCount != null && completedCount.signum() > 0) ? completedCount : BigInteger.ONE;
         int interval = Math.max(1,
-                com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductCraftInterval());
-        long bypAmount = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                SakuraServerConfig.getPantheonByproductCraftInterval());
+        long bypAmount = SakuraServerConfig
                 .getPantheonByproductDevotionAmount();
         if (bypAmount <= 0L) {
             return;
@@ -2595,7 +2602,7 @@ public class PermafrostPantheonControllerBlockEntity extends BlockEntity
                 BigInteger outAmt = divRem[0].multiply(BigInteger.valueOf(bypAmount));
                 GenesisTierHelper.insertBigIntBatched(
                         grid.getStorageService().getInventory(),
-                        com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.MORTAL_DEVOTION,
+                        SakuraMemorialKey.MORTAL_DEVOTION,
                         outAmt,
                         Actionable.MODULATE,
                         actionSource);

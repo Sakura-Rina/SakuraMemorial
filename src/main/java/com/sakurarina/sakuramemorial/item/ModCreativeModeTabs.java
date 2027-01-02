@@ -20,6 +20,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Supplier;
+import com.sakurarina.sakuramemorial.compat.guideme.GuideMeBridge;
 
 public class ModCreativeModeTabs {
 
@@ -201,7 +202,7 @@ public class ModCreativeModeTabs {
 
     /**
      * Returns all items in unified category &amp; progression order shared by Creative Tab 1
-     * and the JEI ingredient sidebar (keeping fluid buckets' internal order intact):
+     * and the JEI ingredient sidebar (fluid buckets retain registration order):
      * <ol>
      *   <li>Core &amp; Wonderland Materials, Endgame Relics &amp; Genesis Codex</li>
      *   <li>Dusts, Nuggets &amp; Coins</li>
@@ -399,7 +400,7 @@ public class ModCreativeModeTabs {
                             excludedFromMain.add(item.get());
                         }
 
-                        ItemStack guideBook = com.sakurarina.sakuramemorial.compat.guideme.GuideMeBridge.createGuideItem();
+                        ItemStack guideBook = GuideMeBridge.createGuideItem();
                         if (!guideBook.isEmpty()) {
                             output.accept(guideBook);
                         }

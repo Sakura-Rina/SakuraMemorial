@@ -38,6 +38,11 @@ import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.compat.mekanism.MekanismJeiBridge;
+import com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge;
+import com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 
 /**
  * Dedicated JEI category for exclusive <b>Permafrost Pantheon</b> recipes
@@ -125,8 +130,8 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
         public void getTooltip(
                 ITooltipBuilder tooltip,
                 ItemStack stack,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag flag
         ) {
             tooltip.addAll(stack.getTooltipLines(tooltipContext, player, flag));
@@ -135,8 +140,8 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
         @Override
         public List<Component> getTooltip(
                 ItemStack stack,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @Nullable net.minecraft.world.entity.player.Player player,
+                Item.TooltipContext tooltipContext,
+                @Nullable Player player,
                 TooltipFlag flag
         ) {
             return stack.getTooltipLines(tooltipContext, player, flag);
@@ -146,7 +151,7 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
         @SuppressWarnings({"all", "removal"})
         public List<Component> getTooltip(ItemStack stack, TooltipFlag flag) {
             Minecraft mc = Minecraft.getInstance();
-            return stack.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player, flag);
+            return stack.getTooltipLines(Item.TooltipContext.of(mc.level), mc.player, flag);
         }
     };
 
@@ -165,8 +170,8 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
                 public void getTooltip(
                         ITooltipBuilder tooltip,
                         SakuraMemorialKeyJeiIngredients.SakuraMemorialKeyStack ingredient,
-                        net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                        @Nullable net.minecraft.world.entity.player.Player player,
+                        Item.TooltipContext tooltipContext,
+                        @Nullable Player player,
                         TooltipFlag flag
                 ) {
                     SakuraMemorialKeyJeiIngredients.RENDERER.getTooltip(tooltip, ingredient, tooltipContext, player, flag);
@@ -175,8 +180,8 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
                 @Override
                 public List<Component> getTooltip(
                         SakuraMemorialKeyJeiIngredients.SakuraMemorialKeyStack ingredient,
-                        net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                        @Nullable net.minecraft.world.entity.player.Player player,
+                        Item.TooltipContext tooltipContext,
+                        @Nullable Player player,
                         TooltipFlag flag
                 ) {
                     return SakuraMemorialKeyJeiIngredients.RENDERER.getTooltip(ingredient, tooltipContext, player, flag);
@@ -189,7 +194,7 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
                         TooltipFlag flag
                 ) {
                     return SakuraMemorialKeyJeiIngredients.RENDERER.getTooltip(
-                            ingredient, net.minecraft.world.item.Item.TooltipContext.EMPTY, null, flag);
+                            ingredient, Item.TooltipContext.EMPTY, null, flag);
                 }
             };
 
@@ -262,16 +267,16 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
             slotIdx++;
         }
 
-        for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : recipe.allChemicalInputs()) {
+        for (ChemicalStackSpec cs : recipe.allChemicalInputs()) {
             if (slotIdx >= MAX_INPUT_SLOTS) break;
-            Object chemStack = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+            Object chemStack = PhasorChemicalBridge
                     .createChemicalStackById(cs.chemicalId(), cs.amount());
             if (chemStack == null) continue;
             int col = slotIdx % GRID_COLS;
             int row = slotIdx / GRID_COLS;
             int sx = GRID_X + col * 18;
             int sy = GRID_Y + row * 18;
-            com.sakurarina.sakuramemorial.compat.mekanism.MekanismJeiBridge
+            MekanismJeiBridge
                     .addChemicalSlot(builder, RecipeIngredientRole.INPUT, sx, sy, 16, 16, cs.amount(), chemStack);
             slotIdx++;
         }
@@ -297,13 +302,13 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
             addGenericKeySlot(builder, RecipeIngredientRole.OUTPUT, OUT_X, outY, outKey);
             outIdx++;
         }
-        for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : recipe.allChemicalOutputs()) {
+        for (ChemicalStackSpec cs : recipe.allChemicalOutputs()) {
             if (outIdx >= 4) break;
-            Object chemStack = com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+            Object chemStack = PhasorChemicalBridge
                     .createChemicalStackById(cs.chemicalId(), cs.amount());
             if (chemStack == null) continue;
             int outY = outputSlotY(outIdx, totalOutputs);
-            com.sakurarina.sakuramemorial.compat.mekanism.MekanismJeiBridge
+            MekanismJeiBridge
                     .addChemicalSlot(builder, RecipeIngredientRole.OUTPUT, OUT_X, outY, 16, 16, cs.amount(), chemStack);
             outIdx++;
         }
@@ -457,8 +462,8 @@ public final class PermafrostPantheonJeiCategory implements IRecipeCategory<Reci
                 count++;
             }
         }
-        for (com.sakurarina.sakuramemorial.recipe.ChemicalStackSpec cs : recipe.allChemicalOutputs()) {
-            if (com.sakurarina.sakuramemorial.compat.mekanism.PhasorChemicalBridge
+        for (ChemicalStackSpec cs : recipe.allChemicalOutputs()) {
+            if (PhasorChemicalBridge
                     .createChemicalStackById(cs.chemicalId(), cs.amount()) != null) {
                 count++;
             }

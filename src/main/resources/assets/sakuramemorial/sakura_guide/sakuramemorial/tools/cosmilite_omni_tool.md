@@ -76,9 +76,9 @@ The Cosmilite Omni-Tool features the same core chain-mining system as the [Sakur
 
 ## Beginner Tips
 
-> 💡 **Enchanting Tip**: Because mining speed, Silk Touch, and up to Fortune X are already built in, **Efficiency, Fortune, Silk Touch, Mending**, and weapon enchantments cannot be applied. Put **Unbreaking** on it instead — each mining or utility action has a chance to cost **0 AE**!
+> 💡 **Enchanting Tip**: Because mining speed, Silk Touch, and up to Fortune X are already built in, **Efficiency, Fortune, Silk Touch, Mending**, and weapon enchantments cannot be applied. Put **Unbreaking** on it instead — each level reduces AE consumption by **10%**, up to **80%** max (Unbreaking VIII)!
 
-> ⚠️ **Watch High-Multiplier Costs**: Running **Fortune X + Auto-Smelt** together costs **12,000 AE** per block. If remaining power drops below your configured mining cost, the tool pauses mining power until recharged — link it to an **AE2 Wireless Access Point** early so you never run dry.
+> ⚠ **Watch High-Multiplier Costs**: Running **Fortune X + Auto-Smelt** together costs **12,000 AE** per block. If remaining power drops below your configured mining cost, the tool pauses mining power until recharged — link it to an **AE2 Wireless Access Point** early so you never run dry.
 
 ## Crafting
 Crafted in a <ItemLink id="sakuramemorial:sakura_refluentor" /> with a <ItemLink id="sakuramemorial:blank_module" />, **32,000 mB** of <ItemLink id="sakuramemorial:glacial_aether_bucket" />, and:

@@ -28,6 +28,8 @@ import net.minecraft.world.level.Level;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
 
 /**
  * The spirited Gryphon — dances the Lobster Quadrille with the Mock Turtle and
@@ -51,7 +53,7 @@ public class GryphonEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 1.0D));
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 1.0D));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.9D));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -80,7 +82,7 @@ public class GryphonEntity extends PathfinderMob {
             ItemStack gift = this.random.nextFloat() < 0.18F
                     ? new ItemStack(ModItems.WONDERLAND_MUSIC_DISC.get())
                     : new ItemStack(ModItems.LOOKING_GLASS_CRYSTAL.get(), 2 + this.random.nextInt(3));
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 2400, 0));
             player.addEffect(new MobEffectInstance(MobEffects.JUMP, 2400, 1));

@@ -16,6 +16,15 @@ import top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler;
 import top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler;
 
 import java.util.Optional;
+import appeng.api.implementations.items.IAEItemPowerStorage;
+import com.sakurarina.sakuramemorial.event.CosmiliteOmniToolExtraEvents;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Predicate;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.tags.ItemTags;
+import net.minecraft.world.item.enchantment.EnchantmentEffectComponents;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 
 /**
  * Isolated Curios API implementation. MUST ONLY be touched via {@link CuriosBridge}
@@ -35,7 +44,7 @@ final class CuriosCompat {
                 ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "strict_tag"),
                 slotResult -> {
                     String id = slotResult.slotContext().identifier();
-                    var strictTag = net.minecraft.tags.ItemTags.create(
+                    var strictTag = ItemTags.create(
                             ResourceLocation.fromNamespaceAndPath(CuriosBridge.MOD_ID, id));
                     return slotResult.stack().is(strictTag);
                 }
@@ -50,7 +59,7 @@ final class CuriosCompat {
 
     static void registerClientItemProperties() {
         if (ModItems.CRYO_SOUL != null) {
-            net.minecraft.client.renderer.item.ItemProperties.register(
+            ItemProperties.register(
                     ModItems.CRYO_SOUL.get(),
                     ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "offline"),
                     (stack, level, entity, seed) -> CryoSoulItem.isPowered(stack) ? 0.0F : 1.0F
@@ -136,7 +145,7 @@ final class CuriosCompat {
 
     static ItemStack inspectAndSuppressCastleCurios(
             ServerPlayer player,
-            java.util.function.Predicate<ItemStack> isPureStack
+            Predicate<ItemStack> isPureStack
     ) {
         Optional<ICuriosItemHandler> optHandler = CuriosApi.getCuriosInventory(player);
         if (optHandler.isEmpty()) {
@@ -155,8 +164,8 @@ final class CuriosCompat {
                 if (!isPureStack.test(stack)) {
                     var slotCtx = new top.theillusivec4.curios.api.SlotContext(slotId, player, i, false, true);
                     boolean removable = CuriosApi.getCurio(stack).map(c -> c.canUnequip(slotCtx)).orElse(true)
-                            && !net.minecraft.world.item.enchantment.EnchantmentHelper.has(
-                                    stack, net.minecraft.world.item.enchantment.EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
+                            && !EnchantmentHelper.has(
+                                    stack, EnchantmentEffectComponents.PREVENT_ARMOR_CHANGE);
                     if (removable) {
                         return stack;
                     }
@@ -204,7 +213,7 @@ final class CuriosCompat {
 
     private static void stripApotheosisPlayerModifiers(ServerPlayer player) {
         for (var inst : player.getAttributes().getSyncableAttributes()) {
-            java.util.List<ResourceLocation> toRemove = new java.util.ArrayList<>();
+            List<ResourceLocation> toRemove = new ArrayList<>();
             for (var mod : inst.getModifiers()) {
                 String ns = mod.id().getNamespace();
                 if (ns.contains("apoth")) {
@@ -260,7 +269,7 @@ final class CuriosCompat {
                     for (int i = 0; i < stacks.getSlots() && remaining > 1.0D; i++) {
                         ItemStack stack = stacks.getStackInSlot(i);
                         if (!stack.isEmpty()
-                                && stack.getItem() instanceof appeng.api.implementations.items.IAEItemPowerStorage storage) {
+                                && stack.getItem() instanceof IAEItemPowerStorage storage) {
                             double cur = storage.getAECurrentPower(stack);
                             double max = storage.getAEMaxPower(stack);
                             if (cur < max - 0.5D) {
@@ -290,12 +299,12 @@ final class CuriosCompat {
         for (ICurioStacksHandler slotHandler : optHandler.get().getCurios().values()) {
             IDynamicStackHandler stacks = slotHandler.getStacks();
             for (int i = 0; i < stacks.getSlots(); i++) {
-                changed |= com.sakurarina.sakuramemorial.event.CosmiliteOmniToolExtraEvents
+                changed |= CosmiliteOmniToolExtraEvents
                         .disablePhaseOnStack(stacks.getStackInSlot(i));
             }
             IDynamicStackHandler cosmetics = slotHandler.getCosmeticStacks();
             for (int i = 0; i < cosmetics.getSlots(); i++) {
-                changed |= com.sakurarina.sakuramemorial.event.CosmiliteOmniToolExtraEvents
+                changed |= CosmiliteOmniToolExtraEvents
                         .disablePhaseOnStack(cosmetics.getStackInSlot(i));
             }
         }

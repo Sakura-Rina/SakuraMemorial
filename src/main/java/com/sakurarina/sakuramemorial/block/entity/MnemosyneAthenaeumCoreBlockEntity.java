@@ -64,6 +64,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Future;
+import appeng.api.networking.crafting.CalculationStrategy;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Master BlockEntity for the 5th endgame wonder: <b>Mnemosyne Athenaeum</b> (幻憶秘閣).
@@ -105,7 +107,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
     }
 
     private void recomputeChannelPoolsAndRepath(ServerLevel sl) {
-        int chPerUnit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMnemosyneChannelsPerUnit();
+        int chPerUnit = SakuraServerConfig.getMnemosyneChannelsPerUnit();
         Map<Integer, Integer> newPool = new HashMap<>();
         for (BlockPos cp : channelPositions) {
             if (sl.isLoaded(cp) && sl.getBlockEntity(cp) instanceof MnemosyneAthenaeumUnitBlockEntity unit
@@ -592,7 +594,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
             return;
         }
         if (validationDirty || ticksUntilValidation-- <= 0) {
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            ticksUntilValidation = SakuraServerConfig
                     .getMultiblockRevalidateIntervalTicks();
             validationDirty = false;
             validateStructure(sl);
@@ -666,7 +668,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
     }
 
     private void tickRequestUnits(ServerLevel sl, IGrid grid) {
-        // Sync bidirectional ME Requester shadows (exposing our 16-slot Request Units to external ME Requester Terminals!)
+        // Sync bidirectional ME Requester shadows to expose 16-slot Request Units to external ME Requester Terminals
         IGridNode coreNode = mainNode.getNode();
         for (BlockPos rp : requestPositions) {
             if (sl.isLoaded(rp) && sl.getBlockEntity(rp) instanceof MnemosyneAthenaeumUnitBlockEntity rUnit
@@ -739,7 +741,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
                     if (cs.isCraftable(req.target)) {
                         long qty = Math.max(req.batchSize, req.threshold - (current + crafting));
                         Future<ICraftingPlan> future = cs.beginCraftingCalculation(
-                                sl, () -> actionSource, req.target, qty, appeng.api.networking.crafting.CalculationStrategy.REPORT_MISSING_ITEMS
+                                sl, () -> actionSource, req.target, qty, CalculationStrategy.REPORT_MISSING_ITEMS
                         );
                         pendingPlans.put(req.target, future);
                         pendingPlanEntries.put(req.target, req);
@@ -757,7 +759,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
     private void validateStructure(ServerLevel sl) {
         var res = MnemosyneAthenaeumBlueprint.validate(sl, worldPosition, getFacing());
         if (res.status() == MultiblockBlueprint.Status.UNLOADED) {
-            ticksUntilValidation = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+            ticksUntilValidation = SakuraServerConfig
                     .getMultiblockUnloadedRetryIntervalTicks();
             return;
         }
@@ -802,7 +804,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
             releaseAnchorChunks(sl, prevAnchorPos);
         }
 
-        // Register spawn guard & compute covered chunks (forced ONLY when Anchor Unit is installed!)
+        // Register spawn guard and compute covered chunks (forced only when an Anchor Unit is installed)
         MultiblockSpawnGuard.register(sl, worldPosition, getFacing(), MnemosyneAthenaeumBlueprint.get());
         MnemosyneChannelSavedData.get(sl.getServer()).registerCore(sl, worldPosition);
         Set<ChunkPos> needed = MultiblockChunkLoadingService.computeCoveredChunks(
@@ -846,7 +848,7 @@ public class MnemosyneAthenaeumCoreBlockEntity extends BlockEntity
         aggregateStorage.updateStorages(storageList);
 
         int cCount = 0;
-        int chPerUnit = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getMnemosyneChannelsPerUnit();
+        int chPerUnit = SakuraServerConfig.getMnemosyneChannelsPerUnit();
         Map<Integer, Integer> newPool = new HashMap<>();
         MnemosyneChannelSavedData channelData = MnemosyneChannelSavedData.get(sl.getServer());
         for (BlockPos cp : channelPositions) {

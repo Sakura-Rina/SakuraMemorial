@@ -8,6 +8,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
+import java.math.BigInteger;
 
 /**
  * Client -> Server control actions for {@link SakuraWonderlandCoreMenu}:
@@ -26,6 +27,7 @@ public record ControlSakuraWonderlandPayload(
     public static final int ACTION_TOGGLE_VFX = 3;
     public static final int ACTION_SET_MIN_RESERVED_AE = 4;
     public static final int ACTION_TRANSFER_PATTERNS = 5;
+    public static final int ACTION_SET_TRANSFER_CONFIG = 6;
 
     public ControlSakuraWonderlandPayload(int containerId, int action) {
         this(containerId, action, "");
@@ -66,14 +68,15 @@ public record ControlSakuraWonderlandPayload(
                 case ACTION_TOGGLE_VFX -> core.toggleShowVfx();
                 case ACTION_SET_MIN_RESERVED_AE -> {
                     try {
-                        java.math.BigInteger value = payload.valueStr == null || payload.valueStr.isBlank()
-                                ? java.math.BigInteger.ZERO
-                                : new java.math.BigInteger(payload.valueStr.trim());
+                        BigInteger value = payload.valueStr == null || payload.valueStr.isBlank()
+                                ? BigInteger.ZERO
+                                : new BigInteger(payload.valueStr.trim());
                         core.setMinReservedAeEnergy(value);
                     } catch (NumberFormatException ignored) {
                     }
                 }
                 case ACTION_TRANSFER_PATTERNS -> core.transferPatternsFromNetwork(player, payload.valueStr);
+                case ACTION_SET_TRANSFER_CONFIG -> core.applyTransferConfig(payload.valueStr);
                 default -> {
                 }
             }

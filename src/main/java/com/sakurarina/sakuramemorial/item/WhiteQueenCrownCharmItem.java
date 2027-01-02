@@ -18,6 +18,9 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import net.minecraft.core.Holder;
+import net.minecraft.world.effect.MobEffect;
 
 /**
  * Relic charm awarded upon winning the 8th-Rank Chess Promotion trial.
@@ -42,7 +45,7 @@ public class WhiteQueenCrownCharmItem extends Item {
             return InteractionResultHolder.fail(stack);
         }
         if (!level.isClientSide && level instanceof ServerLevel sl) {
-            List<net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>> bad = new ArrayList<>();
+            List<Holder<MobEffect>> bad = new ArrayList<>();
             for (MobEffectInstance inst : player.getActiveEffects()) {
                 if (!inst.getEffect().value().isBeneficial()) {
                     bad.add(inst.getEffect());
@@ -53,7 +56,7 @@ public class WhiteQueenCrownCharmItem extends Item {
             player.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 900, 2));
             player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 900, 1));
             sl.playSound(null, player.blockPosition(),
-                    com.sakurarina.sakuramemorial.sound.ModSounds.WHITE_QUEEN_CROWN.get(), SoundSource.PLAYERS, 1.0F,
+                    ModSounds.WHITE_QUEEN_CROWN.get(), SoundSource.PLAYERS, 1.0F,
                     1.0F);
             sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.0, player.getZ(), 20, 0.5, 0.7,
                     0.5, 0.05);

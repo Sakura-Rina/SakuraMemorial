@@ -24,6 +24,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.level.ExplosionEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
 
 /**
  * Protects all locked Alice in Wonderland 0.5x shrinking keyhole secret vaults against
@@ -132,7 +133,7 @@ public final class WonderlandKeyholeVaultEvents {
         vault.unlocked = true;
         sd.setDirty();
         sl.playSound(null, event.getPos(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.KEYHOLE_UNLOCK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
+                ModSounds.KEYHOLE_UNLOCK.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         sp.displayClientMessage(
                 Component.translatable("message.sakuramemorial.wonderland.vault_unlocked")
                         .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),

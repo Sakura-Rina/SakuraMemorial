@@ -16,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.function.Consumer;
+import java.math.BigInteger;
 
 /**
  * The single primary Crafting CPU exposed to the AE2 network by a formed
@@ -78,7 +79,7 @@ public final class SomniumMainCraftingCpu implements ISomniumCraftingCpu {
     }
 
     @Override
-    public java.math.BigInteger getCoProcessorsBig() {
+    public BigInteger getCoProcessorsBig() {
         return controller.getEffectiveParallelBig();
     }
 

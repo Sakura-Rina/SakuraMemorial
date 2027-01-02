@@ -150,7 +150,7 @@ public class FourSuitCelestialAnchorScreen extends AbstractContainerScreen<FourS
         // Player inventory recessed slots
         MultiblockGuiDraw.drawPlayerInventorySlots(g, x + 11, y + 139, THEME);
 
-        // Left wing 18x18 buttons: [optional Help ?], Time Lock, Weather Lock (distinct custom icons!)
+        // Left wing 18x18 buttons: optional Help (?), Time Lock, Weather Lock
         int wx = tabX();
         if (GuideMeBridge.isLoaded()) {
             int hy = tabY(0);

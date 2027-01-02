@@ -33,6 +33,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.Map;
 
 /**
  * Dynamic recipe matching and JEI collection for:
@@ -425,11 +426,11 @@ public final class VanillaPackingRecipeHelper {
         return list;
     }
 
-    private static List<java.util.Map.Entry<String, Item>> optionalCoinNuggetPairs() {
+    private static List<Map.Entry<String, Item>> optionalCoinNuggetPairs() {
         return List.of(
-                java.util.Map.entry("c:nuggets/copper", ModItems.COPPER_COIN.get()),
-                java.util.Map.entry("c:nuggets/diamond", ModItems.DIAMOND_COIN.get()),
-                java.util.Map.entry("c:nuggets/netherite", ModItems.NETHERITE_COIN.get())
+                Map.entry("c:nuggets/copper", ModItems.COPPER_COIN.get()),
+                Map.entry("c:nuggets/diamond", ModItems.DIAMOND_COIN.get()),
+                Map.entry("c:nuggets/netherite", ModItems.NETHERITE_COIN.get())
         );
     }
 

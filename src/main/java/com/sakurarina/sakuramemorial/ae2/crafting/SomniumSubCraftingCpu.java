@@ -60,6 +60,8 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Dynamically-split sub-CPU created by {@link SomniumPlanisphereControllerBlockEntity} for a single crafting order.
@@ -350,7 +352,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
     }
 
     @Override
-    public java.math.BigInteger getCoProcessorsBig() {
+    public BigInteger getCoProcessorsBig() {
         return controller.getEffectiveParallelBig();
     }
 
@@ -599,25 +601,25 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
         }
 
         // Complete immediately if no pattern tasks remain and no outputs are awaited
-        // (also recovers previously saved jobs stuck at 100%)
+        // Also completes saved jobs whose pending work has reached zero
         if (tasks.isEmpty() && waitingFor.list.isEmpty() && waitingForBig.isEmpty()) {
             finishJob(true);
             return;
         }
 
-        // Overflow-safe BigInteger arithmetic supporting coProcessors beyond Long.MAX_VALUE!
-        java.math.BigInteger coProcBig = getCoProcessorsBig().max(java.math.BigInteger.ZERO);
+        // Overflow-safe BigInteger arithmetic supporting co-processor counts beyond Long.MAX_VALUE
+        BigInteger coProcBig = getCoProcessorsBig().max(BigInteger.ZERO);
         boolean unlimitedCoProc = coProcBig.compareTo(GenesisTierHelper.LONG_MAX_BIG) > 0;
         long remainingOperations;
         if (unlimitedCoProc) {
             remainingOperations = Long.MAX_VALUE;
         } else {
-            long maxOpsWindow = GenesisTierHelper.clampToPositiveLong(coProcBig.add(java.math.BigInteger.ONE));
+            long maxOpsWindow = GenesisTierHelper.clampToPositiveLong(coProcBig.add(BigInteger.ONE));
             long recentOps = TimeTracker.satAdd(TimeTracker.satAdd(usedOps[0], usedOps[1]), usedOps[2]);
             remainingOperations = Math.max(0L, maxOpsWindow - recentOps);
         }
         final long started = remainingOperations;
-        long tickPushBudgetNanos = com.sakurarina.sakuramemorial.config.SakuraServerConfig
+        long tickPushBudgetNanos = SakuraServerConfig
                 .getSomniumTickPushBudgetNanos();
 
         if (remainingOperations > 0L) {
@@ -680,7 +682,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
                 }
 
                 // Fast path: BigInteger batch dispatch directly into Sakura Wonderland or Permafrost Pantheon
-                // (supports both non-consumed reusable catalysts AND arbitrary Genesis BigInteger orders like 1e32!)
+                // Supports non-consumed reusable catalysts and arbitrary Genesis BigInteger order counts
                 Set<AEKey> reusableCatalysts = findReusableCatalysts(craftingContainer, expectedContainerItems);
                 boolean isWonderland = provider instanceof SakuraWonderlandCoreBlockEntity;
                 boolean isPantheon = provider instanceof PermafrostPantheonControllerBlockEntity;
@@ -711,7 +713,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
                             break taskLoop;
                         }
                         if ((pushedPatterns & 255L) == 0L
-                                && System.nanoTime() - startNanos >= com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                                && System.nanoTime() - startNanos >= SakuraServerConfig
                                         .getSomniumTickPushBudgetNanos()) {
                             break taskLoop;
                         }
@@ -731,12 +733,12 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
                         break taskLoop;
                     }
 
-                    // Pre-register expected outputs & container items BEFORE calling provider.pushPattern(...)!
+                    // Pre-register expected outputs and container items before calling provider.pushPattern(...)
                     // Synchronous external assemblers / providers (ExtendedAE Assembler Matrix, NeoECO, AE2VE,
                     // AE2MM, AE2CS, AdvancedAE, etc.) may deliver outputs back into insertIntoCpus() synchronously
                     // inside pushPattern(). Pre-registering guarantees SomniumSubCraftingCpu.insert() captures them;
-                    // if pushPattern() returns false we cleanly roll back any unconsumed registration.
-                    var overloadInfo = com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+                    // If pushPattern() returns false, roll back any unconsumed registration.
+                    var overloadInfo = SpecialPatternCompatHelper
                             .inspectOverloadPattern(details);
                     Map<AEKey, Long> preWaiting = new HashMap<>();
                     Map<AEKey, Long> preIgnoreNbt = new HashMap<>();
@@ -845,7 +847,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
                         break taskLoop;
                     }
                     if ((pushedPatterns & 255L) == 0L
-                            && System.nanoTime() - startNanos >= com.sakurarina.sakuramemorial.config.SakuraServerConfig
+                            && System.nanoTime() - startNanos >= SakuraServerConfig
                                     .getSomniumTickPushBudgetNanos()) {
                         break taskLoop;
                     }
@@ -1145,7 +1147,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
             BigInteger toExtract = entry.getValue();
             if (what == null || toExtract == null || toExtract.signum() <= 0) continue;
 
-            // Infinite Resource Cell: inexhaustible supply — record funding without 64-bit truncation!
+            // Infinite Resource Cell: record inexhaustible funding without 64-bit truncation
             if (InfiniteSupplyHelper.isInfiniteAmount(liveStock.get(what))) {
                 infiniteFunded.add(what);
                 long seedBuf = Math.min(1_000_000L, GenesisTierHelper.clampToPositiveLong(toExtract));
@@ -1309,8 +1311,8 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
         }
 
         // Pre-register expected outputs in waitingForBig BEFORE pushing so Genesis Speed instant
-        // delivery resolves synchronously inside pushPatternBigBatch -> insertBig!
-        var overloadInfo = com.sakurarina.sakuramemorial.compat.external.SpecialPatternCompatHelper
+        // Delivery resolves synchronously inside pushPatternBigBatch -> insertBig
+        var overloadInfo = SpecialPatternCompatHelper
                 .inspectOverloadPattern(details);
         Map<AEKey, BigInteger> preAddedWaiting = new HashMap<>();
         for (var expectedOutput : expectedOutputs) {
@@ -1513,7 +1515,7 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
         // 2. AE2LT Overload Pattern ignore-NBT (ID_ONLY) output fallback: match by Item ID
         if (totalAccepted < amount && hasActiveJob && finalOutput != null
                 && what instanceof AEItemKey incomingItem && !ignoreNbtWaiting.isEmpty()) {
-            for (var entry : java.util.List.copyOf(ignoreNbtWaiting.entrySet())) {
+            for (var entry : List.copyOf(ignoreNbtWaiting.entrySet())) {
                 if (totalAccepted >= amount || !hasActiveJob || finalOutput == null) {
                     break;
                 }
@@ -1641,10 +1643,10 @@ public final class SomniumSubCraftingCpu implements ISomniumCraftingCpu {
     ) {
     }
 
-    public java.util.List<StatusItemSnapshot> buildStatusItemSnapshot(int maxEntries) {
+    public List<StatusItemSnapshot> buildStatusItemSnapshot(int maxEntries) {
         KeyCounter all = new KeyCounter();
         getAllItems(all);
-        java.util.List<StatusItemSnapshot> out = new java.util.ArrayList<>(Math.min(maxEntries, all.size()));
+        List<StatusItemSnapshot> out = new ArrayList<>(Math.min(maxEntries, all.size()));
         for (var entry : all) {
             AEKey key = entry.getKey();
             BigInteger storedBig = getStoredBig(key);

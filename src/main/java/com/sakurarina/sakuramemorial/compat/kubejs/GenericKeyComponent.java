@@ -39,6 +39,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import com.mojang.serialization.JsonOps;
 
 /**
  * KubeJS 7.2 {@link RecipeComponent} for AE2 {@link GenericStack} ({@code generic_key_inputs} /
@@ -256,7 +257,7 @@ public record GenericKeyComponent(RecipeComponentType<?> type) implements Recipe
     private static GenericStack parseJsonObject(@Nullable RegistryOpsContainer ops, JsonObject obj) {
         // 1. Native AE2 GenericStack.CODEC format (contains "#t", supports ALL AE2 & addon key types!)
         if (obj.has("#t")) {
-            var jsonOps = ops != null ? ops.json() : com.mojang.serialization.JsonOps.INSTANCE;
+            var jsonOps = ops != null ? ops.json() : JsonOps.INSTANCE;
             DataResult<GenericStack> parsed = GenericStack.CODEC.parse(jsonOps, obj);
             return parsed.getOrThrow(err -> new IllegalArgumentException("Invalid AE2 GenericStack JSON " + obj + ": " + err));
         }

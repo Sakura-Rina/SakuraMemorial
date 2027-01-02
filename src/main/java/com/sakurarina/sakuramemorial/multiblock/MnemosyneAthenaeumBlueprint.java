@@ -347,7 +347,7 @@ public final class MnemosyneAthenaeumBlueprint {
 
     /**
      * True if (cx, cz) is on the 6-connected watertight boundary of the disk {@code octNorm(cx, cz) <= radius}.
-     * Guarantees zero diagonal pinholes on all 4 diagonal octagon faces and corners!
+     * Prevents diagonal corner gaps on all 4 diagonal octagon faces.
      */
     private static boolean isWatertightOctWall(int cx, int cz, int radius) {
         if (octNorm(cx, cz) > radius) {
@@ -475,7 +475,7 @@ public final class MnemosyneAthenaeumBlueprint {
 
         // ===== 1. Full 47-Wide 4-Step Octagonal Plinth & 1F Sanctuary Floor (ty = 0..3) =====
         for (int ty = 0; ty <= 3; ty++) {
-            int maxOct = (ty == 3) ? 21 : (23 - ty); // 23 -> 22 -> 21 -> 21 (widened top step supports all 1F corner buttresses!)
+            int maxOct = (ty == 3) ? 21 : (23 - ty); // 23 -> 22 -> 21 -> 21 (top step supports all 1F corner buttresses)
             for (int cx = -HALF; cx <= HALF; cx++) {
                 for (int cz = -HALF; cz <= HALF; cz++) {
                     int ax = Math.abs(cx);
@@ -489,7 +489,7 @@ public final class MnemosyneAthenaeumBlueprint {
                         continue;
                     }
                     if (ty < 3) {
-                        // 100% solid octagonal plinth foundation & closed bottom floor (zero hollow void, zero loose blocks!)
+                        // Solid octagonal plinth foundation and closed bottom floor
                         put(map, cx, ty, cz, oct == maxOct ? quartz : casing);
                     } else {
                         // Ground walking floor (ty = 3) with radiant star-compass rune array
@@ -581,9 +581,9 @@ public final class MnemosyneAthenaeumBlueprint {
                     BlockState f2 = (oct == 11 || isDiagInner2) ? sakuraCrystal
                             : ((ax + az) % 5 == 0 ? seaLantern : (oct % 2 == 0 ? quartz : calcite));
                     put(map, cx, 19, cz, f2);
-                    // 2F Inner Balustrade (ty = 20): 100% 4-connected closed loop!
+                    // 2F Inner Balustrade (ty = 20): 4-connected closed loop
                     // Cardinal edges connect directly into the 8 octagon corner posts (±11, ±5) / (±5, ±11);
-                    // diagonal edges pair outer K (ax+az==16) with inner elbow K-1 (ax+az==15) so WallBlocks connect seamlessly!
+                    // diagonal edges pair outer K (ax+az==16) with inner elbow K-1 (ax+az==15) so WallBlocks connect continuously
                     boolean isCardRail = (ax == 11 && az <= 5) || (az == 11 && ax <= 5);
                     boolean isDiagRail = (ax >= 5 && az >= 5 && ax <= 10 && az <= 10 && (ax + az == 16));
                     if (isCardRail || isDiagRail || isDiagInner2) {
@@ -596,7 +596,7 @@ public final class MnemosyneAthenaeumBlueprint {
                 }
             }
         }
-        // 2F Watertight Outer Wall (ty = 20..32, oct <= 16): Open North front archway + Stained-Glass side windows!
+        // 2F Watertight Outer Wall (ty = 20..32, oct <= 16): North front archway and Stained-Glass side windows
         for (int ty = 20; ty <= 32; ty++) {
             for (int cx = -16; cx <= 16; cx++) {
                 for (int cz = -16; cz <= 16; cz++) {
@@ -652,9 +652,9 @@ public final class MnemosyneAthenaeumBlueprint {
                     BlockState f3 = (oct == 8 || isDiagInner3) ? glacialPrism
                             : ((ax + az) % 5 == 0 ? seaLantern : (oct % 2 == 0 ? quartz : calcite));
                     put(map, cx, 33, cz, f3);
-                    // 3F Inner Balustrade (ty = 34): 100% 4-connected closed loop!
+                    // 3F Inner Balustrade (ty = 34): 4-connected closed loop
                     // Corner posts sit at exact octagon vertices (±8, ±4) / (±4, ±8) with no mid-diagonal pillar interruption;
-                    // diagonal edges pair outer K (ax+az==12) with inner elbow K-1 (ax+az==11) for continuous pink crystal wall!
+                    // diagonal edges pair outer K (ax+az==12) with inner elbow K-1 (ax+az==11) for a continuous crystal wall
                     boolean isCardRail3 = (ax == 8 && az <= 4) || (az == 8 && ax <= 4);
                     boolean isDiagRail3 = (ax >= 4 && az >= 4 && ax <= 7 && az <= 7 && (ax + az == 12));
                     if (isCardRail3 || isDiagRail3 || isDiagInner3) {
@@ -667,7 +667,7 @@ public final class MnemosyneAthenaeumBlueprint {
                 }
             }
         }
-        // 3F Watertight Outer Wall (ty = 34..46, oct <= 12): Stained-Glass windows all around!
+        // 3F Watertight Outer Wall (ty = 34..46, oct <= 12): Stained-Glass windows on all faces
         for (int ty = 34; ty <= 46; ty++) {
             for (int cx = -12; cx <= 12; cx++) {
                 for (int cz = -12; cz <= 12; cz++) {
@@ -704,7 +704,7 @@ public final class MnemosyneAthenaeumBlueprint {
                     int az = Math.abs(cz);
                     int oct = octNorm(cx, cz);
                     // 6-connected watertight dome band: covers [rNext .. rCur] plus watertight boundary at rCur,
-                    // and seals the entire apex cap (oct <= 2) at ty = 59 with stained glass + sea lantern oculus!
+                    // and closes the apex cap (oct <= 2) at ty = 59 with stained glass and sea lantern oculus
                     boolean inShell;
                     if (ty == 59) {
                         inShell = (oct <= 2);
@@ -725,7 +725,7 @@ public final class MnemosyneAthenaeumBlueprint {
                 }
             }
         }
-        // Armillary Spire Finial reaching exact ty = 63 (total height = 64; ZERO end_rods, 100% connected!)
+        // Armillary Spire Finial reaching ty = 63 (total height = 64, fully connected)
         put(map, 0, 59, 0, seaLantern);
         put(map, 0, 60, 0, glacialPillar);
         put(map, 0, 61, 0, sakuraCrystal);
@@ -736,7 +736,7 @@ public final class MnemosyneAthenaeumBlueprint {
         put(map, 0, 62, 0, glacialPillar);
         put(map, 0, 63, 0, seaLantern);
 
-        // Hanging Crystal Chandelier suspended from dome oculus (ty = 52..58, 100% connected via spokes — ZERO floating blocks!)
+        // Hanging Crystal Chandelier suspended from dome oculus (ty = 52..58, connected via radial spokes)
         for (int ty = 53; ty <= 58; ty++) {
             put(map, 0, ty, 0, ty == 55 ? seaLantern : glacialPillar);
         }
@@ -895,7 +895,7 @@ public final class MnemosyneAthenaeumBlueprint {
                 put(map, sign * 11, 37, c, quartzSlab);
             }
         }
-        // 4 Diagonal Shrines at oct == 11: 3 cols × 2 tall (ty = 34..35) = 24 slots + capped trim -> Total 48!
+        // 4 Diagonal Shrines at oct == 11: 3 cols × 2 tall (ty = 34..35) = 24 slots + trim (48 total)
         int[][] diagShrines = {{7, 9}, {8, 8}, {9, 7}};
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
@@ -915,7 +915,7 @@ public final class MnemosyneAthenaeumBlueprint {
             Map<BlockPos, BlockState> map, int octDist, int yMin, int yMax,
             BlockState casing, BlockState cap, BlockState crystal, BlockState lantern
     ) {
-        // Exact 8 octagon corners matching the smooth v7 OBJ buttresses (ang = pi/8 + i*pi/4)
+        // 8 octagon corners matching the OBJ exterior buttresses (ang = pi/8 + i*pi/4)
         int minor = (int) Math.round(octDist * 0.4142);
         int[][] dirs = {
                 {octDist, minor}, {octDist, -minor}, {-octDist, minor}, {-octDist, -minor},

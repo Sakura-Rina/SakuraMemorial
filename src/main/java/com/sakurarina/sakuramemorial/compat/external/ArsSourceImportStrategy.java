@@ -17,6 +17,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import com.sakurarina.sakuramemorial.ae2.strategy.SakuraMemorialBusStrategies;
 
 /**
  * Pure-reflection AE2 {@link StackImportStrategy} allowing AE2 Import Buses attached
@@ -53,7 +54,7 @@ public final class ArsSourceImportStrategy implements StackImportStrategy {
      * which registers the unified bidirectional Import/Export Bus strategies for {@link SakuraMemorialKeyType}.
      */
     public static void registerIfNeeded() {
-        com.sakurarina.sakuramemorial.ae2.strategy.SakuraMemorialBusStrategies.register();
+        SakuraMemorialBusStrategies.register();
     }
 
     @SuppressWarnings("unchecked")

@@ -83,7 +83,7 @@ item_ids:
 | **溟瀚階** | `0.05 秒`（`1t` 直出） | 近乎無限 | 極高 | 永凍聖殿（溟瀚階） |
 | **創世級** | **瞬間完成（一般產物 ×4）** | 無限級 | 無限級 | 永凍聖殿（創世滿配；`1` 本創世原典 + 對應溟瀚階單元） |
 
-> ⚠️ 安裝**創世速度單元**時，<ItemLink id="sakuramemorial:genesis_codex" />、任意創世級多方塊單元、<ItemLink id="sakuramemorial:energy_cell_genesis" />、四種創世級升級卡、<ItemLink id="sakuramemorial:creative_sakura_memorial_cell" /> 以及 ID 含 `creative` 的創造級產物固定維持 **1 倍**產量。
+> ⚠ 安裝**創世速度單元**時，<ItemLink id="sakuramemorial:genesis_codex" />、任意創世級多方塊單元、<ItemLink id="sakuramemorial:energy_cell_genesis" />、四種創世級升級卡、<ItemLink id="sakuramemorial:creative_sakura_memorial_cell" /> 以及 ID 含 `creative` 的創造級產物固定維持 **1 倍**產量。
 
 ---
 
@@ -93,7 +93,7 @@ item_ids:
 - **耗電與 ME 保留電量**：核心待機消耗 `100 AE/t`（另加鏈結 `+22 AE/t` 與錨點 `+80 + n(n+1)/2 AE/t`），每次合成消耗 `10 AE`；核心介面可設定**至少保留的 AE 電量**，只有高於保留線的電量會被用於合成。
 - **副產物**：每完成 `64` 次合成，會自動向 ME 網路注入 `1,000` 繁櫻幻憶。
 - **自動上傳**：裝上 <ItemLink id="sakuramemorial:sakura_wonderland_upload_unit" /> 後，每當 ME 庫存出現新的分子裝配樣板時，會自動拉入空槽並跳過重複樣板。
-- **白名單樣板轉移**：點選核心介面左側的**「白名單樣板轉移」**，填寫要匯入的模組來源（以逗號分隔，例如 `ae2,extendedae,ae2cs`）並調整單次轉移速率（預設 `16`，上限 `1,024`），即可將其他供應器中的有效分子裝配樣板安全搬入仙境（進行中會在介面與 Jade 顯示進度，且不會誤動其他多方塊）。
+- **一鍵樣板轉移**：點選核心介面左側的**「一鍵轉移分子樣板」**，介面會自動列出所有與 AE2 相關的已安裝模組供直接勾選（預設勾選 AE2，若已安裝 ExtendedAE、ExtendedAE-Plus 或 AE2CS 也會自動預設勾選），並支援全選／預設／清空與速率設定（預設 `16`，上限 `1,024`）。按下「拉取合法分子樣板」即可將已勾選來源供應器中的有效分子裝配樣板安全搬入仙境（進行中會在介面與 Jade 顯示進度，且不會誤動鏡像供應器或其他多方塊）。
 - **清理與生怪防護**：若配方異動導致部分樣板失效，可在核心或樣板單元介面點選**「清除非法樣板」**一鍵取出。成型後的仙境也會自動阻止敵對與中立生物在範圍內及頂部生成。
 
 ---

@@ -37,6 +37,8 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import java.text.NumberFormat;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.util.UnbreakingEnergyHelper;
 
 /**
  * Handheld AE-powered celestial staff that spends AE + differentiated one-time
@@ -166,7 +168,7 @@ public class ChronoWeatherStaffItem extends Item implements IAEItemPowerStorage 
                                 pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GREEN),
                         true);
                 level.playSound(null, pos,
-                        com.sakurarina.sakuramemorial.sound.ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
+                        ModSounds.MEMORY_CARD_BIND.get(), SoundSource.PLAYERS, 0.85F, 1.0F);
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -203,10 +205,12 @@ public class ChronoWeatherStaffItem extends Item implements IAEItemPowerStorage 
                     true);
             return;
         }
-        if (staff.getAECurrentPower(stack) < action.switchAe) {
+        double aeCost = UnbreakingEnergyHelper.applyDiscount(
+                stack, sl, action.switchAe);
+        if (staff.getAECurrentPower(stack) < aeCost) {
             player.displayClientMessage(
                     Component.translatable("message.sakuramemorial.wonderland.celestial_no_ae",
-                            (long) action.switchAe).withStyle(ChatFormatting.RED),
+                            Math.round(aeCost)).withStyle(ChatFormatting.RED),
                     true);
             return;
         }
@@ -220,10 +224,10 @@ public class ChronoWeatherStaffItem extends Item implements IAEItemPowerStorage 
                     true);
             return;
         }
-        staff.extractAEPower(stack, action.switchAe, Actionable.MODULATE);
+        staff.extractAEPower(stack, aeCost, Actionable.MODULATE);
         action.applyToLevel(sl, true);
         sl.playSound(null, player.blockPosition(),
-                com.sakurarina.sakuramemorial.sound.ModSounds.CHRONO_WEATHER_CAST.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
+                ModSounds.CHRONO_WEATHER_CAST.get(), SoundSource.PLAYERS, 0.95F, 1.0F);
         sl.sendParticles(ParticleTypes.END_ROD, player.getX(), player.getY() + 1.5, player.getZ(), 24, 0.8, 0.8, 0.8, 0.08);
         player.displayClientMessage(
                 Component.translatable("message.sakuramemorial.wonderland.celestial_applied",

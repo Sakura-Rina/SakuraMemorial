@@ -22,6 +22,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal;
+import com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 
 /**
  * Humpty Dumpty — politely perched atop high Wonderland walls; survives comic tumbles with egg bursts!
@@ -42,11 +46,11 @@ public class HumptyDumptyEntity extends PathfinderMob {
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(3, new com.sakurarina.sakuramemorial.entity.ai.WonderlandSmartReturnHomeGoal(this, 0.85D));
-        this.goalSelector.addGoal(4, new net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal(this, 0.65D) {
+        this.goalSelector.addGoal(3, new WonderlandSmartReturnHomeGoal(this, 0.85D));
+        this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 0.65D) {
             @Override
             public boolean canUse() {
-                return (!com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.hasBoundHome(HumptyDumptyEntity.this)
+                return (!WonderlandHomeHelper.hasBoundHome(HumptyDumptyEntity.this)
                         || !HumptyDumptyEntity.this.hasRestriction()) && super.canUse();
             }
         });
@@ -81,7 +85,7 @@ public class HumptyDumptyEntity extends PathfinderMob {
             ItemStack gift = this.random.nextBoolean()
                     ? new ItemStack(ModItems.LOOKING_GLASS_CRYSTAL.get(), 1 + this.random.nextInt(2))
                     : new ItemStack(ModItems.WONDERLAND_TEA.get(), 1);
-            Component giftLabel = com.sakurarina.sakuramemorial.event.AliceWonderlandSizeEvents
+            Component giftLabel = AliceWonderlandSizeEvents
                     .giveRewardAndFormatName(player, gift);
             sl.playSound(null, this.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME, SoundSource.NEUTRAL, 0.8F, 1.15F);
             player.displayClientMessage(

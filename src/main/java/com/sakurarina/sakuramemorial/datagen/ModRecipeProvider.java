@@ -17,6 +17,37 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.common.Tags;
 
 import java.util.concurrent.CompletableFuture;
+import appeng.core.definitions.AEBlocks;
+import appeng.core.definitions.AEItems;
+import com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey;
+import com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier;
+import com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType;
+import com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageMedia;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageTier;
+import com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind;
+import com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier;
+import com.sakurarina.sakuramemorial.recipe.ClearMachineNbtRecipe;
+import com.sakurarina.sakuramemorial.recipe.NoRemainderShapelessRecipe;
+import com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.data.recipes.ShapelessRecipeBuilder;
+import net.minecraft.data.recipes.SimpleCookingRecipeBuilder;
+import net.minecraft.data.recipes.SingleItemRecipeBuilder;
+import net.minecraft.data.recipes.SpecialRecipeBuilder;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.CraftingBookCategory;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.StonecutterRecipe;
+import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.common.NeoForgeMod;
+import net.neoforged.neoforge.common.conditions.ModLoadedCondition;
 
 import static com.sakurarina.sakuramemorial.datagen.ModRecipeHelper.*;
 
@@ -113,8 +144,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 1);
 
                 // 2. Astral Pedestal: S G S / 0 A 0 / 0 A 0
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS,
                                 ModBlocks.ASTRAL_PEDESTAL.get())
                                 .pattern("SGS")
                                 .pattern(" A ")
@@ -128,8 +159,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/astral_pedestal"));
 
                 // 3. Three Ambient Monoliths: 0 C 0 / 0 P 0 / 0 P 0
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS,
                                 ModBlocks.SAKURA_MONOLITH.get())
                                 .pattern(" C ")
                                 .pattern(" P ")
@@ -140,8 +171,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_monolith"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS,
                                 ModBlocks.FROST_MONOLITH.get())
                                 .pattern(" C ")
                                 .pattern(" P ")
@@ -152,8 +183,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/frost_monolith"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS,
                                 ModBlocks.STARDUST_MONOLITH.get())
                                 .pattern(" C ")
                                 .pattern(" P ")
@@ -167,16 +198,16 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addStonecut(
                         RecipeOutput output,
-                        net.minecraft.world.level.ItemLike baseBlock,
-                        net.minecraft.world.level.ItemLike variantBlock,
+                        ItemLike baseBlock,
+                        ItemLike variantBlock,
                         int count) {
-                String targetPath = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(variantBlock.asItem())
+                String targetPath = BuiltInRegistries.ITEM.getKey(variantBlock.asItem())
                                 .getPath();
-                String basePath = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(baseBlock.asItem())
+                String basePath = BuiltInRegistries.ITEM.getKey(baseBlock.asItem())
                                 .getPath();
-                net.minecraft.data.recipes.SingleItemRecipeBuilder.stonecutting(
-                                net.minecraft.world.item.crafting.Ingredient.of(baseBlock),
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                SingleItemRecipeBuilder.stonecutting(
+                                Ingredient.of(baseBlock),
+                                RecipeCategory.BUILDING_BLOCKS,
                                 variantBlock,
                                 count)
                                 .unlockedBy("has_" + basePath, has(baseBlock))
@@ -186,10 +217,10 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildMoldStonecuttingRecipes(RecipeOutput output) {
-                net.minecraft.world.item.crafting.Ingredient solidificationModule = ModuleRecipeGroups
+                Ingredient solidificationModule = ModuleRecipeGroups
                                 .ingredientOf(ModuleRecipeGroups.SOLIDIFICATION);
                 for (ResourceLocation moldGroup : ModuleRecipeGroups.ALL_MOLD_GROUPS) {
-                        net.minecraft.world.item.crafting.StonecutterRecipe recipe = new net.minecraft.world.item.crafting.StonecutterRecipe(
+                        StonecutterRecipe recipe = new StonecutterRecipe(
                                         "",
                                         solidificationModule,
                                         ModuleRecipeGroups.createFilled(moldGroup));
@@ -575,7 +606,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(800.0).time(60)
                                 .save(output, machineRecipeId("disintegrator/red_sand_from_granite"));
 
-                var ae2Silicon = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Silicon = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:silicon"));
                 if (ae2Silicon != Items.AIR) {
                         SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_DISINTEGRATOR)
@@ -635,8 +666,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(4000.0).time(TICKS)
                                 .save(output, machineRecipeId("polymerizer/glacial_prism"));
 
-                // T2.5 Stardust Shard (星輝碎晶): transitions Glacial T2 -> Astral T3 (uses Water
-                // so available before Phasor!)
+                // T2.5 Stardust Shard (星輝碎晶): Glacial T2 -> Astral T3 transition using Water
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_POLYMERIZER)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(Fluids.WATER, 500)
@@ -666,8 +696,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("polymerizer/suspicious_gravel"));
 
                 // Frogspawn crafting recipe (for Sakura Emporium 1:1 Magma Cream -> any Froglight)
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.FROGSPAWN, 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, Items.FROGSPAWN, 1)
                                 .pattern("SLS")
                                 .pattern("LEL")
                                 .pattern("SLS")
@@ -679,22 +709,21 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/frogspawn"));
 
                 // Tall Grass (2x Short Grass) & Large Fern (2x Fern)
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.TALL_GRASS, 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC, Items.TALL_GRASS, 1)
                                 .requires(Items.SHORT_GRASS, 2)
                                 .unlockedBy("has_short_grass", has(Items.SHORT_GRASS))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/tall_grass_from_short_grass"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.LARGE_FERN, 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC, Items.LARGE_FERN, 1)
                                 .requires(Items.FERN, 2)
                                 .unlockedBy("has_fern", has(Items.FERN))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/large_fern_from_fern"));
 
-                // T1.5 Liquid Powder Snow (細雪流體) in Sakura Dreamweaver (replaces
-                // iron-bucket-eating powder_snow_bucket!)
+                // T1.5 Liquid Powder Snow (細雪流體) in Sakura Dreamweaver
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_DREAMWEAVER)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(Fluids.WATER, 1000)
@@ -709,7 +738,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 500)
                                 .genericKeyInput(
-                                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO,
+                                                SakuraMemorialKey.CHRONO_ECHO,
                                                 500L)
                                 .input(Items.BOOK, 4)
                                 .input(ModTags.Items.DUSTS_SAKURA_PEARL, 4)
@@ -723,7 +752,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 4000)
                                 .genericKeyInput(
-                                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL,
+                                                SakuraMemorialKey.SAKURA_MEMORIAL,
                                                 1000L)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 2)
                                 .input(ModTags.Items.DUSTS_SAKURA_PEARL, 4)
@@ -736,10 +765,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 2000)
                                 .genericKeyInput(
-                                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM,
+                                                SakuraMemorialKey.RADIANT_GLEAM,
                                                 1000L)
                                 .genericKeyInput(
-                                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO,
+                                                SakuraMemorialKey.CHRONO_ECHO,
                                                 500L)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
@@ -748,13 +777,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(64_000.0).time(200)
                                 .save(output, machineRecipeId("dreamweaver/acolyte_relic"));
 
-                // Blank Module: T3 Coolant — Stellar Permafrost (de-miracled, uses Weeping Rime + Enlightened Astral)
+                // Blank Module: T3 Coolant — Stellar Permafrost (Weeping Rime + Enlightened Astral)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_DREAMWEAVER)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 4000)
                                 .fluidInput(ModFluids.POWDER_SNOW.source().get(), 1000)
                                 .genericKeyInput(
-                                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                                SakuraMemorialKey.WEEPING_RIME,
                                                 500L)
                                 .input(ModItems.STARDUST_SHARD.get(), 2)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 1)
@@ -783,8 +812,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(2_000.0).time(60)
                                 .save(output, machineRecipeId("phasor/powder_snow_from_vanilla_bucket"));
 
-                // Direct 1:1 crafting conversion between mod Powder Snow Bucket and vanilla
-                // Powder Snow Bucket (zero bucket dupe!)
+                // Direct 1:1 crafting conversion between mod and vanilla Powder Snow Buckets
                 addNoRemainderConvert(output,
                                 ModFluids.POWDER_SNOW.bucket().get(),
                                 Items.POWDER_SNOW_BUCKET,
@@ -816,7 +844,6 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(4_000.0).time(TICKS)
                                 .save(output, machineRecipeId("polymerizer/sakura_dust_replication"));
 
-                // Miracle Matter 1 -> 4 replication moved to Permafrost Pantheon (minTier = MEMORIAL)
 
                 // ====== 8. Sakura Refluentor (繁櫻迴流儀) ======
                 // Dyeing Module
@@ -839,7 +866,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .recipeGroup(ModuleRecipeGroups.DYEING)
                                 .input(ModTags.Items.DYES_SAKURA, 1)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:certus_quartz_crystal")), 1)
                                 .output(ModItems.SAKURA_CRYSTAL.get(), 1)
                                 .energy(1000.0).time(80)
@@ -912,8 +939,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(800.0).time(60)
                                 .save(output, machineRecipeId("refluentor/flint_from_gravel"));
 
-                // Blank Module (Fluid Infusion: Astral Ingot — balanced with Stardust Shard +
-                // Gold Ingot)
+                // Blank Module (Fluid Infusion: Astral Ingot)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(Fluids.LAVA, 1000)
@@ -935,14 +961,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.GLACIAL_DUST.get(), 64)
                                 .input(ModTags.Items.GEMS_GALVANIZED_SAKURA_PEARL, 64)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 16)
-                                .input(com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier.ASTRAL.getBlock(),
+                                .input(SakuraEnergyCellTier.ASTRAL.getBlock(),
                                                 1)
                                 .output(ModItems.CRYO_SABER.get(), 1)
                                 .energy(64_000.0).time(200)
                                 .save(output, machineRecipeId("refluentor/cryo_saber"));
 
-                // Blank Module (Fluid Infusion: Aurora Bow — 64B Glacial Aether, all other
-                // ingredients unchanged)
+                // Blank Module (Fluid Infusion: Aurora Bow)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 64_000)
@@ -954,14 +979,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.GLACIAL_DUST.get(), 256)
                                 .input(ModTags.Items.GEMS_GALVANIZED_SAKURA_CRYSTAL, 1024)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 64)
-                                .input(com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier.ASTRAL.getBlock(),
+                                .input(SakuraEnergyCellTier.ASTRAL.getBlock(),
                                                 1)
                                 .output(ModItems.AURORA_BOW.get(), 1)
                                 .energy(128_000.0).time(200)
                                 .save(output, machineRecipeId("refluentor/aurora_bow"));
 
                 // Blank Module (Fluid Infusion: Cosmilite Omni-Tool)
-                var certusWrench = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                var certusWrench = BuiltInRegistries.ITEM.get(
                                 ResourceLocation.parse("ae2:certus_quartz_wrench"));
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .module(ModItems.BLANK_MODULE.get())
@@ -1005,12 +1030,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                         .input(ModTags.Items.DUSTS_SAKURA, 64)
                                         .input(ModTags.Items.DUSTS_SAKURA_MEMORIAL, 16)
                                         .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 32)
-                                        .input(com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier.ASTRAL
+                                        .input(SakuraEnergyCellTier.ASTRAL
                                                         .getBlock(), 1)
                                         .output(ModItems.CRYO_SOUL.get(), 1)
                                         .energy(64_000.0).time(200)
                                         .save(output, machineRecipeId("refluentor/cryo_soul"),
-                                                        new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                                                        new ModLoadedCondition(
                                                                         "curios"));
                 }
 
@@ -1022,15 +1047,15 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildAstralSpireRecipes(RecipeOutput output) {
-                var skyStoneBrick = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var skyStoneBrick = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:sky_stone_brick"));
-                var ae2Controller = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Controller = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:controller"));
-                var ae2QuantumLink = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2QuantumLink = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_link"));
-                var milkFluid = net.neoforged.neoforge.common.NeoForgeMod.MILK.get();
+                var milkFluid = NeoForgeMod.MILK.get();
 
-                // 1. Casing & Blank Unit: Permafrost Pantheon (NONE / Base tier, unchanged cost)
+                // 1. Casing & Blank Unit: Permafrost Pantheon (Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(47)
                                 .input(Items.IRON_INGOT, 4)
@@ -1055,7 +1080,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // 2. Controller: Permafrost Pantheon (requires MEMORIAL tier)
                 PermafrostPantheonRecipeBuilder controllerBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(48)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 16_000)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 32)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_BLANK_UNIT.get(), 16)
@@ -1083,8 +1108,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "pantheon/astral_convergence_spire_core"));
 
                 // 3. Functional Units (Permafrost Pantheon, NONE / Base tier)
-                // 3a. Coolant Unit: Water + Glacial Aether + Stellar Permafrost (rebalanced)
-                var spireCondenser = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Coolant Unit: Water + Glacial Aether + Stellar Permafrost
+                var spireCondenser = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:condenser"));
                 PermafrostPantheonRecipeBuilder coolantBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
@@ -1109,7 +1134,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_coolant_unit"));
 
-                // 3b. Solid Fuel Unit: Lava + Molten Magma (rebalanced, de-miracled)
+                // Solid Fuel Unit: Lava + Molten Magma
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
                                 .fluidInput(Fluids.LAVA, 8000)
@@ -1127,7 +1152,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_solid_fuel_unit"));
 
-                // 3c. Fluid Fuel Unit: Lava + Molten Slime + Water (rebalanced, de-miracled)
+                // Fluid Fuel Unit: Lava + Molten Slime + Water
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
                                 .fluidInput(Fluids.LAVA, 8000)
@@ -1146,10 +1171,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_fluid_fuel_unit"));
 
-                // 3c-2. Download Unit (auto-pulls coolants & fuels from ME Network) — de-miracled, Pantheon NONE
-                var spireExportBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Download Unit (auto-pulls coolants & fuels from ME Network, Pantheon Base tier)
+                var spireExportBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:export_bus"));
-                var spireImportBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var spireImportBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:import_bus"));
                 PermafrostPantheonRecipeBuilder dlBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
@@ -1169,7 +1194,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_download_unit"));
 
-                // 3c-3. Upload Unit (Applied Flux FE -> ME export) — de-miracled, Pantheon NONE
+                // Upload Unit (Applied Flux FE -> ME export, Pantheon Base tier)
                 PermafrostPantheonRecipeBuilder ulBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 4320)
@@ -1189,10 +1214,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_upload_unit"));
 
-                // 3c-4. Link Unit & Anchor Unit (Permafrost Pantheon, NONE / Base tier, unchanged cost)
-                var ae2QuantumRingSpire = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Link Unit & Anchor Unit (Permafrost Pantheon, Base tier)
+                var ae2QuantumRingSpire = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_ring"));
-                var ae2SpatialAnchorSpire = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpatialAnchorSpire = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:spatial_anchor"));
                 PermafrostPantheonRecipeBuilder spireLink = PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
@@ -1219,13 +1244,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_anchor_unit"));
 
-                // 3d. AE Energy Cells: T1 Sakura in Permafrost Pantheon (SAKURA tier, 16P, relic-gated)
+                // AE Energy Cells: T1 Sakura in Permafrost Pantheon (SAKURA tier, 16P)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4320)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 16)
                                 .input(ModBlocks.ENERGY_CELL_SAKURA.get(), 4)
@@ -1237,14 +1262,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_convergence_spire_ae_cell_sakura"));
 
-                // 3e. FE Energy Cells: T1 Sakura in Permafrost Pantheon (SAKURA tier, 16P, relic-gated)
+                // FE Energy Cells: T1 Sakura in Permafrost Pantheon (SAKURA tier, 16P)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(49)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(Fluids.LAVA, 8000)
                                 .fluidInput(ModFluids.MAGMA.source().get(), 8000)
                                 .fluidInput(milkFluid, 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 16)
                                 .input(ModBlocks.ENERGY_CELL_SAKURA.get(), 4)
@@ -1260,9 +1285,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T2 Glacial (64P)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(50)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_SAKURA.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -1276,9 +1301,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(51)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_SAKURA.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -1293,9 +1318,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T3 Astral (256P)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(52)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_ASTRAL.source().get(), 8_640)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_GLACIAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -1309,9 +1334,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(53)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_ASTRAL.source().get(), 8_640)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_GLACIAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -1326,9 +1351,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T4 Memorial (1E)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(54)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_ASTRAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -1344,9 +1369,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(55)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_ASTRAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -1363,7 +1388,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T5 Miracle (4E)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(56)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 24_000)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_MEMORIAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 48)
@@ -1380,7 +1405,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(57)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 24_000)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_MEMORIAL.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 48)
@@ -1398,7 +1423,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T6 Fathomless (LONG / Long.MAX_VALUE)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(58)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 64_000)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_MIRACLE.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 64)
@@ -1413,7 +1438,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(59)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 64_000)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_MIRACLE.get(), 2)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_CASING.get(), 64)
@@ -1429,7 +1454,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T7 Genesis (BIG_INT / Infinite AE & FE, disables coolant; requires GENESIS_STRICT)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(60)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_AE_CELL_GENESIS.get(), 1)
@@ -1439,7 +1464,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(61)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.ASTRAL_CONVERGENCE_SPIRE_FE_CELL_GENESIS.get(), 1)
@@ -1449,22 +1474,22 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildPermafrostPantheonRecipes(RecipeOutput output) {
-                var ae2Controller = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Controller = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:controller"));
-                var ae2QuantumLink = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2QuantumLink = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_link"));
-                var ae2ImportBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2ImportBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:import_bus"));
-                var ae2ExportBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2ExportBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:export_bus"));
-                var ae2SpeedCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpeedCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:speed_card"));
-                var ae2CraftingAccel = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2CraftingAccel = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:crafting_accelerator"));
-                var ae2Crafting64k = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Crafting64k = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:64k_crafting_storage"));
 
-                // 1. Casing & Blank Unit: Sakura Forger (bootstrap option A)
+                // 1. Casing & Blank Unit: Sakura Forger
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(Items.SMOOTH_QUARTZ, 4)
                                 .input(Items.BLUE_ICE, 1)
@@ -1483,10 +1508,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(4_000.0).time(60)
                                 .save(output, machineRecipeId("forger/permafrost_pantheon_blank_unit"));
 
-                // 1b. Link Unit & Anchor Unit (Permafrost Pantheon, NONE / Base tier, unchanged cost)
-                var ae2QuantumRingPantheon = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Link Unit & Anchor Unit (Permafrost Pantheon, Base tier)
+                var ae2QuantumRingPantheon = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_ring"));
-                var ae2SpatialAnchorPantheon = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpatialAnchorPantheon = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:spatial_anchor"));
                 PermafrostPantheonRecipeBuilder pantheonLink = PermafrostPantheonRecipeBuilder.create()
                                 .order(2)
@@ -1551,7 +1576,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(16_384_000.0).time(400)
                                 .save(output, machineRecipeId("fabricator/permafrost_pantheon_core"));
 
-                // 4. I/O Units: Sakura Dreamweaver (bootstrap option A; each requires 1x Sakura Memorial Interface)
+                // 4. I/O Units: Sakura Dreamweaver (each requires 1x Sakura Memorial Interface)
                 SakuraMachineRecipeBuilder itemInBuilder = SakuraMachineRecipeBuilder
                                 .of(SakuraMachineType.SAKURA_DREAMWEAVER)
                                 .module(ModItems.BLANK_MODULE.get())
@@ -1622,12 +1647,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(1_024_000.0).time(200)
                                 .save(output, machineRecipeId("dreamweaver/permafrost_pantheon_fluid_output_unit"));
 
-                // 4b. T1 Consecration Relic: Votary's Sakura Oath (侍祭·繁櫻誓章, NONE tier)
+                // T1 Consecration Relic: Votary's Sakura Oath (侍祭·繁櫻誓章, Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(3)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.NONE)
+                                .minTier(PermafrostPantheonTier.NONE)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 2_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 2_000L)
                                 .input(ModItems.ACOLYTE_RELIC.get(), 1)
                                 .input(ModItems.GALVANIZED_SAKURA_INGOT.get(), 16)
                                 .input(ModItems.GALVANIZED_SAKURA_CRYSTAL.get(), 16)
@@ -1643,7 +1668,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .order(4)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4320)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_BLOCK.get(), 8)
@@ -1662,7 +1687,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .order(4)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4320)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_CRYSTAL_BLOCK.get(), 8)
@@ -1681,7 +1706,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .order(4)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4320)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_PEARL_BLOCK.get(), 8)
@@ -1696,9 +1721,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_sakura"));
 
-                // 6. Permafrost Pantheon Exclusive Recipes (single fluid input max so
-                // patternless I/O mode can craft them!)
-                // 6a. FIRST Exclusive Recipe (order = 1): Pattern Unit (樣板單元 — uses 1x Sakura Memorial Pattern Provider)
+                // 6. Permafrost Pantheon Exclusive Recipes (single fluid input max for manual I/O compatibility)
+                // Pattern Unit (order = 1, requires 1x Sakura Memorial Pattern Provider)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(1)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 2000)
@@ -1712,7 +1736,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_pattern_unit"));
 
-                // 6b. Module Unit (模塊單元)
+                // Module Unit (模塊單元)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(2)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 4000)
@@ -1726,7 +1750,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_module_unit"));
 
-                // 6b0. Catalyst Unit (催化劑單元 — holds any non-module unconsumed recipe catalyst)
+                // Catalyst Unit (催化劑單元 — holds non-module unconsumed recipe catalysts)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(2)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 4000)
@@ -1740,7 +1764,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_catalyst_unit"));
 
-                // 6b1. Upload Unit (上傳單元 — de-miracled, uses Molten Sakura Memorial for manual I/O compatibility)
+                // Upload Unit (上傳單元 — uses Molten Sakura Memorial)
                 PermafrostPantheonRecipeBuilder pantheonUploadBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(3)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 4000)
@@ -1761,12 +1785,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_upload_unit"));
 
-                // 6b1b. T2 Consecration Relic: Priest's Glacial Emblem (司祭·霜華聖徽, SAKURA tier)
+                // T2 Consecration Relic: Priest's Glacial Emblem (司祭·霜華聖徽, SAKURA tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(4)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 4_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 4_000L)
                                 .input(ModItems.SAKURA_RELIC.get(), 1)
                                 .input(ModItems.GLACIAL_PRISM.get(), 32)
                                 .input(ModItems.STARDUST_SHARD.get(), 32)
@@ -1777,12 +1801,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/glacial_relic"));
 
-                // 6b2. Tier 2 (Glacial / 霜華階) Performance Units — de-miracled & relic-gated
+                // Tier 2 (Glacial / 霜華階) Performance Units
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(5)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -1796,9 +1820,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(6)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -1812,9 +1836,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(7)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -1826,13 +1850,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_glacial"));
 
-                // 6b3. T3 Consecration Relic: Envoy's Astral Seal (星使·星宇聖印, GLACIAL tier)
+                // T3 Consecration Relic: Envoy's Astral Seal (星使·星宇聖印, GLACIAL tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(9)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 4_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 4_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 4_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 4_000L)
                                 .input(ModItems.GLACIAL_RELIC.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 32)
                                 .input(ModItems.PRINTED_ENLIGHTENED_ASTRAL_CIRCUIT.get(), 16)
@@ -1842,13 +1866,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/astral_relic"));
 
-                // 6c. Tier 3 (Astral / 星宇階) Performance Units — de-miracled & relic-gated
+                // Tier 3 (Astral / 星宇階) Performance Units
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(10)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -1861,10 +1885,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(11)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -1877,10 +1901,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(12)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -1891,13 +1915,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_astral"));
 
-                // 6c2. Late-game Mass Production of Non-Galvanized Base Materials (order
+                // Late-game Mass Production of Non-Galvanized Base Materials (order
                 // 15..19, outputs compressed blocks within [1..64])
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(15)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(Fluids.WATER, 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL,
+                                .keyInput(SakuraMemorialKey.SAKURA_MEMORIAL,
                                                 1000L)
                                 .input(Items.QUARTZ, 64)
                                 .output(ModBlocks.SAKURA_CRYSTAL_BLOCK.get(), 32)
@@ -1907,9 +1931,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(16)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(Fluids.WATER, 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL,
+                                .keyInput(SakuraMemorialKey.SAKURA_MEMORIAL,
                                                 1000L)
                                 .input(Items.ENDER_PEARL, 64)
                                 .output(ModBlocks.SAKURA_PEARL_BLOCK.get(), 32)
@@ -1919,9 +1943,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(17)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(Fluids.LAVA, 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL,
+                                .keyInput(SakuraMemorialKey.SAKURA_MEMORIAL,
                                                 1000L)
                                 .input(Items.IRON_INGOT, 64)
                                 .output(ModBlocks.SAKURA_BLOCK.get(), 32)
@@ -1931,9 +1955,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(18)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.POWDER_SNOW.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME,
                                                 2000L)
                                 .input(Items.BLUE_ICE, 16)
                                 .output(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 32)
@@ -1943,9 +1967,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(19)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(Fluids.LAVA, 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM,
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM,
                                                 2000L)
                                 .input(ModItems.ASTRAL_DUST.get(), 16)
                                 .input(ModItems.STARDUST_SHARD.get(), 16)
@@ -1954,14 +1978,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mass_astral_ingot"));
 
-                // 6c3. T4 Consecration Relic: Saint's Memorial Reliquary (聖徒·幻憶聖匣, ASTRAL tier)
+                // T4 Consecration Relic: Saint's Memorial Reliquary (聖徒·幻憶聖匣, ASTRAL tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(19)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 16_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 8_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD, 4_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.BLIGHT_ICHOR, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 8_000L)
+                                .keyInput(SakuraMemorialKey.ABYSSAL_DREAD, 4_000L)
+                                .keyInput(SakuraMemorialKey.BLIGHT_ICHOR, 4_000L)
                                 .input(ModItems.ASTRAL_RELIC.get(), 1)
                                 .input(ModBlocks.SAKURA_MEMORIAL_BLOCK.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 32)
@@ -1972,12 +1996,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/memorial_relic"));
 
-                // 6d. Tier 4 (Memorial / 幻憶階) Performance Units — de-miracled & relic-gated
+                // Tier 4 (Memorial / 幻憶階) Performance Units
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(20)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 32)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_IRIDESCENT_GLASS.get(), 16)
@@ -1993,9 +2017,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(21)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 32)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_IRIDESCENT_GLASS.get(), 16)
@@ -2011,9 +2035,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(22)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 32)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_IRIDESCENT_GLASS.get(), 16)
@@ -2027,13 +2051,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_memorial"));
 
-                // 6d2. T5 Miracle Production Chain (gated in MEMORIAL Pantheon!)
+                // T5 Miracle Production Chain (MEMORIAL tier Pantheon)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(25)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 1_000)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 2_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.MORTAL_DEVOTION, 500L)
+                                .keyInput(SakuraMemorialKey.MORTAL_DEVOTION, 500L)
                                 .input(ModItems.MIRACLE_MATTER.get(), 1)
                                 .input(ModTags.Items.DUSTS_ASTRAL, 4)
                                 .input(ModTags.Items.DUSTS_SAKURA_MEMORIAL, 4)
@@ -2045,7 +2069,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(26)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 500)
                                 .input(ModItems.MIRACLE_MATTER.get(), 2)
                                 .input(ModItems.PRINTED_SAKURA_MEMORIAL_CIRCUIT.get(), 1)
@@ -2057,9 +2081,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(27)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 500)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 500L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 500L)
                                 .input(ModItems.MIRACLE_WAFER.get(), 1)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 2)
                                 .input(ModItems.STARDUST_SHARD.get(), 2)
@@ -2068,16 +2092,16 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/miracle_processor"));
 
-                // 6d3. T5 Consecration Relic: Oracle's Miracle Diadem (神諭·奇蹟聖冕, MEMORIAL tier)
+                // T5 Consecration Relic: Oracle's Miracle Diadem (神諭·奇蹟聖冕, MEMORIAL tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(28)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 16_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL, 4_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.MORTAL_DEVOTION, 4_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VOLTAIC_SURGE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.COSMIC_REVERIE, 2_000L)
+                                .keyInput(SakuraMemorialKey.SAKURA_MEMORIAL, 4_000L)
+                                .keyInput(SakuraMemorialKey.MORTAL_DEVOTION, 4_000L)
+                                .keyInput(SakuraMemorialKey.VOLTAIC_SURGE, 2_000L)
+                                .keyInput(SakuraMemorialKey.COSMIC_REVERIE, 2_000L)
                                 .input(ModItems.MEMORIAL_RELIC.get(), 1)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 8)
@@ -2087,10 +2111,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/miracle_relic"));
 
-                // 6e. Tier 5 (Miracle / 奇蹟階) Performance Units — requires MIRACLE_RELIC
+                // Tier 5 (Miracle / 奇蹟階) Performance Units
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(30)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 48)
@@ -2107,7 +2131,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(31)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 48)
@@ -2124,7 +2148,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(32)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 48)
@@ -2139,16 +2163,16 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_miracle"));
 
-                // 6f. Endgame Fathomless Resource Recipes (Fathomless Sigil & Genesis Quintessence ×1,024,000)
+                // Fathomless Resource Recipes (Fathomless Sigil & Genesis Quintessence ×1,024,000)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(35)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
-                                .fluidInput(net.minecraft.world.level.material.Fluids.WATER, 256_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE,
+                                .minTier(PermafrostPantheonTier.MIRACLE)
+                                .fluidInput(Fluids.WATER, 256_000)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE,
                                                 8_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD,
+                                .keyInput(SakuraMemorialKey.ABYSSAL_DREAD,
                                                 8_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.BLIGHT_ICHOR,
+                                .keyInput(SakuraMemorialKey.BLIGHT_ICHOR,
                                                 8_000L)
                                 .input(ModItems.MIRACLE_RELIC.get(), 2)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
@@ -2172,45 +2196,45 @@ public class ModRecipeProvider extends RecipeProvider {
                 // Genesis Quintessence ×1,024,000: All other 11 AE Keys ×1,000 + Water 64,000 mB + Lava 64,000 mB
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(36)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
-                                .fluidInput(net.minecraft.world.level.material.Fluids.WATER, 64_000)
-                                .fluidInput(net.minecraft.world.level.material.Fluids.LAVA, 64_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL,
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
+                                .fluidInput(Fluids.WATER, 64_000)
+                                .fluidInput(Fluids.LAVA, 64_000)
+                                .keyInput(SakuraMemorialKey.SAKURA_MEMORIAL,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VOLTAIC_SURGE,
+                                .keyInput(SakuraMemorialKey.VOLTAIC_SURGE,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.COSMIC_REVERIE,
+                                .keyInput(SakuraMemorialKey.COSMIC_REVERIE,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.MORTAL_DEVOTION,
+                                .keyInput(SakuraMemorialKey.MORTAL_DEVOTION,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO,
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE,
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD,
+                                .keyInput(SakuraMemorialKey.ABYSSAL_DREAD,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA,
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.BLIGHT_ICHOR,
+                                .keyInput(SakuraMemorialKey.BLIGHT_ICHOR,
                                                 1_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM,
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM,
                                                 1_000L)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
                                 .input(ModItems.FATHOMLESS_SIGIL.get(), 4)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 16)
-                                .keyOutput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.GENESIS_QUINTESSENCE,
+                                .keyOutput(SakuraMemorialKey.GENESIS_QUINTESSENCE,
                                                 1_024_000L)
                                 .energy(524_288_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/genesis_quintessence"));
 
-                // 6g. Tier 6 (Fathomless / 溟瀚級) Permafrost Pantheon Speed (1t), Parallel (∞) &
+                // Tier 6 (Fathomless / 溟瀚級) Permafrost Pantheon Speed (1t), Parallel (∞) &
                 // Thread (∞) Units
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(40)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 64_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 64)
@@ -2226,7 +2250,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(41)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 64_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 64)
@@ -2242,7 +2266,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(42)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 64_000)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_CASING.get(), 64)
@@ -2256,15 +2280,15 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_fathomless"));
 
-                // 6h. Ultimate Relic Material: Genesis Codex (創世原典) — STRICT Fathomless/Genesis
-                // Full Pantheon required!
+                // Genesis Codex (創世原典) — requires full Fathomless/Genesis Pantheon
                 // Ingredients ordered largest to smallest:
                 // Genesis Quintessence x Long.MAX_VALUE (9,223,372,036,854,775,807)
-                // 6h-0. Hizakura Ingot (緋櫻錠), Ashes of Dream (幻夢餘燼), Nexus Prism (星樞稜晶),
+                // Hizakura Ingot (緋櫻錠), Ashes of Dream (幻夢餘燼), Nexus Prism (星樞稜晶),
                 // Yuzakura Ingot (幽櫻錠) & The Community (同心之契) — Memorial-tier+ Pantheon relics
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(37)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
+                                .input(ModItems.SAKURA_INGOT.get(), 64)
                                 .input(Items.IRON_INGOT, 64)
                                 .input(Items.COPPER_INGOT, 64)
                                 .input(Items.GOLD_INGOT, 64)
@@ -2283,17 +2307,17 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(Items.BLAZE_POWDER, 64)
                                 .input(Items.SUGAR, 64)
                                 .input(Items.BONE_MEAL, 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:certus_quartz_crystal")), 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:charged_certus_quartz_crystal")), 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:fluix_crystal")), 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_dust")), 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:ender_dust")), 64)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:silicon")), 64)
                                 .input(ModItems.HEART_SOVEREIGN_CORE.get(), 1)
                                 .output(ModItems.HIZAKURA_INGOT.get(), 1)
@@ -2303,7 +2327,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(38)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(ModItems.MEMORIAL_STAFF.get(), 1)
                                 .input(ModItems.CRYO_SABER.get(), 1)
                                 .input(ModItems.AURORA_BOW.get(), 1)
@@ -2329,7 +2353,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(38)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(ModBlocks.SAKURA_GENERATOR.get(), 1)
                                 .input(ModBlocks.SAKURA_GALVANIZER.get(), 1)
                                 .input(ModBlocks.SAKURA_FORGER.get(), 1)
@@ -2367,7 +2391,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(ModItems.HIZAKURA_INGOT.get(), 1)
                                 .input(ModItems.DREAM_ASHES.get(), 1)
                                 .input(ModItems.EXO_PRISM.get(), 1)
@@ -2378,7 +2402,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.BEEF, 1)
                                 .input(Items.PORKCHOP, 1)
                                 .input(Items.MUTTON, 1)
@@ -2414,7 +2438,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.DANDELION, 1)
                                 .input(Items.POPPY, 1)
                                 .input(Items.BLUE_ORCHID, 1)
@@ -2446,7 +2470,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.OAK_SAPLING, 1)
                                 .input(Items.SPRUCE_SAPLING, 1)
                                 .input(Items.BIRCH_SAPLING, 1)
@@ -2484,7 +2508,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.WHEAT, 1)
                                 .input(Items.CARROT, 1)
                                 .input(Items.POTATO, 1)
@@ -2522,7 +2546,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.GRASS_BLOCK, 1)
                                 .input(Items.DIRT, 1)
                                 .input(Items.COARSE_DIRT, 1)
@@ -2561,7 +2585,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.OAK_LOG, 1)
                                 .input(Items.SPRUCE_LOG, 1)
                                 .input(Items.BIRCH_LOG, 1)
@@ -2599,7 +2623,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.SHORT_GRASS, 1)
                                 .input(Items.TALL_GRASS, 1)
                                 .input(Items.FERN, 1)
@@ -2625,7 +2649,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(39)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(Items.STONE, 1)
                                 .input(Items.DEEPSLATE, 1)
                                 .input(Items.GRANITE, 1)
@@ -2651,7 +2675,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(Items.COBBLESTONE, 1)
                                 .input(Items.MOSSY_COBBLESTONE, 1)
                                 .input(Items.COBBLED_DEEPSLATE, 1)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_stone_block")), 1)
                                 .input(ModBlocks.WONDERLAND_STONE.get(), 1)
                                 .input(ModBlocks.WONDERLAND_COBBLESTONE.get(), 1)
@@ -2662,7 +2686,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(42)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(ModItems.MYRIAD_FEAST.get(), 1)
                                 .input(ModItems.HYAKKA_CROWN.get(), 1)
                                 .input(ModItems.BANBOKU_HEART.get(), 1)
@@ -2678,7 +2702,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(42)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .input(ModBlocks.AUTHOR_FUMO.get(), 1)
                                 .input(ModBlocks.RIURI_FUMO.get(), 1)
                                 .input(ModBlocks.SHIORI_FUMO.get(), 1)
@@ -2708,8 +2732,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 // Fathomless Sigil x 8,192
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(43)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.GENESIS_QUINTESSENCE,
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .keyInput(SakuraMemorialKey.GENESIS_QUINTESSENCE,
                                                 Long.MAX_VALUE)
                                 .input(ModItems.SAKURA_CRYSTAL.get(), 1_073_741_824)
                                 .input(ModItems.GLACIAL_PRISM.get(), 16_777_216)
@@ -2724,10 +2748,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/genesis_codex"));
 
-                // 6i. Tier 7 (Genesis / 創世級) Permafrost Pantheon Units (FATHOMLESS_STRICT full Pantheon)
+                // Tier 7 (Genesis / 創世級) Permafrost Pantheon Units (FATHOMLESS_STRICT)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(44)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.PERMAFROST_PANTHEON_SPEED_UNIT_GENESIS.get(), 1)
@@ -2737,7 +2761,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(45)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.PERMAFROST_PANTHEON_PARALLEL_UNIT_GENESIS.get(), 1)
@@ -2747,7 +2771,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(46)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
                                 .input(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.PERMAFROST_PANTHEON_THREAD_UNIT_GENESIS.get(), 1)
@@ -2755,20 +2779,20 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/permafrost_pantheon_thread_unit_genesis"));
 
-                // 6j. Creative Sakura Memorial Storage Disk — STRICT Genesis Full Pantheon
+                // Creative Sakura Memorial Storage Disk (GENESIS_STRICT)
                 // (1x Genesis Codex + all 12 AE Keys x65,536 + Infinite Essence & Monument Units + 16x 256M)
                 PermafrostPantheonRecipeBuilder creativeCellBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(190)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT);
-                for (var key : com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.all()) {
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT);
+                for (var key : SakuraMemorialKey.all()) {
                         creativeCellBuilder.keyInput(key, 65_536L);
                 }
                 creativeCellBuilder
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_ESSENCE.getBlock(), 1)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_MONUMENT.getBlock(), 1)
+                                .input(MnemosyneUnitKind.INFINITE_ESSENCE.getBlock(), 1)
+                                .input(MnemosyneUnitKind.INFINITE_MONUMENT.getBlock(), 1)
                                 .input(ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get(), 16)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M)
+                                                SakuraStorageTier.TIER_256M)
                                                 .get(), 16)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModItems.CREATIVE_SAKURA_MEMORIAL_CELL.get(), 1)
@@ -2776,15 +2800,15 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/creative_sakura_memorial_cell"));
 
-                // 6k. AE2 Creative Energy Cell — STRICT Genesis Full Pantheon required
+                // AE2 Creative Energy Cell (GENESIS_STRICT)
                 // (1,000x Genesis Quintessence + 1x Genesis Codex + 1x Paradox Infinite Sakura
                 // Memorial Energy Cell)
-                var ae2CreativeEnergyCell = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                var ae2CreativeEnergyCell = BuiltInRegistries.ITEM.get(
                                 ResourceLocation.parse("ae2:creative_energy_cell"));
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(191)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.GENESIS_QUINTESSENCE,
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .keyInput(SakuraMemorialKey.GENESIS_QUINTESSENCE,
                                                 1_000L)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .input(ModBlocks.ENERGY_CELL_GENESIS.get(), 1)
@@ -2795,13 +2819,13 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildSomniumPlanisphereRecipes(RecipeOutput output) {
-                var ae2Controller = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Controller = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:controller"));
-                var ae2QuantumLink = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2QuantumLink = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_link"));
-                var ae2Crafting256k = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Crafting256k = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:256k_crafting_storage"));
-                var ae2CraftingAccel = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2CraftingAccel = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:crafting_accelerator"));
 
                 // 1. Casing & Blank Unit: Permafrost Pantheon (cheap energy, no tier
@@ -2828,10 +2852,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/somnium_planisphere_blank_unit"));
 
-                // 1b. Link Unit, Anchor Unit & Ignore Component Unit (Permafrost Pantheon, NONE / Base tier, unchanged cost)
-                var ae2QuantumRingPlanisphere = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Link Unit, Anchor Unit & Ignore Component Unit (Permafrost Pantheon, Base tier)
+                var ae2QuantumRingPlanisphere = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_ring"));
-                var ae2SpatialAnchorPlanisphere = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpatialAnchorPlanisphere = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:spatial_anchor"));
                 PermafrostPantheonRecipeBuilder planisphereLink = PermafrostPantheonRecipeBuilder.create()
                                 .order(70)
@@ -2858,7 +2882,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/somnium_planisphere_anchor_unit"));
 
-                var ae2FuzzyCardPlanisphere = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2FuzzyCardPlanisphere = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:fuzzy_card"));
                 PermafrostPantheonRecipeBuilder planisphereIgnoreComp = PermafrostPantheonRecipeBuilder.create()
                                 .order(70)
@@ -2872,10 +2896,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/somnium_planisphere_ignore_component_unit"));
 
-                // 2. Controller: Permafrost Pantheon (requires MEMORIAL tier, de-miracled & relic-gated)
+                // 2. Controller: Permafrost Pantheon (MEMORIAL tier)
                 PermafrostPantheonRecipeBuilder ctrlBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(71)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 16_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 64)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_BLANK_UNIT.get(), 24)
@@ -2905,12 +2929,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/somnium_planisphere_core"));
 
-                // 3. T1 Sakura Units: Permafrost Pantheon (requires SAKURA tier, de-miracled & relic-gated)
+                // 3. T1 Sakura Units: Permafrost Pantheon (SAKURA tier)
                 PermafrostPantheonRecipeBuilder stoSakura = PermafrostPantheonRecipeBuilder.create()
                                 .order(72)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_BLOCK.get(), 8)
@@ -2927,9 +2951,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder parSakura = PermafrostPantheonRecipeBuilder.create()
                                 .order(73)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_CRYSTAL_BLOCK.get(), 8)
@@ -2947,9 +2971,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // 4. T2 Glacial ~ T7 Genesis & Unlimited Thread Unit
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(74)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -2963,9 +2987,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(75)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -2979,10 +3003,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(76)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -2995,10 +3019,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(77)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -3011,9 +3035,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(78)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -3029,9 +3053,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(79)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -3047,7 +3071,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(80)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 48)
@@ -3064,7 +3088,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(81)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 48)
@@ -3081,7 +3105,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(82)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 64)
@@ -3096,7 +3120,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(83)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 64)
@@ -3111,7 +3135,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(84)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_CASING.get(), 48)
@@ -3130,7 +3154,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // Tier 7 (Genesis / 創世級) Somnium Planisphere Units (requires GENESIS_STRICT)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(85)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.SOMNIUM_PLANISPHERE_STORAGE_UNIT_GENESIS.get(), 1)
@@ -3140,7 +3164,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(86)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.SOMNIUM_PLANISPHERE_PARALLEL_UNIT_GENESIS.get(), 1)
@@ -3150,17 +3174,17 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildSakuraWonderlandRecipes(RecipeOutput output) {
-                var ae2Controller = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Controller = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:controller"));
-                var ae2QuantumLink = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2QuantumLink = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_link"));
-                var ae2MolecularAssembler = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2MolecularAssembler = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:molecular_assembler"));
-                var ae2SpeedCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpeedCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:speed_card"));
-                var ae2CraftingAccel = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2CraftingAccel = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:crafting_accelerator"));
-                var ae2ImportBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2ImportBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:import_bus"));
 
                 // 1. Border Block, Border Barrier & Blank Unit: Permafrost Pantheon (cheap
@@ -3199,10 +3223,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/sakura_wonderland_blank_unit"));
 
-                // 1b. Link Unit & Anchor Unit (Permafrost Pantheon, NONE / Base tier, unchanged cost)
-                var ae2QuantumRingWonderland = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                // Link Unit & Anchor Unit (Permafrost Pantheon, Base tier)
+                var ae2QuantumRingWonderland = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_ring"));
-                var ae2SpatialAnchorWonderland = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpatialAnchorWonderland = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:spatial_anchor"));
                 PermafrostPantheonRecipeBuilder wonderlandLink = PermafrostPantheonRecipeBuilder.create()
                                 .order(90)
@@ -3229,10 +3253,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/sakura_wonderland_anchor_unit"));
 
-                // 2. Sakura Wonderland Core: Permafrost Pantheon (requires MEMORIAL tier, de-miracled & relic-gated)
+                // 2. Sakura Wonderland Core: Permafrost Pantheon (MEMORIAL tier)
                 PermafrostPantheonRecipeBuilder coreBuilder = PermafrostPantheonRecipeBuilder.create()
                                 .order(91)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 16_000)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 64)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BARRIER.get(), 32)
@@ -3297,12 +3321,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/sakura_wonderland_upload_unit"));
 
-                // T1 Sakura Speed / Parallel / Thread (de-miracled & relic-gated)
+                // T1 Sakura Speed / Parallel / Thread
                 PermafrostPantheonRecipeBuilder wSpdSakura = PermafrostPantheonRecipeBuilder.create()
                                 .order(94)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_BLOCK.get(), 8)
@@ -3319,9 +3343,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder wParSakura = PermafrostPantheonRecipeBuilder.create()
                                 .order(95)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_CRYSTAL_BLOCK.get(), 8)
@@ -3338,9 +3362,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder wThrSakura = PermafrostPantheonRecipeBuilder.create()
                                 .order(96)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA)
+                                .minTier(PermafrostPantheonTier.SAKURA)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA.source().get(), 4000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
+                                .keyInput(SakuraMemorialKey.VITALITY_PRIMA, 1_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BLANK_UNIT.get(), 1)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 12)
                                 .input(ModBlocks.GALVANIZED_SAKURA_PEARL_BLOCK.get(), 8)
@@ -3358,9 +3382,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T2 Glacial (order 97..99)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(97)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -3374,9 +3398,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(98)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -3390,9 +3414,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(99)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL)
+                                .minTier(PermafrostPantheonTier.GLACIAL)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME, 2_000L)
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_SAKURA.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 16)
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 16)
@@ -3407,10 +3431,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T3 Astral (order 100..102)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(100)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -3423,10 +3447,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(101)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -3439,10 +3463,10 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(102)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL)
+                                .minTier(PermafrostPantheonTier.ASTRAL)
                                 .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 8000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
+                                .keyInput(SakuraMemorialKey.ETHEREAL_HAZE, 2_000L)
+                                .keyInput(SakuraMemorialKey.RADIANT_GLEAM, 2_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_GLACIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 24)
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 24)
@@ -3456,9 +3480,9 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T4 Memorial (order 103..105)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(103)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -3474,9 +3498,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(104)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -3492,9 +3516,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(105)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                .minTier(PermafrostPantheonTier.MEMORIAL)
                                 .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), 11_520)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO, 4_000L)
+                                .keyInput(SakuraMemorialKey.CHRONO_ECHO, 4_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_ASTRAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 32)
                                 .input(ModBlocks.SAKURA_MEMORIAL_RIURI.get(), 16)
@@ -3511,7 +3535,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // T5 Miracle (order 106..108)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(106)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 48)
@@ -3528,7 +3552,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(107)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 48)
@@ -3545,7 +3569,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(108)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_MEMORIAL.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 48)
@@ -3560,13 +3584,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/sakura_wonderland_thread_unit_miracle"));
 
-                // T6 Fathomless (order 109..111) — Rebalanced to 2,048,000 Weeping Rime +
-                // endgame T6 materials
+                // T6 Fathomless (order 109..111) — 2,048,000 Weeping Rime + T6 materials
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(109)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME,
                                                 2_048_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 64)
@@ -3581,9 +3604,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(110)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME,
                                                 2_048_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 64)
@@ -3598,9 +3621,9 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(111)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME,
+                                .keyInput(SakuraMemorialKey.WEEPING_RIME,
                                                 2_048_000L)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_MIRACLE.get(), 2)
                                 .input(ModBlocks.SAKURA_WONDERLAND_BORDER_BLOCK.get(), 64)
@@ -3616,7 +3639,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 // Tier 7 (Genesis / 創世級) Sakura Wonderland Units (requires GENESIS_STRICT)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(112)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.SAKURA_WONDERLAND_SPEED_UNIT_GENESIS.get(), 1)
@@ -3626,7 +3649,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(113)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.SAKURA_WONDERLAND_PARALLEL_UNIT_GENESIS.get(), 1)
@@ -3636,7 +3659,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(114)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                 .input(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_FATHOMLESS.get(), 1)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .output(ModBlocks.SAKURA_WONDERLAND_THREAD_UNIT_GENESIS.get(), 1)
@@ -3645,8 +3668,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "pantheon/sakura_wonderland_thread_unit_genesis"));
         }
 
-        private void addMemorialRiuriArmorRecipe(RecipeOutput output, net.minecraft.world.level.ItemLike netheriteBase,
-                        net.minecraft.world.level.ItemLike result, String idSuffix) {
+        private void addMemorialRiuriArmorRecipe(RecipeOutput output, ItemLike netheriteBase,
+                        ItemLike result, String idSuffix) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .module(ModItems.BLANK_MODULE.get())
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 64_000)
@@ -3656,7 +3679,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_BLOCK.get(), 4)
                                 .input(ModItems.GLACIAL_PRISM.get(), 64)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 16)
-                                .input(com.sakurarina.sakuramemorial.block.SakuraEnergyCellTier.MEMORIAL
+                                .input(SakuraEnergyCellTier.MEMORIAL
                                                 .getBlock(), 1)
                                 .output(result, 1)
                                 .energy(256_000.0).time(200)
@@ -3715,9 +3738,9 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void buildStage1CraftingRecipes(RecipeOutput output) {
-                // 1. 材料與機器工作台合成表 (B 節)
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.SAKURA_DYE.get(), 16)
+                // 材料與機器工作台合成表
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC, ModItems.SAKURA_DYE.get(), 16)
                                 .pattern("LPL").pattern("PSP").pattern("LPL")
                                 .define('L', Items.CHERRY_LEAVES).define('P', Items.PINK_PETALS)
                                 .define('S', Items.CHERRY_SAPLING)
@@ -3725,8 +3748,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_dye"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder
-                                .shapeless(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.SAKURA_INGOT.get())
+                ShapelessRecipeBuilder
+                                .shapeless(RecipeCategory.MISC, ModItems.SAKURA_INGOT.get())
                                 .requires(ModItems.SAKURA_DYE.get())
                                 .requires(Items.COPPER_INGOT, 4).requires(Items.IRON_INGOT, 2)
                                 .requires(Items.GOLD_INGOT, 1)
@@ -3734,20 +3757,19 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_ingot"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder
-                                .shapeless(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.ASTRAL_DUST.get(),
+                ShapelessRecipeBuilder
+                                .shapeless(RecipeCategory.MISC, ModItems.ASTRAL_DUST.get(),
                                                 64)
                                 .requires(Items.NETHER_STAR)
-                                .requires(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .requires(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_dust")), 8)
                                 .unlockedBy("has_nether_star", has(Items.NETHER_STAR))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/astral_dust"));
 
-                // Astral Ingot crafting table: 1 Astral Dust + 1 Netherite Ingot -> 4 Astral
-                // Ingots!
-                net.minecraft.data.recipes.ShapelessRecipeBuilder
-                                .shapeless(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.ASTRAL_INGOT.get(),
+                // Astral Ingot crafting table: 1 Astral Dust + 1 Netherite Ingot -> 4 Astral Ingots
+                ShapelessRecipeBuilder
+                                .shapeless(RecipeCategory.MISC, ModItems.ASTRAL_INGOT.get(),
                                                 4)
                                 .requires(ModItems.ASTRAL_DUST.get()).requires(Items.NETHERITE_INGOT)
                                 .unlockedBy("has_astral_dust", has(ModItems.ASTRAL_DUST.get()))
@@ -3755,24 +3777,24 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/astral_ingot"));
 
                 // 繁櫻琉璃 (0D0 / DGD / 0D0)
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.BUILDING_BLOCKS,
                                                 ModBlocks.SAKURA_RIURI.get())
                                 .pattern(" D ").pattern("DGD").pattern(" D ")
                                 .define('D', ModItems.SAKURA_DYE.get())
-                                .define('G', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('G', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:quartz_glass")))
                                 .unlockedBy("has_sakura_dye", has(ModItems.SAKURA_DYE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_riuri"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModBlocks.SAKURA_MACHINE_CORE.get())
                                 .pattern("IGI").pattern("GCG").pattern("IGI")
                                 .define('I', ModItems.SAKURA_INGOT.get())
                                 .define('G', ModBlocks.SAKURA_RIURI.get())
-                                .define('C', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('C', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:quartz_block")))
                                 .unlockedBy("has_sakura_ingot", has(ModItems.SAKURA_INGOT.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -3807,7 +3829,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
                                 .input(Items.WATER_BUCKET, 2)
                                 .input(Items.LAVA_BUCKET, 2)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:entropy_manipulator")), 1)
                                 .output(ModBlocks.SAKURA_PHASOR.get(), 1)
                                 .energy(48_000.0).time(140)
@@ -3832,7 +3854,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
                                 .input(Items.FLOWER_POT, 4)
-                                .input(appeng.core.definitions.AEBlocks.GROWTH_ACCELERATOR.asItem(), 4)
+                                .input(AEBlocks.GROWTH_ACCELERATOR.asItem(), 4)
                                 .input(Items.MOSS_BLOCK, 4)
                                 .output(ModBlocks.SAKURA_GERMINATOR.get(), 1)
                                 .energy(48_000.0).time(140)
@@ -3843,16 +3865,16 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 8)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:condenser")), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:matter_cannon")), 1)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 4)
                                 .output(ModBlocks.SAKURA_COLLAPSOR.get(), 1)
                                 .energy(48_000.0).time(140)
                                 .save(output, machineRecipeId("forger/sakura_collapsor"));
 
-                // 19. 繁櫻模造儀 (Sakura Forger — NO blank_module!)
+                // 19. 繁櫻模造儀 (Sakura Forger)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
@@ -3860,7 +3882,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.ENLIGHTENED_ASTRAL_PRESS.get(), 1)
                                 .input(ModItems.SAKURA_MEMORIAL_PRESS.get(), 1)
                                 .input(Items.STICKY_PISTON, 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:inscriber")), 2)
                                 .output(ModBlocks.SAKURA_SYNTHESIZER.get(), 1)
                                 .energy(48_000.0).time(140)
@@ -3879,8 +3901,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("forger/sakura_disintegrator"));
 
                 // 21. 繁櫻匯鑄儀
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModBlocks.SAKURA_POLYMERIZER.get())
                                 .pattern("IBI").pattern("BCB").pattern("IHI")
                                 .define('I', ModItems.ASTRAL_INGOT.get())
@@ -3892,38 +3914,38 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/sakura_polymerizer"));
 
                 // 22. 繁櫻迴流儀
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModBlocks.SAKURA_REFLUENTOR.get())
                                 .pattern("ISI").pattern("LCL").pattern("ITI")
                                 .define('I', ModItems.ASTRAL_INGOT.get())
                                 .define('C', ModBlocks.SAKURA_MACHINE_CORE.get())
-                                .define('S', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('S', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:charged_staff")))
-                                .define('T', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('T', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_stone_tank")))
                                 .define('L', Items.SEA_LANTERN)
                                 .unlockedBy("has_core", has(ModBlocks.SAKURA_MACHINE_CORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_refluentor"));
 
-                // 22b. 繁櫻凝能儀 (Sakura Forger)
+                // 繁櫻凝能儀 (Sakura Forger)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:charger")), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:dense_energy_cell")), 2)
                                 .input(ModBlocks.GALVANIZED_SAKURA_BLOCK.get(), 2)
                                 .output(ModBlocks.SAKURA_GALVANIZER.get(), 1)
                                 .energy(48_000.0).time(140)
                                 .save(output, machineRecipeId("forger/sakura_galvanizer"));
 
-                // 22b2. 繁櫻匠作站 (Sakura Forger)
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC, ModBlocks.SAKURA_FORGER.get())
+                // 繁櫻匠作站 (Sakura Forger)
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC, ModBlocks.SAKURA_FORGER.get())
                                 .pattern("IBI").pattern("ACA").pattern("IMI")
                                 .define('I', ModItems.ASTRAL_INGOT.get())
                                 .define('B', ModItems.BLANK_MODULE.get())
@@ -3935,8 +3957,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/sakura_forger"));
 
                 // 繁櫻占位符 (16x): CCC / CSC / CCC (S = 繁櫻塊, C = #c:coins)
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModItems.SAKURA_PLACEHOLDER.get(), 16)
                                 .pattern("CCC").pattern("CSC").pattern("CCC")
                                 .define('C', ModTags.Items.COINS)
@@ -3946,11 +3968,11 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/sakura_placeholder"));
 
                 // 繁櫻幻憶卡: CCC / CMC / CCC (C = 繁櫻水晶, M = AE2 記憶卡)
-                net.minecraft.world.item.Item ae2MemoryCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                Item ae2MemoryCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:memory_card"));
                 if (ae2MemoryCard != Items.AIR) {
-                        net.minecraft.data.recipes.ShapedRecipeBuilder
-                                        .shaped(net.minecraft.data.recipes.RecipeCategory.TOOLS,
+                        ShapedRecipeBuilder
+                                        .shaped(RecipeCategory.TOOLS,
                                                         ModItems.SAKURA_MEMORIAL_CARD.get())
                                         .pattern("CCC").pattern("CMC").pattern("CCC")
                                         .define('C', ModItems.SAKURA_CRYSTAL.get())
@@ -3961,14 +3983,14 @@ public class ModRecipeProvider extends RecipeProvider {
                 }
 
                 // 隱藏機器 NBT 清空配方（CustomRecipe，JEI 預設不顯示）
-                net.minecraft.data.recipes.SpecialRecipeBuilder
-                                .special(com.sakurarina.sakuramemorial.recipe.ClearMachineNbtRecipe::new)
+                SpecialRecipeBuilder
+                                .special(ClearMachineNbtRecipe::new)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/clear_machine_nbt"));
 
-                // 22c. 繁櫻發電儀 (Sakura Generator)
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                // 繁櫻發電儀 (Sakura Generator)
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModBlocks.SAKURA_GENERATOR.get())
                                 .pattern("SFS").pattern("RCR").pattern("GIG")
                                 .define('C', ModBlocks.SAKURA_MACHINE_CORE.get())
@@ -3981,46 +4003,46 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/sakura_generator"));
 
-                // 22c2. 繁櫻混合儀 (Sakura Forger — T2.5 霜櫻晶核)
+                // 繁櫻混合儀 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
                                 .input(Items.BREWING_STAND, 2)
                                 .input(Items.GLASS_BOTTLE, 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_stone_tank")), 2)
                                 .input(ModItems.GLACIAL_PRISM.get(), 4)
                                 .output(ModBlocks.SAKURA_MIXER.get(), 1)
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_mixer"));
 
-                // 22c3. 繁櫻灌裝站 (Sakura Forger — T2.5 霜櫻晶核)
+                // 繁櫻灌裝站 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
                                 .input(Items.BUCKET, 2)
                                 .input(Items.DISPENSER, 1)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_stone_tank")), 2)
                                 .input(ModItems.GLACIAL_PRISM.get(), 4)
                                 .output(ModBlocks.SAKURA_BOTTLING_STATION.get(), 1)
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_bottling_station"));
 
-                // 22c4. 繁櫻汐影儀 (Sakura Forger — T2.5 霜櫻晶核)
+                // 繁櫻汐影儀 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
                                 .input(Items.FISHING_ROD, 1)
                                 .input(Items.WATER_BUCKET, 2)
                                 .input(Items.PRISMARINE_SHARD, 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:sky_stone_tank")), 2)
                                 .output(ModBlocks.SAKURA_TIDEVEIL.get(), 1)
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_tideveil"));
 
-                // 22c5. 繁櫻共鳴儀 (Sakura Forger — T2.5 霜櫻晶核)
+                // 繁櫻共鳴儀 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
@@ -4032,7 +4054,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_harmonizer"));
 
-                // 22c6. 繁櫻百匯儀 (Sakura Forger — T2.5 霜櫻晶核, NO blank_module!)
+                // 繁櫻百匯儀 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
@@ -4044,7 +4066,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_emporium"));
 
-                // 22c6b. 繁櫻真空站 (Sakura Forger — T2.5 霜櫻晶核)
+                // 繁櫻真空站 (Sakura Forger — T2.5 霜櫻晶核)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.FROST_SAKURA_CORE.get(), 1)
                                 .input(ModItems.ASTRAL_INGOT.get(), 8)
@@ -4056,20 +4078,20 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(24_000.0).time(120)
                                 .save(output, machineRecipeId("forger/sakura_vacuum_station"));
 
-                // 22c7. 繁櫻碎星儀 (Sakura Forger — T4 繁櫻幻憶機器核心)
+                // 繁櫻碎星儀 (Sakura Forger — T4 繁櫻幻憶機器核心)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
                                 .input(Items.NETHERITE_PICKAXE, 1)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:annihilation_plane")), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 4)
                                 .output(ModBlocks.SAKURA_STARBREAKER.get(), 1)
                                 .energy(48_000.0).time(140)
                                 .save(output, machineRecipeId("forger/sakura_starbreaker"));
 
-                // 22c8. 繁櫻織夢儀 & 繁櫻構築儀 (Sakura Forger)
+                // 繁櫻織夢儀 & 繁櫻構築儀 (Sakura Forger)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 12)
@@ -4085,15 +4107,15 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_BLOCK.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 12)
                                 .input(ModBlocks.ENERGY_CELL_MEMORIAL.get(), 2)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:molecular_assembler")), 8)
                                 .output(ModBlocks.SAKURA_FABRICATOR.get(), 1)
                                 .energy(96_000.0).time(180)
                                 .save(output, machineRecipeId("forger/sakura_fabricator"));
 
-                // 22d. 7-tier Energy Cells (Sakura -> Glacial -> Astral -> Memorial -> Miracle
+                // 7-tier Energy Cells (Sakura -> Glacial -> Astral -> Memorial -> Miracle
                 // -> Fathomless -> Genesis)
-                net.minecraft.world.item.Item denseEnergyCell = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                Item denseEnergyCell = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:dense_energy_cell"));
                 if (denseEnergyCell != Items.AIR) {
                         upgradeCardSurround(output, "crafting/energy_cell_sakura",
@@ -4109,10 +4131,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 upgradeCardSurround(output, "crafting/energy_cell_memorial",
                                 ModBlocks.ENERGY_CELL_MEMORIAL.get(), ModBlocks.ENERGY_CELL_ASTRAL.get(),
                                 ModItems.SAKURA_MEMORIAL_ALLOY.get());
-                // T5 Miracle Energy Cell: moved to Permafrost Pantheon (MIRACLE tier, requires MIRACLE_RELIC)
+                // T5 Miracle Energy Cell (Permafrost Pantheon, MIRACLE tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(159)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .input(ModItems.MIRACLE_RELIC.get(), 1)
                                 .input(ModBlocks.ENERGY_CELL_MEMORIAL.get(), 1)
                                 .input(ModItems.MIRACLE_MATTER.get(), 8)
@@ -4124,8 +4146,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "pantheon/energy_cell_miracle"));
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(160)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD,
+                                .minTier(PermafrostPantheonTier.FATHOMLESS)
+                                .keyInput(SakuraMemorialKey.ABYSSAL_DREAD,
                                                 1_000L)
                                 .input(ModItems.FATHOMLESS_SIGIL.get(), 1)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 4)
@@ -4136,8 +4158,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "pantheon/energy_cell_fathomless"));
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(161)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
-                                .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.GENESIS_QUINTESSENCE,
+                                .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                .keyInput(SakuraMemorialKey.GENESIS_QUINTESSENCE,
                                                 1_000L)
                                 .input(ModItems.GENESIS_CODEX.get(), 1)
                                 .input(ModBlocks.ENERGY_CELL_FATHOMLESS.get(), 1)
@@ -4151,7 +4173,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:drive")), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 4)
                                 .output(ModBlocks.SAKURA_MEMORIAL_DRIVE.get(), 1)
@@ -4163,7 +4185,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:pattern_provider")), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 4)
                                 .output(ModBlocks.SAKURA_MEMORIAL_PATTERN_PROVIDER.get(), 1)
@@ -4175,7 +4197,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 1)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:interface")), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 4)
                                 .output(ModBlocks.SAKURA_MEMORIAL_INTERFACE.get(), 1)
@@ -4184,17 +4206,17 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 // 26. 1M ~ 256M Storage Components (Sakura Forger — 1k..256k remain on Crafting Table)
                 var comp256kForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256K).get();
+                                .get(SakuraStorageTier.TIER_256K).get();
                 var comp1mForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_1M).get();
+                                .get(SakuraStorageTier.TIER_1M).get();
                 var comp4mForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_4M).get();
+                                .get(SakuraStorageTier.TIER_4M).get();
                 var comp16mForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_16M).get();
+                                .get(SakuraStorageTier.TIER_16M).get();
                 var comp64mForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_64M).get();
+                                .get(SakuraStorageTier.TIER_64M).get();
                 var comp256mForForger = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M).get();
+                                .get(SakuraStorageTier.TIER_256M).get();
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(comp256kForForger, 3)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 8)
@@ -4364,7 +4386,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(32_000.0).time(100)
                                 .save(output, machineRecipeId("emporium/fathomless_dragon_egg"));
 
-                // 28. Option Alpha Mob Heads in Sakura Refluentor (function slot: ae2:tiny_tnt)
+                // Mob Heads in Sakura Refluentor (function slot: ae2:tiny_tnt)
                 ResourceLocation tinyTntGroup = ResourceLocation.parse("ae2:tiny_tnt");
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .recipeGroup(tinyTntGroup)
@@ -4409,8 +4431,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("refluentor/mob_head_wither_skeleton_skull"));
 
                 // 幻憶手杖: 00M / 0A0 / A00
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.TOOLS, ModItems.MEMORIAL_STAFF.get())
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.TOOLS, ModItems.MEMORIAL_STAFF.get())
                                 .pattern("  M").pattern(" A ").pattern("A  ")
                                 .define('A', ModItems.ENLIGHTENED_ASTRAL_INGOT.get())
                                 .define('M', ModItems.SAKURA_MEMORIAL_ALLOY.get())
@@ -4418,9 +4440,9 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/memorial_staff"));
 
-                // 幻夢法杖: M00 / 0S0 / 00S（斜向左上擺放，呈法杖形態，已去奇蹟化）
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.TOOLS, ModItems.DREAMWAND.get())
+                // 幻夢法杖: M00 / 0S0 / 00S
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.TOOLS, ModItems.DREAMWAND.get())
                                 .pattern("M  ").pattern(" S ").pattern("  S")
                                 .define('M', ModItems.SAKURA_MEMORIAL_PROCESSOR.get())
                                 .define('S', ModItems.SAKURA_MEMORIAL_ALLOY.get())
@@ -4428,8 +4450,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "crafting/dreamwand"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.BLANK_MODULE.get())
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC, ModItems.BLANK_MODULE.get())
                                 .pattern(" I ").pattern("ICI").pattern(" I ")
                                 .define('I', ModItems.ASTRAL_INGOT.get())
                                 .define('C', ModItems.SAKURA_INGOT.get())
@@ -4438,17 +4460,17 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/blank_module"));
 
                 // 繁櫻幻憶壓印模板: ALA / CBE / AIA
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModItems.SAKURA_MEMORIAL_PRESS.get())
                                 .pattern("ALA").pattern("CBE").pattern("AIA")
                                 .define('A', ModItems.SAKURA_MEMORIAL_ALLOY.get())
-                                .define('L', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('L', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:logic_processor_press")))
-                                .define('C', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('C', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:calculation_processor_press")))
                                 .define('B', ModBlocks.SAKURA_CRYSTAL_BLOCK.get())
-                                .define('E', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('E', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:engineering_processor_press")))
                                 .define('I', Items.IRON_BLOCK)
                                 .unlockedBy("has_sakura_memorial_alloy", has(ModItems.SAKURA_MEMORIAL_ALLOY.get()))
@@ -4456,12 +4478,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/sakura_memorial_press"));
 
                 // 輝光星宇壓印模板: ISI / GBG / IGI
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC,
                                                 ModItems.ENLIGHTENED_ASTRAL_PRESS.get())
                                 .pattern("ISI").pattern("GBG").pattern("IGI")
                                 .define('I', ModItems.ENLIGHTENED_ASTRAL_INGOT.get())
-                                .define('S', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('S', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:silicon_press")))
                                 .define('G', Items.GLOWSTONE)
                                 .define('B', ModBlocks.SAKURA_CRYSTAL_BLOCK.get())
@@ -4471,16 +4493,16 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/enlightened_astral_press"));
 
                 // 寰宇壓印模板 (通用壓印模板): LGC / IBI / EMS
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.COSMILITE_PRESS.get())
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC, ModItems.COSMILITE_PRESS.get())
                                 .pattern("LGC").pattern("IBI").pattern("EMS")
-                                .define('L', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('L', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:logic_processor_press")))
-                                .define('C', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('C', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:calculation_processor_press")))
-                                .define('E', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('E', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:engineering_processor_press")))
-                                .define('S', net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .define('S', BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:silicon_press")))
                                 .define('G', ModItems.ENLIGHTENED_ASTRAL_PRESS.get())
                                 .define('M', ModItems.SAKURA_MEMORIAL_PRESS.get())
@@ -4491,35 +4513,35 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "crafting/cosmilite_press"));
 
                 // 3. Upgrade Cards (T1~T3 + AE Output + Environment -> Sakura Forger; T4~T7 -> Permafrost Pantheon)
-                var speedCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var speedCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:speed_card"));
-                var energyCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var energyCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:energy_card"));
-                var capacityCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var capacityCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:capacity_card"));
-                var advancedCard = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var advancedCard = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:advanced_card"));
-                var importBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var importBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:import_bus"));
-                var storageBus = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var storageBus = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:storage_bus"));
-                var ae2Interface = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Interface = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:interface"));
-                var wirelessReceiver = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var wirelessReceiver = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:wireless_receiver"));
-                var wirelessBooster = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var wirelessBooster = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:wireless_booster"));
-                var denseCellItem = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var denseCellItem = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:dense_energy_cell"));
-                var craftingAccel = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var craftingAccel = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:crafting_accelerator"));
-                var cellComp16k = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var cellComp16k = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:cell_component_16k"));
-                var cellComp64k = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var cellComp64k = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:cell_component_64k"));
-                var cellComp256k = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var cellComp256k = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:cell_component_256k"));
-                var skyDust = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var skyDust = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:sky_dust"));
 
                 // Environment Sampling Cards (Sakura Forger, T4 Memorial tier)
@@ -4554,7 +4576,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(16_000.0).time(120)
                                 .save(output, machineRecipeId("forger/height_card"));
 
-                // AE Output Card (Sakura Forger — restored full bus/interface/wireless base + Galvanized Sakura)
+                // AE Output Card (Sakura Forger)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(importBus, 1)
                                 .input(storageBus, 1)
@@ -4567,7 +4589,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(16_000.0).time(100)
                                 .save(output, machineRecipeId("forger/ae_output_card"));
 
-                // T1 Sakura tier (Sakura Forger, rebalanced)
+                // T1 Sakura tier (Sakura Forger)
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(speedCard, 2)
                                 .input(ModItems.SAKURA_CRYSTAL.get(), 8)
@@ -4604,7 +4626,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 // Upgrade chains for all 4 card types (T2~T3 in Forger; T4~T7 in Permafrost Pantheon)
                 String[] cardKinds = { "acceleration", "parallel", "energy", "capacity" };
-                net.minecraft.world.item.Item[][] cardTiers = {
+                Item[][] cardTiers = {
                                 { ModItems.SAKURA_ACCELERATION_CARD.get(), ModItems.GLACIAL_ACCELERATION_CARD.get(),
                                                 ModItems.ASTRAL_ACCELERATION_CARD.get(),
                                                 ModItems.MEMORIAL_ACCELERATION_CARD.get(),
@@ -4630,16 +4652,16 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 ModItems.GENESIS_CAPACITY_CARD.get() }
                 };
                 var comp1mCard = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_1M).get();
+                                .get(SakuraStorageTier.TIER_1M).get();
                 var comp16mCard = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_16M).get();
+                                .get(SakuraStorageTier.TIER_16M).get();
 
                 for (int k = 0; k < cardKinds.length; k++) {
                         String kind = cardKinds[k];
                         boolean isParallel = "parallel".equals(kind);
                         boolean isCapacity = "capacity".equals(kind);
                         boolean isDoubleFathomless = isParallel || isCapacity;
-                        net.minecraft.world.item.Item[] t = cardTiers[k];
+                        Item[] t = cardTiers[k];
 
                         // T2 Glacial (Sakura Forger, 16,000 AE, 100t)
                         var glacialB = SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
@@ -4682,7 +4704,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         // T4 Memorial (Permafrost Pantheon, minTier = MEMORIAL, de-liquid-memoried & relic-gated)
                         var memorialB = PermafrostPantheonRecipeBuilder.create()
                                         .order(162 + k * 4)
-                                        .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL)
+                                        .minTier(PermafrostPantheonTier.MEMORIAL)
                                         .fluidInput(ModFluids.MOLTEN_SAKURA_MEMORIAL.source().get(), isParallel ? 8_000 : 4_000)
                                         .input(ModItems.MEMORIAL_RELIC.get(), 1)
                                         .input(t[2], 1);
@@ -4706,7 +4728,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         // T5 Miracle (Permafrost Pantheon, minTier = MIRACLE, requires MIRACLE_RELIC)
                         var miracleB = PermafrostPantheonRecipeBuilder.create()
                                         .order(163 + k * 4)
-                                        .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                        .minTier(PermafrostPantheonTier.MIRACLE)
                                         .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), isParallel ? 16_000 : 8_000)
                                         .input(ModItems.MIRACLE_RELIC.get(), 1)
                                         .input(t[3], 1);
@@ -4728,13 +4750,13 @@ public class ModRecipeProvider extends RecipeProvider {
                                         .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                         "pantheon/miracle_" + kind + "_card"));
 
-                        // T6 Fathomless (Permafrost Pantheon, minTier = FATHOMLESS; 2x for parallel & capacity!)
+                        // T6 Fathomless (Permafrost Pantheon, minTier = FATHOMLESS; 2x for parallel and capacity)
                         int mult = isDoubleFathomless ? 2 : 1;
                         PermafrostPantheonRecipeBuilder.create()
                                         .order(164 + k * 4)
-                                        .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS)
+                                        .minTier(PermafrostPantheonTier.FATHOMLESS)
                                         .fluidInput(ModFluids.STELLAR_PERMAFROST.source().get(), 16_000 * mult)
-                                        .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD,
+                                        .keyInput(SakuraMemorialKey.ABYSSAL_DREAD,
                                                         16_000L * mult)
                                         .input(ModItems.FATHOMLESS_SIGIL.get(), 4 * mult)
                                         .input(ModItems.MIRACLE_PROCESSOR.get(), 16 * mult)
@@ -4748,8 +4770,8 @@ public class ModRecipeProvider extends RecipeProvider {
                         // T7 Genesis (Permafrost Pantheon, Requirement.GENESIS_STRICT)
                         PermafrostPantheonRecipeBuilder.create()
                                         .order(165 + k * 4)
-                                        .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
-                                        .keyInput(com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.GENESIS_QUINTESSENCE,
+                                        .requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                        .keyInput(SakuraMemorialKey.GENESIS_QUINTESSENCE,
                                                         1_000L)
                                         .input(ModItems.GENESIS_CODEX.get(), 1)
                                         .input(t[5], 1)
@@ -4760,10 +4782,10 @@ public class ModRecipeProvider extends RecipeProvider {
                 }
         }
 
-        private void upgradeCardSurround(RecipeOutput output, String path, net.minecraft.world.level.ItemLike result,
-                        net.minecraft.world.level.ItemLike baseCard, net.minecraft.world.level.ItemLike lowerCard) {
-                net.minecraft.data.recipes.ShapedRecipeBuilder
-                                .shaped(net.minecraft.data.recipes.RecipeCategory.MISC, result)
+        private void upgradeCardSurround(RecipeOutput output, String path, ItemLike result,
+                        ItemLike baseCard, ItemLike lowerCard) {
+                ShapedRecipeBuilder
+                                .shaped(RecipeCategory.MISC, result)
                                 .pattern("LLL").pattern("LBL").pattern("LLL")
                                 .define('B', baseCard)
                                 .define('L', lowerCard)
@@ -4771,15 +4793,15 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, path));
         }
 
-        private void addPhasorFluidPair(RecipeOutput output, String name, net.minecraft.world.level.ItemLike solid,
-                        net.minecraft.world.level.material.Fluid fluid, int amountMb,
+        private void addPhasorFluidPair(RecipeOutput output, String name, ItemLike solid,
+                        Fluid fluid, int amountMb,
                         ResourceLocation castGroup) {
                 addPhasorMeltOnly(output, name, solid, fluid, amountMb);
                 addPhasorCastOnly(output, name, solid, fluid, amountMb, castGroup);
         }
 
-        private void addPhasorCastOnly(RecipeOutput output, String name, net.minecraft.world.level.ItemLike solid,
-                        net.minecraft.world.level.material.Fluid fluid, int amountMb,
+        private void addPhasorCastOnly(RecipeOutput output, String name, ItemLike solid,
+                        Fluid fluid, int amountMb,
                         ResourceLocation castGroup) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_PHASOR)
                                 .recipeGroup(castGroup)
@@ -4789,8 +4811,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("phasor/cast_" + name));
         }
 
-        private void addPhasorMeltOnly(RecipeOutput output, String name, net.minecraft.world.level.ItemLike solid,
-                        net.minecraft.world.level.material.Fluid fluid, int amountMb) {
+        private void addPhasorMeltOnly(RecipeOutput output, String name, ItemLike solid,
+                        Fluid fluid, int amountMb) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_PHASOR)
                                 .recipeGroup(ModuleRecipeGroups.MELTING)
                                 .input(solid, 1)
@@ -4800,8 +4822,8 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void addCoinStampIngot(RecipeOutput output, String name,
-                        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> inputTag,
-                        net.minecraft.world.level.ItemLike coin) {
+                        TagKey<Item> inputTag,
+                        ItemLike coin) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_SYNTHESIZER)
                                 .recipeGroup(ModuleRecipeGroups.COIN_MOLD)
                                 .input(inputTag, 1)
@@ -4811,8 +4833,8 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void addCoinStampNugget(RecipeOutput output, String name,
-                        net.minecraft.tags.TagKey<net.minecraft.world.item.Item> nuggetTag,
-                        net.minecraft.world.level.ItemLike coin) {
+                        TagKey<Item> nuggetTag,
+                        ItemLike coin) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_SYNTHESIZER)
                                 .recipeGroup(ModuleRecipeGroups.COIN_MOLD)
                                 .input(nuggetTag, 3)
@@ -4822,11 +4844,11 @@ public class ModRecipeProvider extends RecipeProvider {
         }
 
         private void addBuddingDyeRecipe(RecipeOutput output, String tier, String ae2BuddingId,
-                        net.minecraft.world.level.ItemLike result) {
+                        ItemLike result) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_REFLUENTOR)
                                 .recipeGroup(ModuleRecipeGroups.DYEING)
                                 .input(ModTags.Items.DYES_SAKURA, 1)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse(ae2BuddingId)), 1)
                                 .output(result, 1)
                                 .energy(2000.0).time(100)
@@ -4835,7 +4857,7 @@ public class ModRecipeProvider extends RecipeProvider {
 
         // ==================== Mnemosyne Athenaeum Recipes ====================
         private void buildMnemosyneAthenaeumRecipes(RecipeOutput output) {
-                // Building blocks & bulk essentials (Permafrost Pantheon, NONE / Base tier, unchanged cost)
+                // Building blocks & bulk essentials (Permafrost Pantheon, Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(118)
                                 .input(Items.SMOOTH_QUARTZ, 4)
@@ -4881,16 +4903,15 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 4)
                                 .input(ModItems.SAKURA_PEARL.get(), 4)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 1)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK.getBlock(), 4)
+                                .output(MnemosyneUnitKind.BLANK.getBlock(), 4)
                                 .energy(64_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_blank_unit"));
 
-                // Core (Permafrost Pantheon, order 120 — Miracle tier, no Fathomless Sigil
-                // required)
+                // Core (Permafrost Pantheon, order 120 — Miracle tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(120)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 32_000)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 64)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_BOOKSHELF.get(), 32)
@@ -4905,7 +4926,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_core"));
 
-                // Node (Pantheon NONE, unchanged cost) & Sakura Memorial Cable (Forger, unchanged cost)
+                // Node (Pantheon Base tier) & Sakura Memorial Cable (Forger)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(118)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 4)
@@ -4916,7 +4937,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_node"));
 
-                var ae2SmartCable = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SmartCable = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:fluix_smart_cable"));
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(ae2SmartCable != Items.AIR ? ae2SmartCable : Items.GLASS, 4)
@@ -4926,51 +4947,51 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .energy(4_000.0).time(60)
                                 .save(output, machineRecipeId("forger/sakura_memorial_cable"));
 
-                var ae2Wap = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Wap = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:wireless_access_point"));
-                var ae2Io = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2Io = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:io_port"));
-                var ae2QLink = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2QLink = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:quantum_link"));
-                var ae2SpatialAnchorMnemosyne = net.minecraft.core.registries.BuiltInRegistries.ITEM
+                var ae2SpatialAnchorMnemosyne = BuiltInRegistries.ITEM
                                 .get(ResourceLocation.parse("ae2:spatial_anchor"));
 
-                // Anchor & Lectern (Pantheon NONE, unchanged cost)
+                // Anchor & Lectern (Pantheon Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(119)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 2)
                                 .input(ae2SpatialAnchorMnemosyne != Items.AIR ? ae2SpatialAnchorMnemosyne : Items.ENDER_PEARL, 2)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK.getBlock(), 1)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.ANCHOR.getBlock(), 1)
+                                .input(MnemosyneUnitKind.BLANK.getBlock(), 1)
+                                .output(MnemosyneUnitKind.ANCHOR.getBlock(), 1)
                                 .energy(1_024_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_anchor_unit"));
 
-                // Channel Unit (Pantheon NONE, output x1 instead of x2, rebalanced per 3.1)
+                // Channel Unit (Pantheon Base tier, output x1)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(119)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 4_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK.getBlock(), 1)
+                                .input(MnemosyneUnitKind.BLANK.getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 8)
                                 .input(ModBlocks.MNEMOSYNE_NODE.get(), 8)
                                 .input(ModItems.SAKURA_MEMORIAL_CABLE.get(), 32)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 4)
                                 .input(ModItems.MIRACLE_MATTER.get(), 8)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CHANNEL.getBlock(), 1)
+                                .output(MnemosyneUnitKind.CHANNEL.getBlock(), 1)
                                 .energy(2_048_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_channel_unit"));
 
-                // Lectern (Pantheon NONE, unchanged cost)
+                // Lectern (Pantheon Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(119)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 4)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 1)
                                 .input(ModBlocks.SAKURA_MEMORIAL_BLOCK.get(), 2)
                                 .input(Items.LECTERN, 1)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK.getBlock(), 1)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.LECTERN.getBlock(), 1)
+                                .input(MnemosyneUnitKind.BLANK.getBlock(), 1)
+                                .output(MnemosyneUnitKind.LECTERN.getBlock(), 1)
                                 .energy(1_024_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_lectern"));
@@ -4978,11 +4999,11 @@ public class ModRecipeProvider extends RecipeProvider {
                 // Note: wireless_mnemosyne_terminal is emitted as a conditional static Forger recipe
                 // at src/main/resources/data/sakuramemorial/recipe/machine/forger/wireless_mnemosyne_terminal.json
 
-                // Mnemosyne Special Functional Units (Permafrost Pantheon, NONE / Base tier, rebalanced per 3.4!)
+                // Mnemosyne Special Functional Units (Permafrost Pantheon, Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(121)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 8_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 16)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
@@ -4990,7 +5011,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 8)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.WIRELESS
+                                .output(MnemosyneUnitKind.WIRELESS
                                                 .getBlock(), 1)
                                 .energy(8_192_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -4999,7 +5020,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(122)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 8_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 16)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
@@ -5007,7 +5028,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 8)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.IO_PORT
+                                .output(MnemosyneUnitKind.IO_PORT
                                                 .getBlock(), 1)
                                 .energy(8_192_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -5016,7 +5037,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(123)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 24)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 4)
@@ -5024,67 +5045,67 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 24)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 16)
                                 .input(ModItems.MIRACLE_MATTER.get(), 32)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.CABIN
+                                .output(MnemosyneUnitKind.CABIN
                                                 .getBlock(), 1)
                                 .energy(16_384_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_cabin_unit"));
 
                 // Request Unit (strictly conditional when merequester loaded)
-                if (com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.REQUEST.isRegistered()) {
+                if (MnemosyneUnitKind.REQUEST.isRegistered()) {
                         PermafrostPantheonRecipeBuilder.create()
                                         .order(124)
                                         .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
-                                        .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                        .input(MnemosyneUnitKind.BLANK
                                                         .getBlock(), 1)
                                         .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 24)
                                         .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 4)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                        .input(BuiltInRegistries.ITEM
                                                         .get(ResourceLocation.parse("merequester:requester")), 8)
                                         .input(ModItems.MEMORIAL_FOLIO.get(), 24)
                                         .input(ModItems.MIRACLE_PROCESSOR.get(), 16)
                                         .input(ModItems.MIRACLE_MATTER.get(), 32)
-                                        .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.REQUEST
+                                        .output(MnemosyneUnitKind.REQUEST
                                                         .getBlock(), 1)
                                         .energy(16_384_000.0)
                                         .save(output.withConditions(
-                                                        new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                                                        new ModLoadedCondition(
                                                                         "merequester")),
                                                         ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                                         "pantheon/mnemosyne_athenaeum_request_unit"));
                 }
 
                 // Quantum Crafter Unit (strictly conditional when advanced_ae loaded)
-                if (com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.QUANTUM_CRAFTER.isRegistered()) {
+                if (MnemosyneUnitKind.QUANTUM_CRAFTER.isRegistered()) {
                         PermafrostPantheonRecipeBuilder.create()
                                         .order(125)
                                         .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 24_000)
-                                        .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                        .input(MnemosyneUnitKind.BLANK
                                                         .getBlock(), 1)
                                         .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 32)
                                         .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 4)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                        .input(BuiltInRegistries.ITEM
                                                         .get(ResourceLocation.parse("advanced_ae:quantum_crafter")), 8)
                                         .input(ModItems.MEMORIAL_FOLIO.get(), 32)
                                         .input(ModItems.MIRACLE_PROCESSOR.get(), 24)
                                         .input(ModItems.MIRACLE_MATTER.get(), 48)
-                                        .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.QUANTUM_CRAFTER
+                                        .output(MnemosyneUnitKind.QUANTUM_CRAFTER
                                                         .getBlock(), 1)
                                         .energy(32_768_000.0)
                                         .save(output.withConditions(
-                                                        new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                                                        new ModLoadedCondition(
                                                                         "advanced_ae")),
                                                         ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                                         "pantheon/mnemosyne_athenaeum_quantum_crafter_unit"));
                 }
 
                 // Apothic Enchanting Unit (strictly conditional when apothic_enchanting loaded)
-                if (com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.APOTHIC_ENCHANTING
+                if (MnemosyneUnitKind.APOTHIC_ENCHANTING
                                 .isRegistered()) {
                         PermafrostPantheonRecipeBuilder ap = PermafrostPantheonRecipeBuilder.create()
                                         .order(126)
                                         .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
-                                        .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                        .input(MnemosyneUnitKind.BLANK
                                                         .getBlock(), 1)
                                         .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 24)
                                         .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
@@ -5092,43 +5113,43 @@ public class ModRecipeProvider extends RecipeProvider {
                                         .input(ModItems.MEMORIAL_FOLIO.get(), 24)
                                         .input(ModItems.MIRACLE_PROCESSOR.get(), 16)
                                         .input(ModItems.MIRACLE_MATTER.get(), 32)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                                        .input(BuiltInRegistries.ITEM.get(
                                                         ResourceLocation.parse("apothic_enchanting:draconic_endshelf")),
                                                         4)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation
+                                        .input(BuiltInRegistries.ITEM.get(ResourceLocation
                                                         .parse("apothic_enchanting:echoing_sculkshelf")), 4)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation
+                                        .input(BuiltInRegistries.ITEM.get(ResourceLocation
                                                         .parse("apothic_enchanting:soul_touched_sculkshelf")), 4)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                                        .input(BuiltInRegistries.ITEM.get(
                                                         ResourceLocation.parse("apothic_enchanting:sightshelf_t2")), 2)
-                                        .input(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
+                                        .input(BuiltInRegistries.ITEM.get(
                                                         ResourceLocation.parse("apothic_enchanting:treasure_shelf")), 2)
-                                        .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.APOTHIC_ENCHANTING
+                                        .output(MnemosyneUnitKind.APOTHIC_ENCHANTING
                                                         .getBlock(), 1)
                                         .energy(16_384_000.0);
-                        ap.save(output.withConditions(new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                        ap.save(output.withConditions(new ModLoadedCondition(
                                         "apothic_enchanting")),
                                         ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                         "pantheon/mnemosyne_athenaeum_apothic_unit"));
                 }
 
-                // Single-tier special storage units (Pantheon NONE / Base tier, rebalanced per 3.4!)
+                // Single-tier special storage units (Permafrost Pantheon, Base tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(127)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 16)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_16M)
+                                                SakuraStorageTier.TIER_16M)
                                                 .get(), 4)
                                 .input(ModBlocks.SAKURA_MEMORIAL_DRIVE.get(), 2)
                                 .input(Items.CHEST, 16)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 12)
                                 .input(ModItems.MIRACLE_MATTER.get(), 24)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.STORAGE_UNSTACKABLE
+                                .output(MnemosyneUnitKind.STORAGE_UNSTACKABLE
                                                 .getBlock(), 1)
                                 .energy(16_384_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -5137,12 +5158,12 @@ public class ModRecipeProvider extends RecipeProvider {
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(128)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 24)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 4)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_64M)
+                                                SakuraStorageTier.TIER_64M)
                                                 .get(), 4)
                                 .input(ModBlocks.SAKURA_SYNTHESIZER.get(), 4)
                                 .input(ModBlocks.SAKURA_FORGER.get(), 4)
@@ -5150,7 +5171,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 24)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 16)
                                 .input(ModItems.MIRACLE_MATTER.get(), 32)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.STORAGE_BULK
+                                .output(MnemosyneUnitKind.STORAGE_BULK
                                                 .getBlock(), 1)
                                 .energy(16_384_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -5159,27 +5180,27 @@ public class ModRecipeProvider extends RecipeProvider {
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(129)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 8_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModBlocks.MNEMOSYNE_ATHENAEUM_CASING.get(), 16)
                                 .input(ModBlocks.SAKURA_MEMORIAL_MACHINE_CORE.get(), 2)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_16M)
+                                                SakuraStorageTier.TIER_16M)
                                                 .get(), 2)
                                 .input(Items.LAVA_BUCKET, 4)
                                 .input(Items.COMPARATOR, 16)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 16)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 8)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
-                                .output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.STORAGE_OVERFLOW
+                                .output(MnemosyneUnitKind.STORAGE_OVERFLOW
                                                 .getBlock(), 1)
                                 .energy(8_192_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_storage_overflow"));
 
                 // 4×7 Tiered Storage Units — progressive tier gating, Sakura Storage
-                // Components, Memorial Folio, Miracle Processor & Liquid Memory!
-                for (var media : com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageMedia.values()) {
+                // Components, Memorial Folio, Miracle Processor & Liquid Memory
+                for (var media : MnemosyneStorageMedia.values()) {
                         var mediaCatalyst = switch (media) {
                                 case ITEM -> Items.CHEST;
                                 case FLUID -> Items.BUCKET;
@@ -5188,41 +5209,41 @@ public class ModRecipeProvider extends RecipeProvider {
                         };
                         RecipeOutput targetOut = media.requiresChemicalMods()
                                         ? output.withConditions(
-                                                        new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                                                        new ModLoadedCondition(
                                                                         "mekanism"),
-                                                        new net.neoforged.neoforge.common.conditions.ModLoadedCondition(
+                                                        new ModLoadedCondition(
                                                                         "appmek"))
                                         : output;
-                        com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind prevKind = null;
-                        for (var tier : com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageTier.values()) {
-                                var kind = com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind
+                        MnemosyneUnitKind prevKind = null;
+                        for (var tier : MnemosyneStorageTier.values()) {
+                                var kind = MnemosyneUnitKind
                                                 .getTiered(media, tier);
                                 if (kind == null || !kind.isRegistered()) {
                                         continue;
                                 }
                                 var reqPantheonTier = switch (tier) {
                                         case SAKURA ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.SAKURA;
+                                                PermafrostPantheonTier.SAKURA;
                                         case GLACIAL ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GLACIAL;
+                                                PermafrostPantheonTier.GLACIAL;
                                         case ASTRAL ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.ASTRAL;
+                                                PermafrostPantheonTier.ASTRAL;
                                         case MEMORIAL ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MEMORIAL;
+                                                PermafrostPantheonTier.MEMORIAL;
                                         case MIRACLE ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE;
+                                                PermafrostPantheonTier.MIRACLE;
                                         case FATHOMLESS ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS;
+                                                PermafrostPantheonTier.FATHOMLESS;
                                         case GENESIS ->
-                                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.GENESIS;
+                                                PermafrostPantheonTier.GENESIS;
                                 };
                                 PermafrostPantheonRecipeBuilder rb = PermafrostPantheonRecipeBuilder.create()
                                                 .order(130 + tier.getRank());
 
-                                if (tier == com.sakurarina.sakuramemorial.multiblock.MnemosyneStorageTier.GENESIS) {
-                                        rb.requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
+                                if (tier == MnemosyneStorageTier.GENESIS) {
+                                        rb.requirement(PermafrostPantheonRecipe.Requirement.GENESIS_STRICT)
                                                         .input(prevKind != null ? prevKind.getBlock()
-                                                                        : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                                                        : MnemosyneUnitKind.BLANK
                                                                                         .getBlock(),
                                                                         1)
                                                         .input(ModItems.GENESIS_CODEX.get(), 1)
@@ -5232,10 +5253,10 @@ public class ModRecipeProvider extends RecipeProvider {
                                         rb.minTier(reqPantheonTier);
                                         int prevCount = (prevKind == null) ? 1 : 2;
                                         var comp256mStorage = ModItems.STORAGE_COMPONENTS.get(
-                                                        com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M)
+                                                        SakuraStorageTier.TIER_256M)
                                                         .get();
                                         rb.input(prevKind != null ? prevKind.getBlock()
-                                                        : com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                                        : MnemosyneUnitKind.BLANK
                                                                         .getBlock(),
                                                         prevCount)
                                                         .input(mediaCatalyst, 4);
@@ -5322,17 +5343,17 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addNoRemainderConvert(
                         RecipeOutput output,
-                        net.minecraft.world.level.ItemLike from,
-                        net.minecraft.world.level.ItemLike to,
+                        ItemLike from,
+                        ItemLike to,
                         String path) {
-                net.minecraft.core.NonNullList<net.minecraft.world.item.crafting.Ingredient> ings = net.minecraft.core.NonNullList
+                NonNullList<Ingredient> ings = NonNullList
                                 .of(
-                                                net.minecraft.world.item.crafting.Ingredient.EMPTY,
-                                                net.minecraft.world.item.crafting.Ingredient.of(from));
-                var recipe = new com.sakurarina.sakuramemorial.recipe.NoRemainderShapelessRecipe(
+                                                Ingredient.EMPTY,
+                                                Ingredient.of(from));
+                var recipe = new NoRemainderShapelessRecipe(
                                 "",
-                                net.minecraft.world.item.crafting.CraftingBookCategory.MISC,
-                                new net.minecraft.world.item.ItemStack(to, 1),
+                                CraftingBookCategory.MISC,
+                                new ItemStack(to, 1),
                                 ings);
                 output.accept(ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, path), recipe, null);
         }
@@ -5340,17 +5361,17 @@ public class ModRecipeProvider extends RecipeProvider {
         // ==================== Infinite Storage Cells & Mnemosyne Themed Infinite Units
         // ====================
         private void buildInfiniteCellsAndUnitsRecipes(RecipeOutput output) {
-                var misc = net.minecraft.data.recipes.RecipeCategory.MISC;
+                var misc = RecipeCategory.MISC;
                 var housing = ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get();
                 var comp16k = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_16K).get();
+                                .get(SakuraStorageTier.TIER_16K).get();
                 var comp256m = ModItems.STORAGE_COMPONENTS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M).get();
+                                .get(SakuraStorageTier.TIER_256M).get();
 
                 // 1. Cheap Starter Infinite Cells (ONLY Water & Cobblestone — Crafting Table)
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(misc,
+                ShapedRecipeBuilder.shaped(misc,
                                 ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.WATER)
+                                                SakuraInfiniteCellType.WATER)
                                                 .get(),
                                 1)
                                 .pattern("CWC").pattern("WHW").pattern("CKC")
@@ -5362,9 +5383,9 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "infinite_cell/water"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(misc,
+                ShapedRecipeBuilder.shaped(misc,
                                 ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.COBBLESTONE)
+                                                SakuraInfiniteCellType.COBBLESTONE)
                                                 .get(),
                                 1)
                                 .pattern("SWS").pattern("SHS").pattern("LKL")
@@ -5378,60 +5399,60 @@ public class ModRecipeProvider extends RecipeProvider {
                                                 "infinite_cell/cobblestone"));
 
                 // 2. Basic Fluids (non-Water: MIRACLE tier + 256M component + MIRACLE_RELIC)
-                addInfFluidCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.LAVA,
+                addInfFluidCell(output, SakuraInfiniteCellType.LAVA,
                                 Fluids.LAVA, 1_000_000, comp256m, ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4,
                                 2_048_000.0, 140);
-                addInfFluidCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.MILK,
-                                net.neoforged.neoforge.common.NeoForgeMod.MILK.get(), 512_000, comp256m,
+                addInfFluidCell(output, SakuraInfiniteCellType.MILK,
+                                NeoForgeMod.MILK.get(), 512_000, comp256m,
                                 ModItems.SAKURA_MEMORIAL_ALLOY.get(), 4, 2_048_000.0, 140);
                 addInfFluidCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.POWDER_SNOW,
+                                SakuraInfiniteCellType.POWDER_SNOW,
                                 ModFluids.POWDER_SNOW.source().get(), 512_000, comp256m, ModItems.GLACIAL_PRISM.get(),
                                 16, 4_096_000.0, 140);
 
                 // 3. Basic Terrain (non-stone, 5 cells)
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.GRAVEL,
+                addInfItemCell(output, SakuraInfiniteCellType.GRAVEL,
                                 Items.GRAVEL, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 141);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.DIRT,
+                addInfItemCell(output, SakuraInfiniteCellType.DIRT,
                                 Items.DIRT, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 141);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.SAND,
+                addInfItemCell(output, SakuraInfiniteCellType.SAND,
                                 Items.SAND, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 141);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CLAY_BALL,
+                addInfItemCell(output, SakuraInfiniteCellType.CLAY_BALL,
                                 Items.CLAY_BALL, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 141);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.MUD,
+                addInfItemCell(output, SakuraInfiniteCellType.MUD,
                                 Items.MUD, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 141);
 
                 // 4. Basic Stone (10 non-cobble cells)
                 addInfItemCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.COBBLED_DEEPSLATE,
+                                SakuraInfiniteCellType.COBBLED_DEEPSLATE,
                                 Items.COBBLED_DEEPSLATE, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ANDESITE,
+                addInfItemCell(output, SakuraInfiniteCellType.ANDESITE,
                                 Items.ANDESITE, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.DIORITE,
+                addInfItemCell(output, SakuraInfiniteCellType.DIORITE,
                                 Items.DIORITE, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.GRANITE,
+                addInfItemCell(output, SakuraInfiniteCellType.GRANITE,
                                 Items.GRANITE, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.TUFF,
+                addInfItemCell(output, SakuraInfiniteCellType.TUFF,
                                 Items.TUFF, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CALCITE,
+                addInfItemCell(output, SakuraInfiniteCellType.CALCITE,
                                 Items.CALCITE, 16_384, comp256m, ModItems.SAKURA_INGOT.get(), 16, 2_048_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.NETHERRACK,
+                addInfItemCell(output, SakuraInfiniteCellType.NETHERRACK,
                                 Items.NETHERRACK, 16_384, comp256m, ModItems.GLACIAL_PRISM.get(), 8, 4_096_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.BLACKSTONE,
+                addInfItemCell(output, SakuraInfiniteCellType.BLACKSTONE,
                                 Items.BLACKSTONE, 16_384, comp256m, ModItems.GLACIAL_PRISM.get(), 8, 4_096_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.OBSIDIAN,
+                addInfItemCell(output, SakuraInfiniteCellType.OBSIDIAN,
                                 Items.OBSIDIAN, 8_192, comp256m, ModItems.GLACIAL_PRISM.get(), 16, 4_096_000.0, 142);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.END_STONE,
+                addInfItemCell(output, SakuraInfiniteCellType.END_STONE,
                                 Items.END_STONE, 16_384, comp256m, ModItems.GLACIAL_PRISM.get(), 16, 4_096_000.0, 142);
 
-                // 5. Basic Frost (4 cells incl. Liquid Memory!)
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ICE,
+                // 5. Basic Frost (4 cells including Liquid Memory)
+                addInfItemCell(output, SakuraInfiniteCellType.ICE,
                                 Items.ICE, 16_384, comp256m, ModItems.GLACIAL_PRISM.get(), 16, 4_096_000.0, 143);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.SNOWBALL,
+                addInfItemCell(output, SakuraInfiniteCellType.SNOWBALL,
                                 Items.SNOWBALL, 32_768, comp256m, ModItems.GLACIAL_PRISM.get(), 16, 4_096_000.0, 143);
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(143)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.GLACIAL_AETHER.source().get(), 1_000_000)
                                 .input(housing, 1)
                                 .input(comp256m, 1)
@@ -5439,14 +5460,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.GLACIAL_PRISM_BLOCK.get(), 32)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 16)
                                 .output(ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.GLACIAL_AETHER)
+                                                SakuraInfiniteCellType.GLACIAL_AETHER)
                                                 .get(), 1)
                                 .energy(16_384_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/infinite_cell_glacial_aether"));
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(143)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 256_000)
                                 .input(housing, 1)
                                 .input(comp256m, 1)
@@ -5455,14 +5476,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModItems.MIRACLE_MATTER.get(), 64)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), 64)
                                 .output(ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.LIQUID_MEMORY)
+                                                SakuraInfiniteCellType.LIQUID_MEMORY)
                                                 .get(), 1)
                                 .energy(131_072_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/infinite_cell_liquid_memory"));
 
                 // 6. Basic Dyes (16 dyes x2,048) & Concrete (16 concretes x2,048)
-                net.minecraft.world.item.Item[] allDyes = {
+                Item[] allDyes = {
                                 Items.WHITE_DYE, Items.ORANGE_DYE, Items.MAGENTA_DYE, Items.LIGHT_BLUE_DYE,
                                 Items.YELLOW_DYE, Items.LIME_DYE, Items.PINK_DYE, Items.GRAY_DYE,
                                 Items.LIGHT_GRAY_DYE, Items.CYAN_DYE, Items.PURPLE_DYE, Items.BLUE_DYE,
@@ -5477,7 +5498,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         dyesRb.input(dye, 64);
                 }
                 dyesRb.output(ModItems.INFINITE_CELLS
-                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.DYES).get(),
+                                .get(SakuraInfiniteCellType.DYES).get(),
                                 1)
                                 .energy(16_000.0).time(200)
                                 .save(output, machineRecipeId("fabricator/infinite_cell_dyes"));
@@ -5489,48 +5510,48 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(Items.SAND, 256)
                                 .input(Items.GRAVEL, 256)
                                 .input(ModItems.INFINITE_CELLS
-                                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.WATER)
+                                                .get(SakuraInfiniteCellType.WATER)
                                                 .get(), 1)
                                 .input(ModItems.INFINITE_CELLS
-                                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.DYES)
+                                                .get(SakuraInfiniteCellType.DYES)
                                                 .get(), 1)
                                 .output(ModItems.INFINITE_CELLS
-                                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CONCRETE)
+                                                .get(SakuraInfiniteCellType.CONCRETE)
                                                 .get(), 1)
                                 .energy(32_000.0).time(200)
                                 .save(output, machineRecipeId("fabricator/infinite_cell_concrete"));
 
                 // 7. Sakura Series (4 cells)
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CHERRY_LOG,
+                addInfItemCell(output, SakuraInfiniteCellType.CHERRY_LOG,
                                 Items.CHERRY_LOG, 16_384, comp256m, ModItems.SAKURA_CRYSTAL.get(), 32, 2_048_000.0, 145);
                 addInfItemCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CHERRY_LEAVES,
+                                SakuraInfiniteCellType.CHERRY_LEAVES,
                                 Items.CHERRY_LEAVES, 16_384, comp256m, ModItems.SAKURA_CRYSTAL.get(), 32, 2_048_000.0, 145);
                 addInfItemCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CHERRY_SAPLING,
+                                SakuraInfiniteCellType.CHERRY_SAPLING,
                                 Items.CHERRY_SAPLING, 4_096, comp256m, ModItems.SAKURA_CRYSTAL.get(), 32, 2_048_000.0, 145);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.PINK_PETALS,
+                addInfItemCell(output, SakuraInfiniteCellType.PINK_PETALS,
                                 Items.PINK_PETALS, 16_384, comp256m, ModItems.SAKURA_CRYSTAL.get(), 32, 2_048_000.0, 145);
 
                 // 8. Basic AE2 Materials (4 cells)
                 addInfItemCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.SKY_STONE_DUST,
-                                appeng.core.definitions.AEItems.SKY_DUST.asItem(), 16_384, comp256m,
+                                SakuraInfiniteCellType.SKY_STONE_DUST,
+                                AEItems.SKY_DUST.asItem(), 16_384, comp256m,
                                 ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 16, 8_192_000.0, 146);
-                addInfItemCell(output, com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.MATTER_BALL,
-                                appeng.core.definitions.AEItems.MATTER_BALL.asItem(), 1_048_576, comp256m,
+                addInfItemCell(output, SakuraInfiniteCellType.MATTER_BALL,
+                                AEItems.MATTER_BALL.asItem(), 1_048_576, comp256m,
                                 ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 32, 16_384_000.0, 146);
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(146)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .input(housing, 1)
                                 .input(comp256m, 1)
                                 .input(ModItems.MIRACLE_RELIC.get(), 1)
-                                .input(appeng.core.definitions.AEItems.SINGULARITY.asItem(), 65_536)
+                                .input(AEItems.SINGULARITY.asItem(), 65_536)
                                 .input(ModItems.ENLIGHTENED_ASTRAL_INGOT.get(), 32)
                                 .input(ModItems.MIRACLE_MATTER.get(), 16)
                                 .output(ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.SINGULARITY)
+                                                SakuraInfiniteCellType.SINGULARITY)
                                                 .get(), 1)
                                 .energy(32_768_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
@@ -5538,41 +5559,41 @@ public class ModRecipeProvider extends RecipeProvider {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(housing, 1)
                                 .input(ModItems.STORAGE_COMPONENTS
-                                                .get(com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256K)
+                                                .get(SakuraStorageTier.TIER_256K)
                                                 .get(), 1)
-                                .input(appeng.core.definitions.AEItems.BLANK_PATTERN.asItem(), 256)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(AEItems.BLANK_PATTERN.asItem(), 256)
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:printed_logic_processor")), 8)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:printed_calculation_processor")), 8)
-                                .input(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                                .input(BuiltInRegistries.ITEM
                                                 .get(ResourceLocation.parse("ae2:printed_engineering_processor")), 8)
                                 .input(ModItems.PRINTED_ENLIGHTENED_ASTRAL_CIRCUIT.get(), 8)
                                 .input(ModItems.PRINTED_SAKURA_MEMORIAL_CIRCUIT.get(), 8)
                                 .output(ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.BLANK_PATTERN)
+                                                SakuraInfiniteCellType.BLANK_PATTERN)
                                                 .get(), 1)
                                 .energy(64_000.0).time(200)
                                 .save(output, machineRecipeId("forger/infinite_cell_blank_pattern"));
 
                 // 9. Monument (Multiblock Byproduct) Infinite Cells (4 cells — FATHOMLESS_STRICT, 256M aspect, 4x Fathomless Sigil)
                 addInfMonumentCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.SAKURA_MEMORIAL,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.SAKURA_MEMORIAL);
+                                SakuraInfiniteCellType.SAKURA_MEMORIAL,
+                                SakuraMemorialKey.SAKURA_MEMORIAL);
                 addInfMonumentCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.VOLTAIC_SURGE,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VOLTAIC_SURGE);
+                                SakuraInfiniteCellType.VOLTAIC_SURGE,
+                                SakuraMemorialKey.VOLTAIC_SURGE);
                 addInfMonumentCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.COSMIC_REVERIE,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.COSMIC_REVERIE);
+                                SakuraInfiniteCellType.COSMIC_REVERIE,
+                                SakuraMemorialKey.COSMIC_REVERIE);
                 addInfMonumentCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.MORTAL_DEVOTION,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.MORTAL_DEVOTION);
+                                SakuraInfiniteCellType.MORTAL_DEVOTION,
+                                SakuraMemorialKey.MORTAL_DEVOTION);
 
                 // 9b. Environmental Essences (8 cells: Astral Dust + 7 base Sakura Memorial aspects — MIRACLE tier)
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(148)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .input(housing, 1)
                                 .input(comp256m, 1)
                                 .input(ModItems.MIRACLE_RELIC.get(), 1)
@@ -5580,35 +5601,35 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .input(ModBlocks.ENLIGHTENED_ASTRAL_BLOCK.get(), 16)
                                 .input(ModItems.SAKURA_MEMORIAL_PROCESSOR.get(), 32)
                                 .output(ModItems.INFINITE_CELLS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ASTRAL_DUST)
+                                                SakuraInfiniteCellType.ASTRAL_DUST)
                                                 .get(), 1)
                                 .energy(16_384_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/infinite_cell_astral_dust"));
 
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.CHRONO_ECHO,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.CHRONO_ECHO);
+                                SakuraInfiniteCellType.CHRONO_ECHO,
+                                SakuraMemorialKey.CHRONO_ECHO);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ETHEREAL_HAZE,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ETHEREAL_HAZE);
+                                SakuraInfiniteCellType.ETHEREAL_HAZE,
+                                SakuraMemorialKey.ETHEREAL_HAZE);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.WEEPING_RIME,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.WEEPING_RIME);
+                                SakuraInfiniteCellType.WEEPING_RIME,
+                                SakuraMemorialKey.WEEPING_RIME);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ABYSSAL_DREAD,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.ABYSSAL_DREAD);
+                                SakuraInfiniteCellType.ABYSSAL_DREAD,
+                                SakuraMemorialKey.ABYSSAL_DREAD);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.VITALITY_PRIMA,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.VITALITY_PRIMA);
+                                SakuraInfiniteCellType.VITALITY_PRIMA,
+                                SakuraMemorialKey.VITALITY_PRIMA);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.BLIGHT_ICHOR,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.BLIGHT_ICHOR);
+                                SakuraInfiniteCellType.BLIGHT_ICHOR,
+                                SakuraMemorialKey.BLIGHT_ICHOR);
                 addInfAspectCell(output,
-                                com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.RADIANT_GLEAM,
-                                com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey.RADIANT_GLEAM);
+                                SakuraInfiniteCellType.RADIANT_GLEAM,
+                                SakuraMemorialKey.RADIANT_GLEAM);
 
-                // 10. Basic Chemicals (6 cells — soft-dep Mekanism + AppMek; Brine is Fluid!)
+                // 10. Basic Chemicals (6 cells — soft-dep Mekanism + AppMek; Brine is a fluid)
                 // Emitted as static conditional recipes under
                 // src/main/resources/data/sakuramemorial/recipe/pantheon/
                 // gated on neoforge:mod_loaded ["mekanism", "appmek"] so they are always
@@ -5616,61 +5637,61 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 // 11. 10 Mnemosyne Athenaeum Themed Infinite Units
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_FLUIDS,
+                                MnemosyneUnitKind.INFINITE_FLUIDS,
                                 ModFluids.LIQUID_MEMORY.source().get(), 16_000, 16, 8, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 16_384_000.0, 150);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_TERRAIN,
+                                MnemosyneUnitKind.INFINITE_TERRAIN,
                                 ModFluids.LIQUID_MEMORY.source().get(), 16_000, 16, 8, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 16_384_000.0, 151);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_STONE,
+                                MnemosyneUnitKind.INFINITE_STONE,
                                 ModFluids.LIQUID_MEMORY.source().get(), 24_000, 24, 12, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 32_768_000.0, 152);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_FROST,
+                                MnemosyneUnitKind.INFINITE_FROST,
                                 ModFluids.STELLAR_PERMAFROST.source().get(), 16_000, 16, 8, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 16_384_000.0, 153);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_DYE,
+                                MnemosyneUnitKind.INFINITE_DYE,
                                 ModFluids.LIQUID_MEMORY.source().get(), 16_000, 16, 8, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 16_384_000.0, 154);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_SAKURA,
+                                MnemosyneUnitKind.INFINITE_SAKURA,
                                 ModFluids.LIQUID_MEMORY.source().get(), 16_000, 16, 8, 0,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 16_384_000.0, 155);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_AE2,
+                                MnemosyneUnitKind.INFINITE_AE2,
                                 ModFluids.LIQUID_MEMORY.source().get(), 24_000, 24, 16, 16,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 32_768_000.0, 156);
                 addMnemosyneInfiniteUnitRecipe(output,
-                                com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_ESSENCE,
+                                MnemosyneUnitKind.INFINITE_ESSENCE,
                                 ModFluids.LIQUID_MEMORY.source().get(), 32_000, 32, 24, 32,
-                                com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.FATHOMLESS,
+                                PermafrostPantheonTier.FATHOMLESS,
                                 65_536_000.0, 158);
                 PermafrostPantheonRecipeBuilder monUnitRb = PermafrostPantheonRecipeBuilder.create()
                                 .order(157)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 64_000)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK.getBlock(), 1)
+                                .input(MnemosyneUnitKind.BLANK.getBlock(), 1)
                                 .input(ModItems.FATHOMLESS_SIGIL.get(), 4)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 32)
                                 .input(ModItems.MIRACLE_MATTER.get(), 64);
-                for (var cellType : com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType
-                                .forGroup(com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType.ThemeGroup.MONUMENT)) {
+                for (var cellType : SakuraInfiniteCellType
+                                .forGroup(SakuraInfiniteCellType.ThemeGroup.MONUMENT)) {
                         var holder = ModItems.INFINITE_CELLS.get(cellType);
                         if (holder != null) {
                                 monUnitRb.input(holder.get(), 1);
                         }
                 }
-                monUnitRb.output(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.INFINITE_MONUMENT.getBlock(), 1)
+                monUnitRb.output(MnemosyneUnitKind.INFINITE_MONUMENT.getBlock(), 1)
                                 .energy(262_144_000.0)
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID,
                                                 "pantheon/mnemosyne_athenaeum_infinite_monument"));
@@ -5683,11 +5704,11 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addInfItemCell(
                         RecipeOutput output,
-                        com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType type,
-                        net.minecraft.world.level.ItemLike target,
+                        SakuraInfiniteCellType type,
+                        ItemLike target,
                         int targetCount,
-                        net.minecraft.world.level.ItemLike component,
-                        net.minecraft.world.level.ItemLike tierMat,
+                        ItemLike component,
+                        ItemLike tierMat,
                         int tierMatCount,
                         double energy,
                         int order) {
@@ -5696,7 +5717,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         return;
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(order)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .input(ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get(), 1)
                                 .input(component, 1)
                                 .input(ModItems.MIRACLE_RELIC.get(), 1)
@@ -5710,11 +5731,11 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addInfFluidCell(
                         RecipeOutput output,
-                        com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType type,
-                        net.minecraft.world.level.material.Fluid fluid,
+                        SakuraInfiniteCellType type,
+                        Fluid fluid,
                         int fluidMb,
-                        net.minecraft.world.level.ItemLike component,
-                        net.minecraft.world.level.ItemLike tierMat,
+                        ItemLike component,
+                        ItemLike tierMat,
                         int tierMatCount,
                         double energy,
                         int order) {
@@ -5723,7 +5744,7 @@ public class ModRecipeProvider extends RecipeProvider {
                         return;
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(order)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(fluid, fluidMb)
                                 .input(ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get(), 1)
                                 .input(component, 1)
@@ -5737,19 +5758,19 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addInfAspectCell(
                         RecipeOutput output,
-                        com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType type,
-                        com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey aspectKey) {
+                        SakuraInfiniteCellType type,
+                        SakuraMemorialKey aspectKey) {
                 var holder = ModItems.INFINITE_CELLS.get(type);
                 if (holder == null)
                         return;
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(149)
-                                .minTier(com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier.MIRACLE)
+                                .minTier(PermafrostPantheonTier.MIRACLE)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 16_000)
                                 .keyInput(aspectKey, 262_144L)
                                 .input(ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get(), 1)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M)
+                                                SakuraStorageTier.TIER_256M)
                                                 .get(), 1)
                                 .input(ModItems.MIRACLE_RELIC.get(), 1)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 8)
@@ -5762,19 +5783,19 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addInfMonumentCell(
                         RecipeOutput output,
-                        com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType type,
-                        com.sakurarina.sakuramemorial.ae2.key.SakuraMemorialKey aspectKey) {
+                        SakuraInfiniteCellType type,
+                        SakuraMemorialKey aspectKey) {
                 var holder = ModItems.INFINITE_CELLS.get(type);
                 if (holder == null)
                         return;
                 PermafrostPantheonRecipeBuilder.create()
                                 .order(147)
-                                .requirement(com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
+                                .requirement(PermafrostPantheonRecipe.Requirement.FATHOMLESS_STRICT)
                                 .fluidInput(ModFluids.LIQUID_MEMORY.source().get(), 128_000)
                                 .keyInput(aspectKey, 268_435_456L)
                                 .input(ModItems.SAKURA_MEMORIAL_CELL_HOUSING.get(), 1)
                                 .input(ModItems.STORAGE_COMPONENTS.get(
-                                                com.sakurarina.sakuramemorial.item.cell.SakuraStorageTier.TIER_256M)
+                                                SakuraStorageTier.TIER_256M)
                                                 .get(), 1)
                                 .input(ModItems.FATHOMLESS_SIGIL.get(), 4)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), 32)
@@ -5787,13 +5808,13 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private void addMnemosyneInfiniteUnitRecipe(
                         RecipeOutput output,
-                        com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind unitKind,
-                        net.minecraft.world.level.material.Fluid fluid,
+                        MnemosyneUnitKind unitKind,
+                        Fluid fluid,
                         int fluidMb,
                         int folioCount,
                         int miracleProcCount,
                         int miracleMatterCount,
-                        com.sakurarina.sakuramemorial.multiblock.PermafrostPantheonTier minTier,
+                        PermafrostPantheonTier minTier,
                         double energy,
                         int order) {
                 if (!unitKind.isRegistered() || unitKind.getInfiniteThemeGroup() == null)
@@ -5802,14 +5823,14 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .order(order)
                                 .minTier(minTier)
                                 .fluidInput(fluid, fluidMb)
-                                .input(com.sakurarina.sakuramemorial.multiblock.MnemosyneUnitKind.BLANK
+                                .input(MnemosyneUnitKind.BLANK
                                                 .getBlock(), 1)
                                 .input(ModItems.MEMORIAL_FOLIO.get(), folioCount)
                                 .input(ModItems.MIRACLE_PROCESSOR.get(), miracleProcCount);
                 if (miracleMatterCount > 0) {
                         rb.input(ModItems.MIRACLE_MATTER.get(), miracleMatterCount);
                 }
-                for (var cellType : com.sakurarina.sakuramemorial.item.cell.SakuraInfiniteCellType
+                for (var cellType : SakuraInfiniteCellType
                                 .forGroup(unitKind.getInfiniteThemeGroup())) {
                         var holder = ModItems.INFINITE_CELLS.get(cellType);
                         if (holder != null) {
@@ -5866,87 +5887,87 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("forger/drink_me_bottle"));
 
                 // 2. Smelting / Blasting
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.WONDERLAND_COBBLESTONE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(ModBlocks.WONDERLAND_COBBLESTONE.get()),
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.WONDERLAND_STONE.get(), 0.1F, 200)
                                 .unlockedBy("has_wonderland_cobble", has(ModBlocks.WONDERLAND_COBBLESTONE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/wonderland_stone"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.LOOKING_GLASS_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(ModBlocks.LOOKING_GLASS_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.LOOKING_GLASS_CRYSTAL.get(), 0.7F, 200)
                                 .unlockedBy("has_looking_glass_ore", has(ModBlocks.LOOKING_GLASS_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/looking_glass_crystal"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.blasting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.LOOKING_GLASS_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.blasting(
+                                Ingredient.of(ModBlocks.LOOKING_GLASS_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.LOOKING_GLASS_CRYSTAL.get(), 0.7F, 100)
                                 .unlockedBy("has_looking_glass_ore", has(ModBlocks.LOOKING_GLASS_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "blasting/looking_glass_crystal"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.SAKURA_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(ModBlocks.SAKURA_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.SAKURA_INGOT.get(), 0.7F, 200)
                                 .unlockedBy("has_sakura_ore", has(ModBlocks.SAKURA_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/sakura_ingot_from_ore"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.blasting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.SAKURA_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.blasting(
+                                Ingredient.of(ModBlocks.SAKURA_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.SAKURA_INGOT.get(), 0.7F, 100)
                                 .unlockedBy("has_sakura_ore", has(ModBlocks.SAKURA_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "blasting/sakura_ingot_from_ore"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.GLACIAL_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(ModBlocks.GLACIAL_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.GLACIAL_PRISM.get(), 1.0F, 200)
                                 .unlockedBy("has_glacial_ore", has(ModBlocks.GLACIAL_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/glacial_prism_from_ore"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.blasting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.GLACIAL_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.blasting(
+                                Ingredient.of(ModBlocks.GLACIAL_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.GLACIAL_PRISM.get(), 1.0F, 100)
                                 .unlockedBy("has_glacial_ore", has(ModBlocks.GLACIAL_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "blasting/glacial_prism_from_ore"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.ASTRAL_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(ModBlocks.ASTRAL_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.ASTRAL_INGOT.get(), 1.0F, 200)
                                 .unlockedBy("has_astral_ore", has(ModBlocks.ASTRAL_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/astral_ingot_from_ore"));
 
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.blasting(
-                                net.minecraft.world.item.crafting.Ingredient.of(ModBlocks.ASTRAL_ORE.get()),
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                SimpleCookingRecipeBuilder.blasting(
+                                Ingredient.of(ModBlocks.ASTRAL_ORE.get()),
+                                RecipeCategory.MISC,
                                 ModItems.ASTRAL_INGOT.get(), 1.0F, 100)
                                 .unlockedBy("has_astral_ore", has(ModBlocks.ASTRAL_ORE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "blasting/astral_ingot_from_ore"));
 
                 // 3. Looking-Glass Crystal Block & Glass & Return Mirror
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.LOOKING_GLASS_CRYSTAL_BLOCK.get())
                                 .pattern("CCC").pattern("CCC").pattern("CCC")
                                 .define('C', ModItems.LOOKING_GLASS_CRYSTAL.get())
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_crystal_block"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC,
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC,
                                 ModItems.LOOKING_GLASS_CRYSTAL.get(), 9)
                                 .requires(ModBlocks.LOOKING_GLASS_CRYSTAL_BLOCK.get())
                                 .unlockedBy("has_lg_block", has(ModBlocks.LOOKING_GLASS_CRYSTAL_BLOCK.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_crystal_unpack"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.LOOKING_GLASS_BLOCK.get(), 4)
                                 .pattern(" G ").pattern("GCG").pattern(" G ")
                                 .define('G', Tags.Items.GLASS_BLOCKS)
@@ -5954,8 +5975,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_block"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS,
                                 ModBlocks.LOOKING_GLASS_ANCHOR.get())
                                 .pattern("GCG").pattern("CBC").pattern("GCG")
                                 .define('G', Items.GOLD_INGOT)
@@ -5965,8 +5986,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_anchor"));
 
                 // 4. Wonderland Stone Bricks + variants
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.WONDERLAND_STONE_BRICKS.get(), 4)
                                 .pattern("SS").pattern("SS")
                                 .define('S', ModBlocks.WONDERLAND_STONE.get())
@@ -5978,109 +5999,109 @@ public class ModRecipeProvider extends RecipeProvider {
                 addStonecut(output, ModBlocks.WONDERLAND_STONE_BRICKS.get(), ModBlocks.WONDERLAND_STONE_BRICK_WALL.get(), 1);
 
                 // 5. Tumtum Wood Set
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.TUMTUM_PLANKS.get(), 4)
-                                .requires(net.minecraft.world.item.crafting.Ingredient.of(
+                                .requires(Ingredient.of(
                                         ModBlocks.TUMTUM_LOG.get(),
                                         ModBlocks.STRIPPED_TUMTUM_LOG.get(),
                                         ModBlocks.TUMTUM_WOOD.get(),
                                         ModBlocks.STRIPPED_TUMTUM_WOOD.get()))
                                 .unlockedBy("has_tumtum_log", has(ModBlocks.TUMTUM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_planks"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_WOOD.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_WOOD.get(), 3)
                                 .pattern("LL").pattern("LL").define('L', ModBlocks.TUMTUM_LOG.get())
                                 .unlockedBy("has_tumtum_log", has(ModBlocks.TUMTUM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_wood"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_TUMTUM_WOOD.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_TUMTUM_WOOD.get(), 3)
                                 .pattern("LL").pattern("LL").define('L', ModBlocks.STRIPPED_TUMTUM_LOG.get())
                                 .unlockedBy("has_stripped_tumtum_log", has(ModBlocks.STRIPPED_TUMTUM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/stripped_tumtum_wood"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_STAIRS.get(), 4)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_STAIRS.get(), 4)
                                 .pattern("P  ").pattern("PP ").pattern("PPP").define('P', ModBlocks.TUMTUM_PLANKS.get())
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_stairs"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_SLAB.get(), 6)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TUMTUM_SLAB.get(), 6)
                                 .pattern("PPP").define('P', ModBlocks.TUMTUM_PLANKS.get())
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_slab"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS, ModBlocks.TUMTUM_FENCE.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS, ModBlocks.TUMTUM_FENCE.get(), 3)
                                 .pattern("PSP").pattern("PSP")
                                 .define('P', ModBlocks.TUMTUM_PLANKS.get()).define('S', Items.STICK)
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_fence"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TUMTUM_FENCE_GATE.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TUMTUM_FENCE_GATE.get(), 1)
                                 .pattern("SPS").pattern("SPS")
                                 .define('P', ModBlocks.TUMTUM_PLANKS.get()).define('S', Items.STICK)
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_fence_gate"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TUMTUM_DOOR.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TUMTUM_DOOR.get(), 3)
                                 .pattern("PP").pattern("PP").pattern("PP").define('P', ModBlocks.TUMTUM_PLANKS.get())
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_door"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TUMTUM_TRAPDOOR.get(), 2)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TUMTUM_TRAPDOOR.get(), 2)
                                 .pattern("PPP").pattern("PPP").define('P', ModBlocks.TUMTUM_PLANKS.get())
                                 .unlockedBy("has_tumtum_planks", has(ModBlocks.TUMTUM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tumtum_trapdoor"));
 
                 // 5b. Tea-Blossom Wood Set
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS,
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.BUILDING_BLOCKS,
                                 ModBlocks.TEA_BLOSSOM_PLANKS.get(), 4)
-                                .requires(net.minecraft.world.item.crafting.Ingredient.of(
+                                .requires(Ingredient.of(
                                         ModBlocks.TEA_BLOSSOM_LOG.get(),
                                         ModBlocks.STRIPPED_TEA_BLOSSOM_LOG.get(),
                                         ModBlocks.TEA_BLOSSOM_WOOD.get(),
                                         ModBlocks.STRIPPED_TEA_BLOSSOM_WOOD.get()))
                                 .unlockedBy("has_tea_blossom_log", has(ModBlocks.TEA_BLOSSOM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_planks"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_WOOD.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_WOOD.get(), 3)
                                 .pattern("LL").pattern("LL").define('L', ModBlocks.TEA_BLOSSOM_LOG.get())
                                 .unlockedBy("has_tea_blossom_log", has(ModBlocks.TEA_BLOSSOM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_wood"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_TEA_BLOSSOM_WOOD.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.STRIPPED_TEA_BLOSSOM_WOOD.get(), 3)
                                 .pattern("LL").pattern("LL").define('L', ModBlocks.STRIPPED_TEA_BLOSSOM_LOG.get())
                                 .unlockedBy("has_stripped_tea_blossom_log", has(ModBlocks.STRIPPED_TEA_BLOSSOM_LOG.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/stripped_tea_blossom_wood"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_STAIRS.get(), 4)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_STAIRS.get(), 4)
                                 .pattern("P  ").pattern("PP ").pattern("PPP").define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get())
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_stairs"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_SLAB.get(), 6)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.TEA_BLOSSOM_SLAB.get(), 6)
                                 .pattern("PPP").define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get())
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_slab"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS, ModBlocks.TEA_BLOSSOM_FENCE.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS, ModBlocks.TEA_BLOSSOM_FENCE.get(), 3)
                                 .pattern("PSP").pattern("PSP")
                                 .define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get()).define('S', Items.STICK)
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_fence"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_FENCE_GATE.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_FENCE_GATE.get(), 1)
                                 .pattern("SPS").pattern("SPS")
                                 .define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get()).define('S', Items.STICK)
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_fence_gate"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_DOOR.get(), 3)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_DOOR.get(), 3)
                                 .pattern("PP").pattern("PP").pattern("PP").define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get())
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_door"));
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_TRAPDOOR.get(), 2)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.REDSTONE, ModBlocks.TEA_BLOSSOM_TRAPDOOR.get(), 2)
                                 .pattern("PPP").pattern("PPP").define('P', ModBlocks.TEA_BLOSSOM_PLANKS.get())
                                 .unlockedBy("has_tea_blossom_planks", has(ModBlocks.TEA_BLOSSOM_PLANKS.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tea_blossom_trapdoor"));
@@ -6100,22 +6121,22 @@ public class ModRecipeProvider extends RecipeProvider {
                 addStonecut(output, ModBlocks.ONYX_CHESS_TILE.get(), ModBlocks.CARD_SUIT_SPADE_BLOCK.get(), 1);
                 addStonecut(output, ModBlocks.ONYX_CHESS_TILE.get(), ModBlocks.CARD_SUIT_CLUB_BLOCK.get(), 1);
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.IVORY_CHESS_TILE.get(), 4)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.IVORY_CHESS_TILE.get(), 4)
                                 .pattern("SQ").pattern("QS")
                                 .define('S', ModBlocks.WONDERLAND_STONE.get()).define('Q', Items.QUARTZ)
                                 .unlockedBy("has_wonderland_stone", has(ModBlocks.WONDERLAND_STONE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/ivory_chess_tile"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.ONYX_CHESS_TILE.get(), 4)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.ONYX_CHESS_TILE.get(), 4)
                                 .pattern("SD").pattern("DS")
                                 .define('S', ModBlocks.WONDERLAND_STONE.get()).define('D', Items.BLACK_DYE)
                                 .unlockedBy("has_wonderland_stone", has(ModBlocks.WONDERLAND_STONE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/onyx_chess_tile"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS, ModBlocks.HEART_PALACE_LAMP.get(), 4)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS, ModBlocks.HEART_PALACE_LAMP.get(), 4)
                                 .pattern(" G ").pattern("GCG").pattern(" G ")
                                 .define('G', Items.GOLD_NUGGET)
                                 .define('C', ModItems.LOOKING_GLASS_CRYSTAL.get())
@@ -6123,25 +6144,25 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/heart_palace_lamp"));
 
                 // 7. Queen's Rose Dyes
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.WHITE_DYE, 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC, Items.WHITE_DYE, 1)
                                 .requires(ModBlocks.WONDERLAND_WHITE_ROSE.get())
                                 .unlockedBy("has_white_rose", has(ModBlocks.WONDERLAND_WHITE_ROSE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/white_dye_from_wonderland_rose"));
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.PINK_DYE, 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC, Items.PINK_DYE, 1)
                                 .requires(ModBlocks.WONDERLAND_PAINTED_ROSE.get())
                                 .unlockedBy("has_painted_rose", has(ModBlocks.WONDERLAND_PAINTED_ROSE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/pink_dye_from_wonderland_rose"));
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, Items.RED_DYE, 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.MISC, Items.RED_DYE, 1)
                                 .requires(ModBlocks.WONDERLAND_RED_ROSE.get())
                                 .unlockedBy("has_red_rose", has(ModBlocks.WONDERLAND_RED_ROSE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/red_dye_from_wonderland_rose"));
 
                 // 8. Queen's Summon Seal (3x3 Crafting Table)
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.QUEEN_SUMMON_SEAL.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.QUEEN_SUMMON_SEAL.get(), 1)
                                 .pattern("RGR")
                                 .pattern("CHC")
                                 .pattern("ISO")
@@ -6155,9 +6176,9 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/queen_summon_seal"));
 
-                // 9. Phase 4: Vorpal Sword, Flamingo Croquet Mallet & Hedgehog Ball
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.COMBAT, ModItems.VORPAL_SWORD.get(), 1)
+                // 9. Vorpal Sword, Flamingo Croquet Mallet & Hedgehog Ball
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.COMBAT, ModItems.VORPAL_SWORD.get(), 1)
                                 .pattern(" S ")
                                 .pattern("CEC")
                                 .pattern(" D ")
@@ -6168,8 +6189,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_jabberwock_eye", has(ModItems.JABBERWOCK_EYE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/vorpal_sword"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.FLAMINGO_MALLET.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.FLAMINGO_MALLET.get(), 1)
                                 .pattern("WF ")
                                 .pattern("CW ")
                                 .pattern(" P ")
@@ -6180,8 +6201,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/flamingo_mallet"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.HEDGEHOG_BALL.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.HEDGEHOG_BALL.get(), 1)
                                 .pattern(" B ")
                                 .pattern("WCW")
                                 .pattern(" A ")
@@ -6192,9 +6213,9 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/hedgehog_ball"));
 
-                // 10. Phase 5: White Rabbit Pocket Watch, Wonderland Music Disc & Keyhole Door
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.WHITE_RABBIT_POCKET_WATCH.get(), 1)
+                // 10. White Rabbit Pocket Watch, Wonderland Music Disc & Keyhole Door
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.WHITE_RABBIT_POCKET_WATCH.get(), 1)
                                 .pattern(" G ")
                                 .pattern("CKC")
                                 .pattern(" S ")
@@ -6205,8 +6226,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/white_rabbit_pocket_watch"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.WONDERLAND_MUSIC_DISC.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.WONDERLAND_MUSIC_DISC.get(), 1)
                                 .pattern(" C ")
                                 .pattern("RNR")
                                 .pattern(" C ")
@@ -6216,8 +6237,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/wonderland_music_disc"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.BUILDING_BLOCKS, ModBlocks.WONDERLAND_KEYHOLE_DOOR.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.BUILDING_BLOCKS, ModBlocks.WONDERLAND_KEYHOLE_DOOR.get(), 1)
                                 .pattern("IGI")
                                 .pattern("GHG")
                                 .pattern("IGI")
@@ -6227,9 +6248,9 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_ivory_chess", has(ModBlocks.IVORY_CHESS_TILE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/wonderland_keyhole_door"));
 
-                // 11. Phase 6: Wonderland x AE2 Devices & Dedicated Tools
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModBlocks.LOOKING_GLASS_PATTERN_PROVIDER.get(), 1)
+                // 11. Wonderland AE2 Devices & Dedicated Tools
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModBlocks.LOOKING_GLASS_PATTERN_PROVIDER.get(), 1)
                                 .pattern("CLC")
                                 .pattern("GPG")
                                 .pattern("CLC")
@@ -6240,8 +6261,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_pattern_provider"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.LOOKING_GLASS_BINDING_MIRROR.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.LOOKING_GLASS_BINDING_MIRROR.get(), 1)
                                 .pattern(" CL")
                                 .pattern(" GC")
                                 .pattern("S  ")
@@ -6252,8 +6273,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/looking_glass_binding_mirror"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModBlocks.CHESHIRE_PHASE_CONNECTOR.get(), 2)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModBlocks.CHESHIRE_PHASE_CONNECTOR.get(), 2)
                                 .pattern("DCD")
                                 .pattern("OEO")
                                 .pattern("DCD")
@@ -6264,8 +6285,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_jabberwock_scale", has(ModItems.JABBERWOCK_SCALE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/cheshire_phase_connector"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.CHESHIRE_PHASE_LINKER.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.CHESHIRE_PHASE_LINKER.get(), 1)
                                 .pattern(" CE")
                                 .pattern(" OC")
                                 .pattern("S  ")
@@ -6276,8 +6297,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_lg_crystal", has(ModItems.LOOKING_GLASS_CRYSTAL.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/cheshire_phase_linker"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModBlocks.CHRONO_WATCH_ACCELERATOR.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModBlocks.CHRONO_WATCH_ACCELERATOR.get(), 1)
                                 .pattern("CWC")
                                 .pattern("IBI")
                                 .pattern("CGC")
@@ -6289,8 +6310,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_pocket_watch", has(ModItems.WHITE_RABBIT_POCKET_WATCH.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/chrono_watch_accelerator"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModItems.CHRONO_WEATHER_STAFF.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModItems.CHRONO_WEATHER_STAFF.get(), 1)
                                 .pattern(" CW")
                                 .pattern(" SC")
                                 .pattern("G  ")
@@ -6301,8 +6322,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_pocket_watch", has(ModItems.WHITE_RABBIT_POCKET_WATCH.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/chrono_weather_staff"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.MISC, ModBlocks.FOUR_SUIT_CELESTIAL_ANCHOR.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.MISC, ModBlocks.FOUR_SUIT_CELESTIAL_ANCHOR.get(), 1)
                                 .pattern("HPS")
                                 .pattern("CWC")
                                 .pattern("DMD")
@@ -6316,7 +6337,7 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_pocket_watch", has(ModItems.WHITE_RABBIT_POCKET_WATCH.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/four_suit_celestial_anchor"));
 
-                // 12. Phase 7: Wonderland Meat Cooking (Furnace / Smoker / Campfire) & Culinary Dishes
+                // 12. Wonderland Meat Cooking (Furnace / Smoker / Campfire) & Culinary Dishes
                 addWonderlandMeatCooking(output, ModItems.RAW_WONDERLAND_HARE.get(), ModItems.COOKED_WONDERLAND_HARE.get(), "wonderland_hare");
                 addWonderlandMeatCooking(output, ModItems.RAW_DODO_MEAT.get(), ModItems.COOKED_DODO_MEAT.get(), "dodo_meat");
                 addWonderlandMeatCooking(output, ModItems.RAW_MOCK_TURTLE_MEAT.get(), ModItems.COOKED_MOCK_TURTLE_MEAT.get(), "mock_turtle_meat");
@@ -6324,8 +6345,8 @@ public class ModRecipeProvider extends RecipeProvider {
                 addWonderlandMeatCooking(output, ModItems.RAW_WONDERLAND_MORSEL.get(), ModItems.COOKED_WONDERLAND_MORSEL.get(), "wonderland_morsel");
                 addWonderlandMeatCooking(output, ModItems.RAW_JABBERWOCK_MEAT.get(), ModItems.COOKED_JABBERWOCK_MEAT.get(), "jabberwock_meat");
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.BEAUTIFUL_SOUP.get(), 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.FOOD, ModItems.BEAUTIFUL_SOUP.get(), 1)
                                 .requires(ModItems.COOKED_MOCK_TURTLE_MEAT.get())
                                 .requires(Items.KELP)
                                 .requires(ModBlocks.WONDERLAND_BLUE_MUSHROOM.get())
@@ -6333,8 +6354,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_mock_turtle_meat", has(ModItems.COOKED_MOCK_TURTLE_MEAT.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/beautiful_soup"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.QUEEN_STOLEN_BERRY_TART.get(), 2)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.FOOD, ModItems.QUEEN_STOLEN_BERRY_TART.get(), 2)
                                 .pattern("SRS")
                                 .pattern("BEB")
                                 .pattern("WHW")
@@ -6347,8 +6368,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_red_rose", has(ModBlocks.WONDERLAND_RED_ROSE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/queen_stolen_berry_tart"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.MAD_TEA_GLAZED_HARE.get(), 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.FOOD, ModItems.MAD_TEA_GLAZED_HARE.get(), 1)
                                 .requires(ModItems.COOKED_WONDERLAND_HARE.get())
                                 .requires(ModItems.WONDERLAND_TEA.get())
                                 .requires(Items.GOLDEN_CARROT)
@@ -6356,8 +6377,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_cooked_hare", has(ModItems.COOKED_WONDERLAND_HARE.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/mad_tea_glazed_hare"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.CAUCUS_HERB_ROAST_DODO.get(), 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.FOOD, ModItems.CAUCUS_HERB_ROAST_DODO.get(), 1)
                                 .requires(ModItems.COOKED_DODO_MEAT.get())
                                 .requires(ModItems.COOKED_WONDERLAND_MORSEL.get())
                                 .requires(Items.BAKED_POTATO)
@@ -6366,8 +6387,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_cooked_dodo", has(ModItems.COOKED_DODO_MEAT.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/caucus_herb_roast_dodo"));
 
-                net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.TULGEY_MUSHROOM_GRYPHON_STEW.get(), 1)
+                ShapelessRecipeBuilder.shapeless(
+                                RecipeCategory.FOOD, ModItems.TULGEY_MUSHROOM_GRYPHON_STEW.get(), 1)
                                 .requires(ModItems.COOKED_GRYPHON_MEAT.get())
                                 .requires(ModBlocks.WONDERLAND_BLUE_MUSHROOM.get())
                                 .requires(ModBlocks.WONDERLAND_PINK_MUSHROOM.get())
@@ -6376,8 +6397,8 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .unlockedBy("has_cooked_gryphon", has(ModItems.COOKED_GRYPHON_MEAT.get()))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "crafting/tulgey_mushroom_gryphon_stew"));
 
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.FOOD, ModItems.ROYAL_JABBERWOCK_BANQUET.get(), 1)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.FOOD, ModItems.ROYAL_JABBERWOCK_BANQUET.get(), 1)
                                 .pattern("GCG")
                                 .pattern("MJT")
                                 .pattern("RBP")
@@ -6438,12 +6459,12 @@ public class ModRecipeProvider extends RecipeProvider {
 
                 // Twin-Star Quantum Bridge: Sakura Forger recipe
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
-                                .input(appeng.core.definitions.AEBlocks.QUANTUM_RING.asItem(), 16)
-                                .input(appeng.core.definitions.AEBlocks.QUANTUM_LINK.asItem(), 2)
+                                .input(AEBlocks.QUANTUM_RING.asItem(), 16)
+                                .input(AEBlocks.QUANTUM_LINK.asItem(), 2)
                                 .input(ModBlocks.RIURI_FUMO.get(), 1)
                                 .input(ModBlocks.SHIORI_FUMO.get(), 1)
                                 .input(ModItems.SAKURA_PEARL.get(), 16)
-                                .input(appeng.core.definitions.AEItems.SINGULARITY.asItem(), 16)
+                                .input(AEItems.SINGULARITY.asItem(), 16)
                                 .output(ModBlocks.TWIN_STAR_QUANTUM_BRIDGE.get(), 2)
                                 .energy(64_000.0).time(200)
                                 .save(output, machineRecipeId("forger/twin_star_quantum_bridge"));
@@ -6460,7 +6481,7 @@ public class ModRecipeProvider extends RecipeProvider {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(Items.SPYGLASS, 1)
                                 .input(Items.GLOWSTONE_DUST, 8)
-                                .input(appeng.core.definitions.AEItems.CALCULATION_PROCESSOR.asItem(), 2)
+                                .input(AEItems.CALCULATION_PROCESSOR.asItem(), 2)
                                 .input(ModItems.ASTRAL_INGOT.get(), 2)
                                 .output(ModItems.THERMAL_TRACKER.get(), 1)
                                 .energy(16_000.0).time(120)
@@ -6475,12 +6496,12 @@ public class ModRecipeProvider extends RecipeProvider {
                                 .save(output, machineRecipeId("forger/water_repelling_pearl"));
 
                 // Royal Hedge: survival crafting recipe from Wonderland leaves & red rose
-                net.minecraft.data.recipes.ShapedRecipeBuilder.shaped(
-                                net.minecraft.data.recipes.RecipeCategory.DECORATIONS, ModBlocks.ROYAL_HEDGE.get(), 8)
+                ShapedRecipeBuilder.shaped(
+                                RecipeCategory.DECORATIONS, ModBlocks.ROYAL_HEDGE.get(), 8)
                                 .pattern(" L ")
                                 .pattern("LRL")
                                 .pattern(" L ")
-                                .define('L', net.minecraft.world.item.crafting.Ingredient.of(
+                                .define('L', Ingredient.of(
                                                 ModBlocks.TUMTUM_LEAVES.get(),
                                                 ModBlocks.TEA_BLOSSOM_LEAVES.get(),
                                                 Items.CHERRY_LEAVES))
@@ -6492,11 +6513,11 @@ public class ModRecipeProvider extends RecipeProvider {
         private static void addFumoForgerRecipe(
                         RecipeOutput output,
                         String name,
-                        net.minecraft.world.level.ItemLike fumoBlock,
-                        net.minecraft.world.level.ItemLike woolA,
-                        net.minecraft.world.level.ItemLike woolB,
-                        net.minecraft.world.level.ItemLike crystal,
-                        net.minecraft.world.level.ItemLike accent) {
+                        ItemLike fumoBlock,
+                        ItemLike woolA,
+                        ItemLike woolB,
+                        ItemLike crystal,
+                        ItemLike accent) {
                 SakuraMachineRecipeBuilder.of(SakuraMachineType.SAKURA_FORGER)
                                 .input(woolA, 1)
                                 .input(woolB, 1)
@@ -6509,24 +6530,24 @@ public class ModRecipeProvider extends RecipeProvider {
 
         private static void addWonderlandMeatCooking(
                         RecipeOutput output,
-                        net.minecraft.world.level.ItemLike raw,
-                        net.minecraft.world.level.ItemLike cooked,
+                        ItemLike raw,
+                        ItemLike cooked,
                         String name) {
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smelting(
-                                net.minecraft.world.item.crafting.Ingredient.of(raw),
-                                net.minecraft.data.recipes.RecipeCategory.FOOD,
+                SimpleCookingRecipeBuilder.smelting(
+                                Ingredient.of(raw),
+                                RecipeCategory.FOOD,
                                 cooked, 0.35F, 200)
                                 .unlockedBy("has_raw_" + name, has(raw))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smelting/cooked_" + name));
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.smoking(
-                                net.minecraft.world.item.crafting.Ingredient.of(raw),
-                                net.minecraft.data.recipes.RecipeCategory.FOOD,
+                SimpleCookingRecipeBuilder.smoking(
+                                Ingredient.of(raw),
+                                RecipeCategory.FOOD,
                                 cooked, 0.35F, 100)
                                 .unlockedBy("has_raw_" + name, has(raw))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "smoking/cooked_" + name));
-                net.minecraft.data.recipes.SimpleCookingRecipeBuilder.campfireCooking(
-                                net.minecraft.world.item.crafting.Ingredient.of(raw),
-                                net.minecraft.data.recipes.RecipeCategory.FOOD,
+                SimpleCookingRecipeBuilder.campfireCooking(
+                                Ingredient.of(raw),
+                                RecipeCategory.FOOD,
                                 cooked, 0.35F, 600)
                                 .unlockedBy("has_raw_" + name, has(raw))
                                 .save(output, ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "campfire/cooked_" + name));

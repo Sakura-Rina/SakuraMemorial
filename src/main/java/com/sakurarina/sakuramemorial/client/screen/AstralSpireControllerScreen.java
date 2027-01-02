@@ -20,6 +20,11 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper;
+import com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload;
+import java.math.BigInteger;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn Starlight Lavender-Violet &amp; Cosmic Indigo GUI for the <b>Astral Convergence Spire Controller</b>.
@@ -35,8 +40,8 @@ public class AstralSpireControllerScreen extends AbstractContainerScreen<AstralS
         return GuideMeBridge.isLoaded() ? 116 : 94;
     }
 
-    public net.minecraft.client.renderer.Rect2i getJeiClickArea() {
-        return new net.minecraft.client.renderer.Rect2i(BURN_BAR_X, BURN_BAR_Y, BURN_BAR_W, BURN_BAR_H);
+    public Rect2i getJeiClickArea() {
+        return new Rect2i(BURN_BAR_X, BURN_BAR_Y, BURN_BAR_W, BURN_BAR_H);
     }
 
     private static final int DASH_X = 8;
@@ -234,11 +239,11 @@ public class AstralSpireControllerScreen extends AbstractContainerScreen<AstralS
         g.drawString(font, MultiblockGuiDraw.truncPx(font, coolTitle.getString(), 78),
                 dx + 6, topPos + COOLANT_TITLE_Y, multColor, false);
 
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductVoltaicAmount();
+        long bpAmt = SakuraServerConfig.getSpireByproductVoltaicAmount();
         if (bpAmt > 0L) {
             long bpThresh = Math.max(1_000L, menu.getByproductAeThreshold());
             double bpRatio = Math.min(1.0, AstralSpireEnergyFormat.ratio(
-                    menu.getByproductAeAccum(), java.math.BigInteger.valueOf(bpThresh)));
+                    menu.getByproductAeAccum(), BigInteger.valueOf(bpThresh)));
             String bpTxt = "⚡ " + AstralSpireEnergyFormat.format(menu.getByproductAeAccum())
                     + "/" + AstralSpireEnergyFormat.formatLong(bpThresh);
             MultiblockGuiDraw.drawGlossyBar(g, font, dx + 88, topPos + COOLANT_TITLE_Y - 1, 88, 10,
@@ -335,7 +340,7 @@ public class AstralSpireControllerScreen extends AbstractContainerScreen<AstralS
                 && MultiblockGuiDraw.isInside(mouseX, mouseY, getModelTabX(), getModelTabY(),
                 SakuraMachineScreen.IO_TAB_W, SakuraMachineScreen.IO_TAB_H)) {
             PacketDistributor.sendToServer(
-                    new com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload(menu.containerId));
+                    new ToggleMultiblockCustomModelPayload(menu.containerId));
             return true;
         }
         if (button == 0 && menu.hasDownloadUnit()
@@ -498,7 +503,7 @@ public class AstralSpireControllerScreen extends AbstractContainerScreen<AstralS
             return;
         }
 
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductVoltaicAmount();
+        long bpAmt = SakuraServerConfig.getSpireByproductVoltaicAmount();
         if (bpAmt > 0L && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + DASH_X + 88, topPos + COOLANT_TITLE_Y - 1, 88, 9)) {
             long bpThresh = Math.max(1_000L, menu.getByproductAeThreshold());
             g.renderComponentTooltip(font, List.of(
@@ -525,7 +530,7 @@ public class AstralSpireControllerScreen extends AbstractContainerScreen<AstralS
     private void renderCoolantTierTooltip(
             GuiGraphics g, int tierRank, String titleKey, int mb, ChatFormatting color, int mouseX, int mouseY
     ) {
-        var specs = com.sakurarina.sakuramemorial.multiblock.AstralSpireFuelHelper.getCoolantsForTier(tierRank);
+        var specs = AstralSpireFuelHelper.getCoolantsForTier(tierRank);
         String rateNote = "";
         if (!specs.isEmpty()) {
             var s = specs.getFirst();

@@ -17,6 +17,8 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache;
 
 /**
  * Isolated soft-dependency adapter for Powah Energizing Orb recipes (powah:energizing)
@@ -35,7 +37,7 @@ public final class PowahRecipeCompat {
             int maxParallel,
             MachineDynamicMatch.OutputSink sink
     ) {
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ENERGIZING_TYPE_ID.toString())) {
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ENERGIZING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<Ingredient> ingredients = new ArrayList<>();
@@ -97,8 +99,8 @@ public final class PowahRecipeCompat {
 
     public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
         List<SakuraJeiRecipe> results = new ArrayList<>();
-        Ingredient module = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.POWAH_ENERGIZING);
-        for (RecipeHolder<?> holder : com.sakurarina.sakuramemorial.recipe.GlobalRecipeSortCache.getSortedExternalRecipes(level, ENERGIZING_TYPE_ID.toString())) {
+        Ingredient module = ModuleRecipeGroups.ingredientOf(ModuleRecipeGroups.POWAH_ENERGIZING);
+        for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, ENERGIZING_TYPE_ID.toString())) {
             Recipe<?> recipe = holder.value();
             try {
                 List<SizedIngredient> inputs = new ArrayList<>();

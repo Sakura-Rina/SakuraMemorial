@@ -21,6 +21,9 @@ import net.minecraft.world.level.storage.loot.LootTable;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.block.ChessPromotionPedestalBlock;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.worldgen.ModLootTables;
 
 /**
  * Parameterized {@link StructureProcessor} shared by all four Alice in Wonderland landmarks.
@@ -65,7 +68,7 @@ public final class AliceWonderlandStructureProcessor extends StructureProcessor 
             if (info.state().isAir()) {
                 continue;
             }
-            if (info.state().is(com.sakurarina.sakuramemorial.block.ModBlocks.WONDERLAND_KEYHOLE_DOOR.get())) {
+            if (info.state().is(ModBlocks.WONDERLAND_KEYHOLE_DOOR.get())) {
                 keyholeDoors.add(info.pos());
             }
         }
@@ -75,8 +78,8 @@ public final class AliceWonderlandStructureProcessor extends StructureProcessor 
                 continue;
             }
             BlockState state = StructureProtectedBlock.markFromStructure(info.state());
-            if (state.is(com.sakurarina.sakuramemorial.block.ModBlocks.CHESS_PROMOTION_PEDESTAL.get())) {
-                state = state.setValue(com.sakurarina.sakuramemorial.block.ChessPromotionPedestalBlock.TRIAL_ACTIVE, true);
+            if (state.is(ModBlocks.CHESS_PROMOTION_PEDESTAL.get())) {
+                state = state.setValue(ChessPromotionPedestalBlock.TRIAL_ACTIVE, true);
             }
             CompoundTag nbt = info.nbt();
             if (state.is(Blocks.CHEST)) {
@@ -94,11 +97,11 @@ public final class AliceWonderlandStructureProcessor extends StructureProcessor 
                 if (nearKeyhole) {
                     String path = this.chestLoot.location().getPath();
                     if (path.contains("white_rabbit_house")) {
-                        loot = com.sakurarina.sakuramemorial.worldgen.ModLootTables.WHITE_RABBIT_KEYHOLE_VAULT_CHEST;
+                        loot = ModLootTables.WHITE_RABBIT_KEYHOLE_VAULT_CHEST;
                     } else if (path.contains("queen_croquet_palace")) {
-                        loot = com.sakurarina.sakuramemorial.worldgen.ModLootTables.QUEEN_KEYHOLE_VAULT_CHEST;
+                        loot = ModLootTables.QUEEN_KEYHOLE_VAULT_CHEST;
                     } else {
-                        loot = com.sakurarina.sakuramemorial.worldgen.ModLootTables.WONDERLAND_KEYHOLE_VAULT_CHEST;
+                        loot = ModLootTables.WONDERLAND_KEYHOLE_VAULT_CHEST;
                     }
                 }
                 nbt = StructureLootUtil.createLootTableChestNbt(nbt, loot, rand.nextLong());

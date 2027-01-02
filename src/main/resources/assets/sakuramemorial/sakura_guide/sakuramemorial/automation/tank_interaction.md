@@ -37,4 +37,4 @@ Every tank has a small **×** button underneath it:
 - **Click twice within 3 seconds** to confirm emptying, or
 - **Shift + Left-click** to clear immediately.
 
-> ⚠️ Cleared fluids **vanish forever and cannot be recovered**!
+> ⚠ Cleared fluids **vanish forever and cannot be recovered**!

@@ -23,6 +23,11 @@ import org.lwjgl.glfw.GLFW;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn adaptive {@code 356×286} <b>Somnium Planisphere Confirm-Order GUI</b>.
@@ -213,7 +218,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
     }
 
     private void commitAmountIfChanged() {
-        java.math.BigInteger parsedBig = parseAmountBig();
+        BigInteger parsedBig = parseAmountBig();
         String parsedStr = parsedBig.toString();
         if (!parsedStr.equals(lastSyncedAmtStr)) {
             lastSyncedAmtStr = parsedStr;
@@ -632,7 +637,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                     int ry = top + row * (REPORT_ROW_H + 1);
                     if (MultiblockGuiDraw.isInside(mouseX, mouseY, x + 4, ry, REPORT_W - 14, REPORT_ROW_H)) {
                         unfocusBoxes();
-                        java.math.BigInteger amtBig = parseAmountBig();
+                        BigInteger amtBig = parseAmountBig();
                         PacketDistributor.sendToServer(new SomniumCraftingPayloads.ControlOrderPayload(
                                 menu.containerId,
                                 SomniumCraftingPayloads.ControlOrderPayload.ACTION_SELECT_CRAFTABLE,
@@ -652,13 +657,13 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
             boolean targetFluid = isTargetFluid(s);
             long unitMul = targetFluid ? 1000L : 1L;
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 147, amtTop + 3, 21, 14)) {
-                java.math.BigInteger cur = parseAmountBig();
-                applyStepAmountBig(cur.multiply(java.math.BigInteger.TWO).max(java.math.BigInteger.valueOf(unitMul)));
+                BigInteger cur = parseAmountBig();
+                applyStepAmountBig(cur.multiply(BigInteger.TWO).max(BigInteger.valueOf(unitMul)));
                 return true;
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 170, amtTop + 3, 21, 14)) {
-                java.math.BigInteger cur = parseAmountBig();
-                applyStepAmountBig(cur.divide(java.math.BigInteger.TWO).max(java.math.BigInteger.ONE));
+                BigInteger cur = parseAmountBig();
+                applyStepAmountBig(cur.divide(BigInteger.TWO).max(BigInteger.ONE));
                 return true;
             }
             int qbw = 45;
@@ -668,13 +673,13 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
             int negRowY = amtTop + 34;
             for (int i = 0; i < QTY_STEPS.length; i++) {
                 int bx = qx0 + i * (qbw + qGap);
-                java.math.BigInteger delta = java.math.BigInteger.valueOf(QTY_STEPS[i] * unitMul);
+                BigInteger delta = BigInteger.valueOf(QTY_STEPS[i] * unitMul);
                 if (MultiblockGuiDraw.isInside(mouseX, mouseY, bx, posRowY, qbw, 12)) {
                     applyStepAmountBig(parseAmountBig().add(delta));
                     return true;
                 }
                 if (MultiblockGuiDraw.isInside(mouseX, mouseY, bx, negRowY, qbw, 12)) {
-                    applyStepAmountBig(parseAmountBig().subtract(delta).max(java.math.BigInteger.ONE));
+                    applyStepAmountBig(parseAmountBig().subtract(delta).max(BigInteger.ONE));
                     return true;
                 }
             }
@@ -689,7 +694,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 66, by, 54, 20)) {
                 unfocusBoxes();
                 sendSearchNow();
-                java.math.BigInteger amtBig = parseAmountBig();
+                BigInteger amtBig = parseAmountBig();
                 PacketDistributor.sendToServer(new SomniumCraftingPayloads.ControlOrderPayload(
                         menu.containerId, SomniumCraftingPayloads.ControlOrderPayload.ACTION_SET_AMOUNT, 0,
                         clampToLong(amtBig), "", amtBig.toString()));
@@ -700,7 +705,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 124, by, 102, 20)) {
                 unfocusBoxes();
-                java.math.BigInteger amtBig = parseAmountBig();
+                BigInteger amtBig = parseAmountBig();
                 PacketDistributor.sendToServer(new SomniumCraftingPayloads.ControlOrderPayload(
                         menu.containerId, SomniumCraftingPayloads.ControlOrderPayload.ACTION_TOGGLE_CYCLES, 0,
                         clampToLong(amtBig), "", amtBig.toString()));
@@ -715,7 +720,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
             if (s != null && s.hasTarget() && !s.simulation()
                     && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 280, by, 68, 20)) {
                 unfocusBoxes();
-                java.math.BigInteger amtBig = parseAmountBig();
+                BigInteger amtBig = parseAmountBig();
                 PacketDistributor.sendToServer(new SomniumCraftingPayloads.ControlOrderPayload(
                         menu.containerId, SomniumCraftingPayloads.ControlOrderPayload.ACTION_START_JOB, 0,
                         clampToLong(amtBig), "", amtBig.toString()));
@@ -769,7 +774,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                 return true;
             }
             if (amountBox != null && amountBox.isFocused()) {
-                java.math.BigInteger amtBig = parseAmountBig();
+                BigInteger amtBig = parseAmountBig();
                 lastSyncedAmtStr = amtBig.toString();
                 lastSyncedAmt = clampToLong(amtBig);
                 PacketDistributor.sendToServer(new SomniumCraftingPayloads.ControlOrderPayload(
@@ -820,17 +825,17 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         if (minecraft == null || minecraft.player == null || !ModList.get().isLoaded("jei")) {
             return;
         }
-        List<appeng.api.stacks.AEKey> missingKeys = new ArrayList<>();
+        List<AEKey> missingKeys = new ArrayList<>();
         for (var r : s.reportRows()) {
             if (r.missing() > 0L) {
-                appeng.api.stacks.AEKey k = r.key() != null ? r.key() : extractKeyFromIcon(r.icon());
+                AEKey k = r.key() != null ? r.key() : extractKeyFromIcon(r.icon());
                 if (k != null) {
                     missingKeys.add(k);
                 }
             }
         }
         if (missingKeys.isEmpty()) {
-            appeng.api.stacks.AEKey targetKey = extractKeyFromIcon(s.targetIcon());
+            AEKey targetKey = extractKeyFromIcon(s.targetIcon());
             if (targetKey != null) {
                 bookmarkKeyToJei(targetKey);
             } else {
@@ -841,8 +846,8 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         int added = 0;
         try {
             Class<?> pluginCls = Class.forName("com.sakurarina.sakuramemorial.compat.jei.SakuraMemorialJeiPlugin");
-            var method = pluginCls.getMethod("addBookmark", appeng.api.stacks.AEKey.class);
-            for (appeng.api.stacks.AEKey key : missingKeys) {
+            var method = pluginCls.getMethod("addBookmark", AEKey.class);
+            for (AEKey key : missingKeys) {
                 if (Boolean.TRUE.equals(method.invoke(null, key))) {
                     added++;
                 }
@@ -857,13 +862,13 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         );
     }
 
-    private void bookmarkKeyToJei(appeng.api.stacks.AEKey key) {
+    private void bookmarkKeyToJei(AEKey key) {
         if (key == null || minecraft == null || minecraft.player == null || !ModList.get().isLoaded("jei")) {
             return;
         }
         try {
             Class<?> pluginCls = Class.forName("com.sakurarina.sakuramemorial.compat.jei.SakuraMemorialJeiPlugin");
-            var method = pluginCls.getMethod("addBookmark", appeng.api.stacks.AEKey.class);
+            var method = pluginCls.getMethod("addBookmark", AEKey.class);
             boolean ok = Boolean.TRUE.equals(method.invoke(null, key));
             minecraft.player.displayClientMessage(
                     Component.translatable(ok
@@ -875,11 +880,11 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         }
     }
 
-    public record HoveredAeKey(appeng.api.stacks.AEKey key, net.minecraft.client.renderer.Rect2i area) {
+    public record HoveredAeKey(AEKey key, Rect2i area) {
     }
 
     @org.jetbrains.annotations.Nullable
-    public static appeng.api.stacks.AEKey extractKeyFromIcon(@org.jetbrains.annotations.Nullable ItemStack icon) {
+    public static AEKey extractKeyFromIcon(@org.jetbrains.annotations.Nullable ItemStack icon) {
         if (icon == null || icon.isEmpty()) {
             return null;
         }
@@ -887,7 +892,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         if (unwrapped != null && unwrapped.what() != null) {
             return unwrapped.what();
         }
-        return appeng.api.stacks.AEItemKey.of(icon);
+        return AEItemKey.of(icon);
     }
 
     @org.jetbrains.annotations.Nullable
@@ -901,7 +906,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
         if (s.hasTarget() && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + 195, amtTop + 2, 16, 16)) {
             var k = extractKeyFromIcon(s.targetIcon());
             if (k != null) {
-                return new HoveredAeKey(k, new net.minecraft.client.renderer.Rect2i(leftPos + 195, amtTop + 2, 16, 16));
+                return new HoveredAeKey(k, new Rect2i(leftPos + 195, amtTop + 2, 16, 16));
             }
         }
         int rx = leftPos + REPORT_X;
@@ -917,7 +922,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                     var item = list.get(idx);
                     var k = item.key() != null ? item.key() : extractKeyFromIcon(item.icon());
                     if (k != null) {
-                        return new HoveredAeKey(k, new net.minecraft.client.renderer.Rect2i(rx + 4, ry, REPORT_W - 14, REPORT_ROW_H));
+                        return new HoveredAeKey(k, new Rect2i(rx + 4, ry, REPORT_W - 14, REPORT_ROW_H));
                     }
                     return null;
                 }
@@ -935,7 +940,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                         var r = rows.get(idx);
                         var k = r.key() != null ? r.key() : extractKeyFromIcon(r.icon());
                         if (k != null) {
-                            return new HoveredAeKey(k, new net.minecraft.client.renderer.Rect2i(cx, ry, REPORT_CELL_W, REPORT_ROW_H));
+                            return new HoveredAeKey(k, new Rect2i(cx, ry, REPORT_CELL_W, REPORT_ROW_H));
                         }
                         return null;
                     }
@@ -954,7 +959,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                     var c = s.cycleRows().get(idx);
                     var k = c.anchorKey() != null ? c.anchorKey() : extractKeyFromIcon(c.anchorIcon());
                     if (k != null) {
-                        return new HoveredAeKey(k, new net.minecraft.client.renderer.Rect2i(cx + 4, cy, CYCLE_W - 12, CYCLE_CARD_H));
+                        return new HoveredAeKey(k, new Rect2i(cx + 4, cy, CYCLE_W - 12, CYCLE_CARD_H));
                     }
                     return null;
                 }
@@ -1125,8 +1130,8 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
 
     private String lastSyncedAmtStr = "";
 
-    private void applyStepAmountBig(java.math.BigInteger nextVal) {
-        java.math.BigInteger clamped = nextVal.max(java.math.BigInteger.ONE);
+    private void applyStepAmountBig(BigInteger nextVal) {
+        BigInteger clamped = nextVal.max(BigInteger.ONE);
         String rawStr = clamped.toString();
         savedAmountDraft = rawStr.length() > 16 ? fmtBigStr(rawStr, clampToLong(clamped)) : rawStr;
         lastSyncedAmtStr = rawStr;
@@ -1140,19 +1145,19 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                 lastSyncedAmt, "", rawStr));
     }
 
-    private java.math.BigInteger parseAmountBig() {
+    private BigInteger parseAmountBig() {
         String raw = amountBox != null ? amountBox.getValue() : "1";
         var opt = SakuraNumberParser.parseBigDecimal(raw, isTargetFluid(menu.getSnapshot()));
         if (opt.isEmpty()) {
-            return java.math.BigInteger.ONE;
+            return BigInteger.ONE;
         }
-        java.math.BigInteger bi = opt.get().setScale(0, java.math.RoundingMode.DOWN).toBigInteger();
-        return bi.signum() > 0 ? bi : java.math.BigInteger.ONE;
+        BigInteger bi = opt.get().setScale(0, RoundingMode.DOWN).toBigInteger();
+        return bi.signum() > 0 ? bi : BigInteger.ONE;
     }
 
-    private static long clampToLong(java.math.BigInteger bi) {
+    private static long clampToLong(BigInteger bi) {
         if (bi == null || bi.signum() <= 0) return 1L;
-        if (bi.compareTo(java.math.BigInteger.valueOf(Long.MAX_VALUE)) >= 0) return Long.MAX_VALUE;
+        if (bi.compareTo(BigInteger.valueOf(Long.MAX_VALUE)) >= 0) return Long.MAX_VALUE;
         return bi.longValueExact();
     }
 
@@ -1165,8 +1170,8 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                 return rawBig;
             }
             try {
-                java.math.BigInteger bi = new java.math.BigInteger(rawBig);
-                if (bi.equals(java.math.BigInteger.valueOf(InfiniteSupplyHelper.INFINITE_SENTINEL))) {
+                BigInteger bi = new BigInteger(rawBig);
+                if (bi.equals(BigInteger.valueOf(InfiniteSupplyHelper.INFINITE_SENTINEL))) {
                     return "∞";
                 }
                 return SomniumPlanisphereTier.formatBigAmount(bi);
@@ -1182,7 +1187,7 @@ public class SomniumCraftConfirmScreen extends AbstractContainerScreen<SomniumCr
                 return rawBig;
             }
             try {
-                return SomniumPlanisphereTier.formatPlanBytes(new java.math.BigInteger(rawBig));
+                return SomniumPlanisphereTier.formatPlanBytes(new BigInteger(rawBig));
             } catch (NumberFormatException ignored) {
             }
         }

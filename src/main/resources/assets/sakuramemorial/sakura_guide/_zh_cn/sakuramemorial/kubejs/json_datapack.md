@@ -19,7 +19,7 @@ navigation:
 > `         └─ raw_iron_double.json   ← 配方文件`  
 
 
-> ⚠️ Minecraft 1.21 的文件夹名称是 **`recipe`**（单数），不是 `recipes`。
+> ⚠ Minecraft 1.21 的文件夹名称是 **`recipe`**（单数），不是 `recipes`。
 
 ## 支持的 `type` 写法
 - **指定单方块机器（推荐）**：`type`：`sakuramemorial:<机器ID>`，例如 `sakuramemorial:sakura_calciner`、 `sakuramemorial:sakura_dreamweaver` ｜ 需要 `machine` 字段？：不需要

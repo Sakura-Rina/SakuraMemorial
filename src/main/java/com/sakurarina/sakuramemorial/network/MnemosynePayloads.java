@@ -28,6 +28,9 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import com.sakurarina.sakuramemorial.client.render.ClientBlockHighlight;
+import com.sakurarina.sakuramemorial.util.SakuraNumberParser;
+import java.math.RoundingMode;
 
 /**
  * All client/server network payloads for the <b>Mnemosyne Athenaeum</b> and its wide Omniterminal.
@@ -440,7 +443,7 @@ public final class MnemosynePayloads {
         public static void handle(HighlightBlockClient p, IPayloadContext ctx) {
             ctx.enqueueWork(() -> {
                 ResourceLocation dim = ResourceLocation.tryParse(p.dimension);
-                com.sakurarina.sakuramemorial.client.render.ClientBlockHighlight.highlight(p.pos, dim, 15_000L);
+                ClientBlockHighlight.highlight(p.pos, dim, 15_000L);
             });
         }
     }
@@ -533,9 +536,9 @@ public final class MnemosynePayloads {
                 if (sp.level().isLoaded(p.pos)
                         && sp.level().getBlockEntity(p.pos) instanceof MnemosyneAthenaeumUnitBlockEntity io) {
                     if (p.action == ACTION_SET_RATE) {
-                        var parsedOpt = com.sakurarina.sakuramemorial.util.SakuraNumberParser.parseBigDecimal(p.value, false);
+                        var parsedOpt = SakuraNumberParser.parseBigDecimal(p.value, false);
                         if (parsedOpt.isPresent()) {
-                            BigInteger val = parsedOpt.get().setScale(0, java.math.RoundingMode.DOWN).toBigInteger().max(BigInteger.ONE);
+                            BigInteger val = parsedOpt.get().setScale(0, RoundingMode.DOWN).toBigInteger().max(BigInteger.ONE);
                             io.setIoRatePerTickBig(val);
                         }
                     } else if (p.action == ACTION_TOGGLE_DIR) {
@@ -564,6 +567,7 @@ public final class MnemosynePayloads {
         public static final int ACTION_CONFIG_REQUEST_SLOT = 9;
         public static final int ACTION_CONFIG_QUANTUM_SLOT = 10;
         public static final int ACTION_CONFIG_QUANTUM_INPUT_RESERVE = 11;
+        public static final int ACTION_ADJUST_PRIORITY = 12;
 
         public static final Type<ConfigureUnit> TYPE =
                 new Type<>(ResourceLocation.fromNamespaceAndPath(SakuraMemorial.MOD_ID, "mnemosyne_cfg_unit"));
@@ -593,6 +597,17 @@ public final class MnemosynePayloads {
                     case ACTION_SET_PRIORITY -> {
                         var saved = MnemosyneStorageSavedData.get(sl.getServer());
                         saved.getOrCreate(unit.getOrCreateStorageId()).priority = p.intVal;
+                        saved.markDirty();
+                        if (unit.getOwnerCore() != null) {
+                            unit.getOwnerCore().markStructureDirty();
+                            IStorageProvider.requestUpdate(unit.getOwnerCore().getMainNode());
+                        }
+                    }
+                    case ACTION_ADJUST_PRIORITY -> {
+                        var saved = MnemosyneStorageSavedData.get(sl.getServer());
+                        var rec = saved.getOrCreate(unit.getOrCreateStorageId());
+                        long next = (long) rec.priority + (long) p.intVal;
+                        rec.priority = (int) Math.max(Integer.MIN_VALUE, Math.min(Integer.MAX_VALUE, next));
                         saved.markDirty();
                         if (unit.getOwnerCore() != null) {
                             unit.getOwnerCore().markStructureDirty();

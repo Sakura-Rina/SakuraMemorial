@@ -15,6 +15,12 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineMode;
+import com.sakurarina.sakuramemorial.machine.SakuraMachineType;
+import com.sakurarina.sakuramemorial.module.ModuleRecipeGroups;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.neoforge.common.crafting.SizedIngredient;
 
 /**
  * Reflection-isolated Mekanism: MoreMachine ({@code mekmm}) recipe adapter.
@@ -237,15 +243,15 @@ public final class MekmmRecipeCompat {
         return res instanceof ItemStack s ? s : ItemStack.EMPTY;
     }
 
-    public static List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> collectJeiRecipes(Level level) {
-        List<com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe> out = new ArrayList<>();
+    public static List<SakuraJeiRecipe> collectJeiRecipes(Level level) {
+        List<SakuraJeiRecipe> out = new ArrayList<>();
         // Mekmm Pressing (Pressing -> Polymerizer)
-        net.minecraft.world.item.crafting.Ingredient pressFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEKMM_PRESSING);
+        Ingredient pressFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEKMM_PRESSING);
         for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, PRESSING_TYPE_ID.toString())) {
             try {
                 Recipe<?> raw = holder.value();
-                List<net.neoforged.neoforge.common.crafting.SizedIngredient> ins = new ArrayList<>();
+                List<SizedIngredient> ins = new ArrayList<>();
                 Object ing1 = raw.getClass().getMethod("getFirstInput").invoke(raw);
                 Object ing2 = raw.getClass().getMethod("getSecondInput").invoke(raw);
                 Object ing3 = raw.getClass().getMethod("getThirdInput").invoke(raw);
@@ -261,9 +267,9 @@ public final class MekmmRecipeCompat {
                 Object outObj = raw.getClass().getMethod("getOutput", ItemStack.class, ItemStack.class, ItemStack.class)
                         .invoke(raw, repMain, repExtra, repSecond);
                 if (outObj instanceof ItemStack res && !res.isEmpty()) {
-                    out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_POLYMERIZER,
-                            com.sakurarina.sakuramemorial.machine.SakuraMachineMode.POLYMERIZE,
+                    out.add(new SakuraJeiRecipe(
+                            SakuraMachineType.SAKURA_POLYMERIZER,
+                            SakuraMachineMode.POLYMERIZE,
                             pressFn, Optional.empty(), ins, Optional.empty(), List.of(res.copy()), Optional.empty(),
                             1600.0, 60, null, null
                     ).withRecipeId(holder.id()));
@@ -272,8 +278,8 @@ public final class MekmmRecipeCompat {
             }
         }
         // Mekmm Recycling (with output chance -> Disintegrator)
-        net.minecraft.world.item.crafting.Ingredient recycleFn = com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.ingredientOf(
-                com.sakurarina.sakuramemorial.module.ModuleRecipeGroups.MEKMM_RECYCLING);
+        Ingredient recycleFn = ModuleRecipeGroups.ingredientOf(
+                ModuleRecipeGroups.MEKMM_RECYCLING);
         for (RecipeHolder<?> holder : GlobalRecipeSortCache.getSortedExternalRecipes(level, RECYCLING_TYPE_ID.toString())) {
             try {
                 Recipe<?> raw = holder.value();
@@ -291,9 +297,9 @@ public final class MekmmRecipeCompat {
                 if (maxOutObj instanceof ItemStack maxOut && !maxOut.isEmpty()) {
                     float ch = chanceObj instanceof Number n ? n.floatValue() : 1.0F;
                     if (ch > 0.0F) {
-                        out.add(new com.sakurarina.sakuramemorial.compat.jei.SakuraJeiRecipe(
-                                com.sakurarina.sakuramemorial.machine.SakuraMachineType.SAKURA_DISINTEGRATOR,
-                                com.sakurarina.sakuramemorial.machine.SakuraMachineMode.CRUSHING,
+                        out.add(new SakuraJeiRecipe(
+                                SakuraMachineType.SAKURA_DISINTEGRATOR,
+                                SakuraMachineMode.CRUSHING,
                                 recycleFn, Optional.empty(),
                                 List.of(extractSizedIngredient(inIng, repIn)),
                                 Optional.empty(), List.of(maxOut.copy()), Optional.empty(),
@@ -307,17 +313,17 @@ public final class MekmmRecipeCompat {
         return out;
     }
 
-    private static net.neoforged.neoforge.common.crafting.SizedIngredient extractSizedIngredient(Object ing, ItemStack fallback) {
+    private static SizedIngredient extractSizedIngredient(Object ing, ItemStack fallback) {
         if (ing != null) {
             try {
                 Object inner = ing.getClass().getMethod("ingredient").invoke(ing);
-                if (inner instanceof net.neoforged.neoforge.common.crafting.SizedIngredient si) {
+                if (inner instanceof SizedIngredient si) {
                     return si;
                 }
             } catch (Throwable ignored) {
             }
         }
-        return net.neoforged.neoforge.common.crafting.SizedIngredient.of(fallback.getItem(), Math.max(1, fallback.getCount()));
+        return SizedIngredient.of(fallback.getItem(), Math.max(1, fallback.getCount()));
     }
 
     private static ItemStack firstItemRep(Object ing) {

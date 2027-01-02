@@ -13,6 +13,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.util.SakuraNumberParser;
 
 /**
  * Server -&gt; Client telemetry payload synchronizing the enlarged <b>Somnium Planisphere Controller</b>
@@ -69,8 +70,8 @@ public record SyncSomniumPlanisphereGuiPayload(
             buf.writeBoolean(suspended);
             buf.writeBoolean(cantStoreItems);
             buf.writeBoolean(cyclic);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(targetAmountBig, 16000), 16384);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(allocatedBytesBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(targetAmountBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(allocatedBytesBig, 16000), 16384);
         }
 
         public static SubCpuEntry read(RegistryFriendlyByteBuf buf) {
@@ -106,9 +107,9 @@ public record SyncSomniumPlanisphereGuiPayload(
             buf.writeVarLong(stored);
             buf.writeVarLong(active);
             buf.writeVarLong(pending);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(storedBig, 16000), 16384);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(activeBig, 16000), 16384);
-            buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(pendingBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(storedBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(activeBig, 16000), 16384);
+            buf.writeUtf(SakuraNumberParser.compactBigSyncStr(pendingBig, 16000), 16384);
         }
 
         public static StatusItemEntry read(RegistryFriendlyByteBuf buf) {
@@ -135,8 +136,8 @@ public record SyncSomniumPlanisphereGuiPayload(
         buf.writeVarInt(p.containerId);
         buf.writeBoolean(p.formed);
         buf.writeBoolean(p.online);
-        buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(p.totalStorageBytesStr, 16000), 16384);
-        buf.writeUtf(com.sakurarina.sakuramemorial.util.SakuraNumberParser.compactBigSyncStr(p.usedStorageBytesStr, 16000), 16384);
+        buf.writeUtf(SakuraNumberParser.compactBigSyncStr(p.totalStorageBytesStr, 16000), 16384);
+        buf.writeUtf(SakuraNumberParser.compactBigSyncStr(p.usedStorageBytesStr, 16000), 16384);
         buf.writeBoolean(p.infiniteStorage);
         buf.writeBoolean(p.genesisStorage);
         buf.writeVarInt(p.highestStorageTierRank);

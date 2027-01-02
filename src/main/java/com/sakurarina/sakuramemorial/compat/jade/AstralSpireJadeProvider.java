@@ -23,6 +23,8 @@ import snownee.jade.api.ui.IElementHelper;
 
 import java.math.BigInteger;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
 
 /**
  * Jade tooltip provider for the Astral Convergence Spire Controller and ALL tower functional units
@@ -67,13 +69,13 @@ public enum AstralSpireJadeProvider implements IBlockComponentProvider, IServerD
                 data.putString("UnitFluidName", fs.getHoverName().getString());
                 data.putInt("UnitFluidAmount", fs.getAmount());
             } else if (unit.getChemicalHandler() != null
-                    && !unit.getChemicalHandler().isTankEmpty(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.INPUT_TANK)) {
+                    && !unit.getChemicalHandler().isTankEmpty(IPhasorChemicalHandler.INPUT_TANK)) {
                 var chem = unit.getChemicalHandler();
-                Component cname = chem.getChemicalDisplayName(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.INPUT_TANK);
+                Component cname = chem.getChemicalDisplayName(IPhasorChemicalHandler.INPUT_TANK);
                 if (cname != null) {
                     data.putString("UnitFluidName", cname.getString());
                     data.putInt("UnitFluidAmount", (int) Math.min(Integer.MAX_VALUE,
-                            chem.getChemicalAmount(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.INPUT_TANK)));
+                            chem.getChemicalAmount(IPhasorChemicalHandler.INPUT_TANK)));
                 }
             } else if (unit.hasSolidCoolantStored()) {
                 var first = unit.getFirstSolidCoolantStack();
@@ -85,13 +87,13 @@ public enum AstralSpireJadeProvider implements IBlockComponentProvider, IServerD
                 data.putString("UnitByproductName", bp.getHoverName().getString());
                 data.putInt("UnitByproductAmount", bp.getAmount());
             } else if (unit.getChemicalHandler() != null
-                    && !unit.getChemicalHandler().isTankEmpty(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.OUTPUT_TANK)) {
+                    && !unit.getChemicalHandler().isTankEmpty(IPhasorChemicalHandler.OUTPUT_TANK)) {
                 var chem = unit.getChemicalHandler();
-                Component cname = chem.getChemicalDisplayName(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.OUTPUT_TANK);
+                Component cname = chem.getChemicalDisplayName(IPhasorChemicalHandler.OUTPUT_TANK);
                 if (cname != null) {
                     data.putString("UnitByproductName", cname.getString());
                     data.putInt("UnitByproductAmount", (int) Math.min(Integer.MAX_VALUE,
-                            chem.getChemicalAmount(com.sakurarina.sakuramemorial.compat.mekanism.IPhasorChemicalHandler.OUTPUT_TANK)));
+                            chem.getChemicalAmount(IPhasorChemicalHandler.OUTPUT_TANK)));
                 }
             }
         }
@@ -112,9 +114,9 @@ public enum AstralSpireJadeProvider implements IBlockComponentProvider, IServerD
                 data.putBoolean("FeInfinite", ctrl.isFeInfinite());
                 data.putString("ByproductAeAccum", ctrl.getGeneratedAeByproductAccumulator().toString());
                 data.putLong("ByproductAeThreshold",
-                        Math.max(1_000L, com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductAeThreshold()));
+                        Math.max(1_000L, SakuraServerConfig.getSpireByproductAeThreshold()));
                 data.putLong("ByproductVoltaicAmt",
-                        com.sakurarina.sakuramemorial.config.SakuraServerConfig.getSpireByproductVoltaicAmount());
+                        SakuraServerConfig.getSpireByproductVoltaicAmount());
             } else if (ctrl.getLastFailureReason() != null) {
                 data.putString("FailReason", ctrl.getLastFailureReason().getString());
             }

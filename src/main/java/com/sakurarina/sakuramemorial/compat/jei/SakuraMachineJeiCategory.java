@@ -32,6 +32,15 @@ import net.neoforged.neoforge.fluids.crafting.SizedFluidIngredient;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import appeng.api.stacks.AEFluidKey;
+import appeng.api.stacks.AEKey;
+import com.sakurarina.sakuramemorial.machine.MachineUpgradeStats;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 
 /**
  * JEI recipe category for each recipe-bearing {@link SakuraMachineType}.
@@ -56,16 +65,16 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
                 return;
             }
             RenderSystem.enableDepthTest();
-            var mc = net.minecraft.client.Minecraft.getInstance();
-            var font = net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.of(ingredient)
-                    .getFont(ingredient, net.neoforged.neoforge.client.extensions.common.IClientItemExtensions.FontContext.ITEM_COUNT);
+            var mc = Minecraft.getInstance();
+            var font = IClientItemExtensions.of(ingredient)
+                    .getFont(ingredient, IClientItemExtensions.FontContext.ITEM_COUNT);
             if (font == null) {
                 font = mc.font;
             }
             guiGraphics.renderFakeItem(ingredient, 0, 0);
             if (ingredient.getCount() > 99) {
                 guiGraphics.renderItemDecorations(font, ingredient, 0, 0, "");
-                String compact = com.sakurarina.sakuramemorial.machine.MachineUpgradeStats
+                String compact = MachineUpgradeStats
                         .formatCompactNumber(ingredient.getCount());
                 guiGraphics.pose().pushPose();
                 guiGraphics.pose().translate(0.0F, 0.0F, 200.0F);
@@ -85,9 +94,9 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
         public void getTooltip(
                 mezz.jei.api.gui.builder.ITooltipBuilder tooltip,
                 ItemStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @org.jetbrains.annotations.Nullable net.minecraft.world.entity.player.Player player,
-                net.minecraft.world.item.TooltipFlag tooltipFlag
+                Item.TooltipContext tooltipContext,
+                @org.jetbrains.annotations.Nullable Player player,
+                TooltipFlag tooltipFlag
         ) {
             tooltip.addAll(ingredient.getTooltipLines(tooltipContext, player, tooltipFlag));
         }
@@ -95,19 +104,19 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
         @Override
         public List<Component> getTooltip(
                 ItemStack ingredient,
-                net.minecraft.world.item.Item.TooltipContext tooltipContext,
-                @org.jetbrains.annotations.Nullable net.minecraft.world.entity.player.Player player,
-                net.minecraft.world.item.TooltipFlag tooltipFlag
+                Item.TooltipContext tooltipContext,
+                @org.jetbrains.annotations.Nullable Player player,
+                TooltipFlag tooltipFlag
         ) {
             return ingredient.getTooltipLines(tooltipContext, player, tooltipFlag);
         }
 
         @Override
         @SuppressWarnings({"all", "removal"})
-        public List<Component> getTooltip(ItemStack ingredient, net.minecraft.world.item.TooltipFlag tooltipFlag) {
-            var mc = net.minecraft.client.Minecraft.getInstance();
+        public List<Component> getTooltip(ItemStack ingredient, TooltipFlag tooltipFlag) {
+            var mc = Minecraft.getInstance();
             return ingredient.getTooltipLines(
-                    net.minecraft.world.item.Item.TooltipContext.of(mc.level),
+                    Item.TooltipContext.of(mc.level),
                     mc.player,
                     tooltipFlag
             );
@@ -236,7 +245,7 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
                                     tooltip.add(Component.translatable("gui.sakuramemorial.exact_count",
                                             String.format(Locale.ROOT, "%,d", keyStack.amount()))
                                             .withStyle(ChatFormatting.AQUA)));
-                } else if (keyStack.what() instanceof appeng.api.stacks.AEFluidKey fluidKey) {
+                } else if (keyStack.what() instanceof AEFluidKey fluidKey) {
                     int amt = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, keyStack.amount()));
                     builder.addSlot(RecipeIngredientRole.INPUT, gx, gy)
                             .setFluidRenderer(amt, false, 16, 16)
@@ -377,7 +386,7 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
                                         tooltip.add(Component.translatable("gui.sakuramemorial.exact_count",
                                                 String.format(Locale.ROOT, "%,d", keyStack.amount()))
                                                 .withStyle(ChatFormatting.AQUA)));
-                    } else if (keyStack.what() instanceof appeng.api.stacks.AEFluidKey fluidKey) {
+                    } else if (keyStack.what() instanceof AEFluidKey fluidKey) {
                         int amt = (int) Math.max(1L, Math.min(Integer.MAX_VALUE, keyStack.amount()));
                         builder.addSlot(RecipeIngredientRole.OUTPUT, gx, gy)
                                 .setFluidRenderer(amt, false, 16, 16)
@@ -494,7 +503,7 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
 
         // 4. Generic AEKey icon (fallback for non-SakuraMemorialKey AEKeys) + exact/mB numeric overlays on Dreamweaver slots
         if (machineType.hasGenericKeySlots()) {
-            var mc = net.minecraft.client.Minecraft.getInstance();
+            var mc = Minecraft.getInstance();
             var font = mc.font;
             List<GenericStack> keyIns = recipe.allGenericKeyInputs();
             int baseInX = machineType.getGenericKeyInX();
@@ -578,12 +587,12 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
         }
         long amt = keyStack.amount();
         return amt >= 10_000L
-                ? com.sakurarina.sakuramemorial.machine.MachineUpgradeStats.formatCompactNumber(amt)
+                ? MachineUpgradeStats.formatCompactNumber(amt)
                 : Long.toString(amt);
     }
 
-    private static boolean isMbKey(appeng.api.stacks.AEKey key) {
-        if (key instanceof appeng.api.stacks.AEFluidKey) {
+    private static boolean isMbKey(AEKey key) {
+        if (key instanceof AEFluidKey) {
             return true;
         }
         String clsName = key.getClass().getName();
@@ -602,7 +611,7 @@ public class SakuraMachineJeiCategory implements IRecipeCategory<SakuraJeiRecipe
         return amount + "mB";
     }
 
-    private static void drawCompactLabel(GuiGraphics guiGraphics, net.minecraft.client.gui.Font font, int sx, int sy, String label) {
+    private static void drawCompactLabel(GuiGraphics guiGraphics, Font font, int sx, int sy, String label) {
         guiGraphics.pose().pushPose();
         guiGraphics.pose().translate(0.0F, 0.0F, 200.0F);
         float scale = 0.5F;

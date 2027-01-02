@@ -16,6 +16,12 @@ import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.math.BigInteger;
 import java.util.List;
+import appeng.api.client.AEKeyRendering;
+import appeng.api.stacks.GenericStack;
+import com.sakurarina.sakuramemorial.config.SakuraServerConfig;
+import com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload;
+import java.util.ArrayList;
+import net.minecraft.client.renderer.Rect2i;
 
 /**
  * Redrawn Frosted Glacier-Crystal telemetry GUI for the <b>Permafrost Pantheon Core</b> ({@code 296×236}).
@@ -43,7 +49,7 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
     private static final int ROW_H = 18;
 
     private static boolean isByproductEnabled() {
-        return com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductDevotionAmount() > 0L;
+        return SakuraServerConfig.getPantheonByproductDevotionAmount() > 0L;
     }
 
     private static int energyWellH() {
@@ -69,12 +75,12 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
     public int getWingHeight() { return GuideMeBridge.isLoaded() ? 116 : 94; }
 
     @org.jetbrains.annotations.Nullable
-    public net.minecraft.client.renderer.Rect2i getReservePopupRect() {
+    public Rect2i getReservePopupRect() {
         return reservePopup != null ? reservePopup.getBoundsRect() : null;
     }
 
-    public net.minecraft.client.renderer.Rect2i getJeiClickArea() {
-        return new net.minecraft.client.renderer.Rect2i(BODY_X + 4, listY() + 2, 130, 12);
+    public Rect2i getJeiClickArea() {
+        return new Rect2i(BODY_X + 4, listY() + 2, 130, 12);
     }
 
     private ReserveEnergyPopup reservePopup;
@@ -313,7 +319,7 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
         }
 
         // Mortal Devotion byproduct progress bar (cleanly sized at 14px inside energyWellH=54)
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductDevotionAmount();
+        long bpAmt = SakuraServerConfig.getPantheonByproductDevotionAmount();
         if (bpAmt > 0L) {
             int bpInt = Math.max(1, menu.getByproductCraftInterval());
             double bpRatio = Math.min(1.0, AstralSpireEnergyFormat.ratio(
@@ -362,9 +368,9 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
             }
 
             if (!task.displayIcon().isEmpty()) {
-                appeng.api.stacks.GenericStack unwrapped = appeng.api.stacks.GenericStack.unwrapItemStack(task.displayIcon());
+                GenericStack unwrapped = GenericStack.unwrapItemStack(task.displayIcon());
                 if (unwrapped != null && unwrapped.what() != null && minecraft != null) {
-                    appeng.api.client.AEKeyRendering.drawInGui(minecraft, g, x + 6, ry + 1, unwrapped.what());
+                    AEKeyRendering.drawInGui(minecraft, g, x + 6, ry + 1, unwrapped.what());
                 } else {
                     g.renderFakeItem(task.displayIcon(), x + 6, ry + 1);
                 }
@@ -432,7 +438,7 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabModelY(), sz, sz)) {
                 PacketDistributor.sendToServer(
-                        new com.sakurarina.sakuramemorial.network.ToggleMultiblockCustomModelPayload(menu.containerId));
+                        new ToggleMultiblockCustomModelPayload(menu.containerId));
                 return true;
             }
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, tx, topPos + tabReserveY(), sz, sz) && reservePopup != null) {
@@ -587,7 +593,7 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
             return;
         }
 
-        long bpAmt = com.sakurarina.sakuramemorial.config.SakuraServerConfig.getPantheonByproductDevotionAmount();
+        long bpAmt = SakuraServerConfig.getPantheonByproductDevotionAmount();
         if (bpAmt > 0L && MultiblockGuiDraw.isInside(mouseX, mouseY, leftPos + ENERGY_BAR_X, topPos + ENERGY_BAR_Y + ENERGY_BAR_H + 3, ENERGY_BAR_W, BYPRODUCT_BAR_H)) {
             int bpInt = Math.max(1, menu.getByproductCraftInterval());
             g.renderComponentTooltip(font, List.of(
@@ -610,7 +616,7 @@ public class PermafrostPantheonControllerScreen extends AbstractContainerScreen<
             int ry = listTop + row * (ROW_H + 1);
             if (MultiblockGuiDraw.isInside(mouseX, mouseY, x + 4, ry, BODY_W - 14, ROW_H)) {
                 var t = tasks.get(idx);
-                java.util.List<Component> lines = new java.util.ArrayList<>();
+                List<Component> lines = new ArrayList<>();
                 lines.add(Component.literal(t.displayName()).withStyle(ChatFormatting.AQUA));
                 lines.add(Component.literal((t.fromPattern() ? "[AE] " : "[I/O] ") + "×" + t.parallelCountStr()
                         + "  (" + t.progressTicks() + " / " + t.totalTicks() + " t)").withStyle(ChatFormatting.GRAY));

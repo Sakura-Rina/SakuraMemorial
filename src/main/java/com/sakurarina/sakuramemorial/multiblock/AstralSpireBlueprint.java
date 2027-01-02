@@ -24,6 +24,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock;
+import java.util.function.BiConsumer;
 
 /**
  * Canonical 4-direction rotatable multiblock blueprint and runtime validator for the endgame landmark
@@ -35,7 +37,7 @@ import java.util.Set;
  *   <li>1F Central Star-Abyss Control Monolith ({@code cz=6, cx=-1..+1, ty=2..4}): Controller at {@code (0, 3, 6)}
  *       surrounded by 8 interchangeable core functional slots (Link / Anchor / Upload / Download / Coolant / Blank).</li>
  *   <li>1F Four-Quadrant Vaulted Capacitor &amp; Fuel Cloisters ({@code 4 × 2 × 10×3 = 240} shared slots):
- *       AE/FE Energy Cells, Solid/Fluid/Chemical Fuel Units, or Blank Units — 100% ground-walkable without flying!</li>
+ *       AE/FE Energy Cells, Solid/Fluid/Chemical Fuel Units, or Blank Units — ground-walkable across 1F.</li>
  *   <li>4 sweeping inward-curving Halberd Confinement Pillars with Sakura-Cyan Riuri conduits cradling a
  *       mid-atrium Golden Dyson Astrolabe Star ({@code ty=36}) and an apex Black Solar-Eclipse &amp; Corona Crown ({@code ty=75}).</li>
  * </ul>
@@ -64,7 +66,7 @@ public final class AstralSpireBlueprint {
     /** Template Z of the controller along the sanctuary axis (facing -Z across the Sunken Star-Abyss Forge Pit). */
     public static final int CONTROLLER_CZ = 6;
 
-    /** Preserved pre-rework 25×59×25 rocket origin used strictly by Dreamwand one-click dismantle. */
+    /** Legacy 25×59×25 layout controller origin retained for Dreamwand dismantle compatibility. */
     private static final int OLD_V1_CONTROLLER_TY = 33;
     private static final int OLD_V1_CONTROLLER_CZ = 7;
 
@@ -170,7 +172,7 @@ public final class AstralSpireBlueprint {
     }
 
     /**
-     * Preserved pre-rework 25×59×25 rocket blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 25×59×25 layout blueprint retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV1RocketBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV1RocketBlueprint;
@@ -187,7 +189,7 @@ public final class AstralSpireBlueprint {
     }
 
     /**
-     * Preserved v2 draft 47x80x47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47x80x47 layout blueprint (variant 1) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV2DraftBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV2DraftBlueprint;
@@ -204,7 +206,7 @@ public final class AstralSpireBlueprint {
     }
 
     /**
-     * Preserved v3 47x80x47 blueprint (pre-24-casing/3A/4A/skylight update) used strictly by Dreamwand one-click dismantle.
+     * Legacy 47x80x47 layout blueprint (variant 2) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV3SpireBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV3SpireBlueprint;
@@ -324,7 +326,7 @@ public final class AstralSpireBlueprint {
     }
 
     private static void putLine6(
-            java.util.function.BiConsumer<int[], Block> putBlock,
+            BiConsumer<int[], Block> putBlock,
             int x0, int y0, int z0,
             int x1, int y1, int z1,
             Block blk
@@ -413,9 +415,9 @@ public final class AstralSpireBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("astral_convergence_spire");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // SECTION 1: GROUND FOUNDATION (ty = 0)
@@ -433,7 +435,7 @@ public final class AstralSpireBlueprint {
             }
         }
 
-        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, 0 glass!) & 4 CARDINAL 2-STEP PORTALS
+        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, solid paving) & 4 CARDINAL 2-STEP PORTALS
         for (int cx = -19; cx <= 19; cx++) {
             for (int cz = -19; cz <= 19; cz++) {
                 int ax = Math.abs(cx);
@@ -492,7 +494,7 @@ public final class AstralSpireBlueprint {
                     putBlock.accept(new int[]{x, 1, z}, w == 0 ? enlightenedAstral : (Math.abs(w) == 3 ? astralBlock : smoothQuartz));
                 }
             }
-            // Portal Jamb Piers (4A: full ty = 0..8 across dist = 19..21, zero step-down notch!)
+            // Portal Jamb Piers (full ty = 0..8 across dist = 19..21)
             for (int s : new int[]{-4, 4}) {
                 for (int dist = 19; dist <= 21; dist++) {
                     int x = dx * dist + px * s;
@@ -508,7 +510,7 @@ public final class AstralSpireBlueprint {
                     }
                 }
             }
-            // Grand Portal Arch Hood strictly at dist = 20..21 (1:1 aligned with 3D hood!)
+            // Grand Portal Arch Hood at dist = 20..21 (aligned with 3D hood)
             for (int dist = 20; dist <= 21; dist++) {
                 for (int w = -4; w <= 4; w++) {
                     int x = dx * dist + px * w;
@@ -592,7 +594,7 @@ public final class AstralSpireBlueprint {
                     putBlock.accept(new int[]{sx * d, 5, sz * 14}, smoothQuartz);
                     putBlock.accept(new int[]{sx * d, 6, sz * 14}, d % 3 == 2 ? enlightenedAstral : casing);
                 }
-                // Single-layer cloister roof at ty = 7 (zero floating ty = 8 blocks!)
+                // Single-layer cloister roof at ty = 7
                 for (int ax = 5; ax <= 19; ax++) {
                     for (int az = 5; az <= 19; az++) {
                         if (ax + az > 35) continue;
@@ -621,7 +623,7 @@ public final class AstralSpireBlueprint {
         // SECTION 5: FOUR INWARD-CURVING HALBERD PILLARS + DYSON COLLAR + ECLIPSE CROWN (ty = 1..79)
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
-                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 35 -> zero conflict with d=6..15 slots!)
+                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 35, clear of d=6..15 slots)
                 for (int ty = 1; ty <= 8; ty++) {
                     for (int ax = 16; ax <= 18; ax++) {
                         for (int az = 16; az <= 18; az++) {
@@ -648,7 +650,7 @@ public final class AstralSpireBlueprint {
                         putBlock.accept(new int[]{sx * ax, 10, sz * az}, blk);
                     }
                 }
-                // Main Sweeping Halberd Pillar following shared analytical halberdD(y) (6-connected, NO putLine6!)
+                // Main Sweeping Halberd Pillar following analytical halberdD(y) (6-connected)
                 int dPrev = 15;
                 for (int ty = 11; ty <= 57; ty++) {
                     double dExact = halberdD(ty + 0.5);
@@ -672,7 +674,7 @@ public final class AstralSpireBlueprint {
                     }
                     dPrev = d;
                 }
-                // Outer Halberd Wing-Blade Fin (ty = 31..49, clean 6-connected staircase, NO putLine6!)
+                // Outer Halberd Wing-Blade Fin (ty = 31..49, 6-connected staircase)
                 for (int ty = 31; ty <= 33; ty++) {
                     putBlock.accept(new int[]{sx * 12, ty, sz * 12}, skyStoneBrick);
                 }
@@ -689,7 +691,7 @@ public final class AstralSpireBlueprint {
                     putBlock.accept(new int[]{sx * 14, ty, sz * 14},
                             ty >= 48 ? enlightenedAstral : (ty % 2 == 0 ? smoothQuartz : skyStoneBrick));
                 }
-                // 3A: S-curve Golden Cradle Prongs (ty = 59..77) following analytical cradleD(y)
+                // S-curve Golden Cradle Prongs (ty = 59..77) following analytical cradleD(y)
                 int cPrev = 3;
                 for (int ty = 59; ty <= 77; ty++) {
                     int d = (int) Math.round(cradleD(ty + 0.5));
@@ -893,9 +895,9 @@ public final class AstralSpireBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("astral_convergence_spire");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // SECTION 1: GROUND FOUNDATION (ty = 0)
@@ -921,7 +923,7 @@ public final class AstralSpireBlueprint {
             }
         }
 
-        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, 0 glass!) & 4 CARDINAL 2-STEP PORTALS
+        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, solid paving) & 4 CARDINAL 2-STEP PORTALS
         for (int cx = -19; cx <= 19; cx++) {
             for (int cz = -19; cz <= 19; cz++) {
                 int ax = Math.abs(cx);
@@ -1003,7 +1005,7 @@ public final class AstralSpireBlueprint {
                     }
                 }
             }
-            // Grand Portal Arch Hood strictly at dist = 20..21 (1:1 aligned with 3D hood!)
+            // Grand Portal Arch Hood at dist = 20..21 (aligned with 3D hood)
             for (int dist = 20; dist <= 21; dist++) {
                 for (int w = -4; w <= 4; w++) {
                     int x = dx * dist + px * w;
@@ -1087,7 +1089,7 @@ public final class AstralSpireBlueprint {
                     putBlock.accept(new int[]{sx * d, 5, sz * 14}, smoothQuartz);
                     putBlock.accept(new int[]{sx * d, 6, sz * 14}, d % 3 == 2 ? enlightenedAstral : casing);
                 }
-                // Single-layer cloister roof at ty = 7 (zero floating ty = 8 blocks!)
+                // Single-layer cloister roof at ty = 7
                 for (int ax = 5; ax <= 19; ax++) {
                     for (int az = 5; az <= 19; az++) {
                         if (ax + az > 35) continue;
@@ -1116,7 +1118,7 @@ public final class AstralSpireBlueprint {
         // SECTION 5: FOUR INWARD-CURVING HALBERD PILLARS + DYSON COLLAR + ECLIPSE CROWN (ty = 1..79)
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
-                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 35 -> zero conflict with d=6..15 slots!)
+                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 35, clear of d=6..15 slots)
                 for (int ty = 1; ty <= 8; ty++) {
                     for (int ax = 16; ax <= 18; ax++) {
                         for (int az = 16; az <= 18; az++) {
@@ -1143,7 +1145,7 @@ public final class AstralSpireBlueprint {
                         putBlock.accept(new int[]{sx * ax, 10, sz * az}, blk);
                     }
                 }
-                // Main Sweeping Halberd Pillar following shared analytical halberdD(y) (6-connected, NO putLine6!)
+                // Main Sweeping Halberd Pillar following analytical halberdD(y) (6-connected)
                 int dPrev = 15;
                 for (int ty = 11; ty <= 57; ty++) {
                     double dExact = halberdD(ty + 0.5);
@@ -1167,7 +1169,7 @@ public final class AstralSpireBlueprint {
                     }
                     dPrev = d;
                 }
-                // Outer Halberd Wing-Blade Fin (ty = 31..49, clean 6-connected staircase, NO putLine6!)
+                // Outer Halberd Wing-Blade Fin (ty = 31..49, 6-connected staircase)
                 for (int ty = 31; ty <= 33; ty++) {
                     putBlock.accept(new int[]{sx * 12, ty, sz * 12}, skyStoneBrick);
                 }
@@ -1383,9 +1385,9 @@ public final class AstralSpireBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("astral_convergence_spire");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // SECTION 1: GROUND FOUNDATION (ty = 0)
@@ -1411,7 +1413,7 @@ public final class AstralSpireBlueprint {
             }
         }
 
-        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, 0 glass!) & 4 CARDINAL 2-STEP PORTALS
+        // SECTION 2: WALKABLE STAR-COMPASS PLAZA (ty = 1, solid paving) & 4 CARDINAL 2-STEP PORTALS
         for (int cx = -19; cx <= 19; cx++) {
             for (int cz = -19; cz <= 19; cz++) {
                 int ax = Math.abs(cx);
@@ -1592,7 +1594,7 @@ public final class AstralSpireBlueprint {
         // SECTION 5: FOUR INWARD-CURVING HALBERD PILLARS + DYSON COLLAR + ECLIPSE CROWN (ty = 1..79)
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
-                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 34 -> zero conflict with d=6..15 slots!)
+                // Grounded Corner Bastion Base (ax, az in {16,17,18}, ax+az <= 34, clear of d=6..15 slots)
                 for (int ty = 1; ty <= 8; ty++) {
                     for (int ax = 16; ax <= 18; ax++) {
                         for (int az = 16; az <= 18; az++) {
@@ -1859,9 +1861,9 @@ public final class AstralSpireBlueprint {
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("astral_convergence_spire");
 
         // Helper lambdas converting centered rocket coords (cx, ty, cz) -> controller-relative (dx, dy, dz)
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - OLD_V1_CONTROLLER_TY, c[2] - OLD_V1_CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - OLD_V1_CONTROLLER_TY, c[2] - OLD_V1_CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
@@ -2076,7 +2078,7 @@ public final class AstralSpireBlueprint {
                             putBlock.accept(new int[]{cx, ty, cz}, casing);
                         }
                     } else if (ringBand && ax == az && ax >= 5 && ax <= 6) {
-                        // Minimal diagonal structural bracing (never blocks cardinal viewing windows!)
+                        // Diagonal structural bracing clear of cardinal viewing windows
                         putBlock.accept(new int[]{cx, ty, cz}, (ax == 5) ? enlightenedAstral : ironBlock);
                     }
                 }
@@ -2102,7 +2104,7 @@ public final class AstralSpireBlueprint {
                             : ((ax == 8 && az == 4) || (az == 8 && ax == 4)) ? ironBlock : smoothSkyStone;
                     putBlock.accept(new int[]{cx, 28, cz}, blk);
                 } else {
-                    // Entire walkable bridge deck paved with seamless Sakura Memorial Riuri glass!
+                    // Walkable bridge deck paved with Sakura Memorial Riuri glass
                     putBlock.accept(new int[]{cx, 28, cz}, memorialRiuri);
                 }
             }
@@ -2121,7 +2123,7 @@ public final class AstralSpireBlueprint {
                     if (!onHull) {
                         continue;
                     }
-                    // Front (NORTH, cz == -8) Open Circular Boarding Hatch — NO door!
+                    // Front (NORTH, cz == -8) open circular boarding hatch
                     if (cz == -8) {
                         boolean inOpening = (ty == 29 && ax <= 2)
                                 || (ty >= 30 && ty <= 34 && ax <= 3)
@@ -2165,7 +2167,7 @@ public final class AstralSpireBlueprint {
                 if (dx == 0 && dy == 0) {
                     b.setState(0, 0, 0,
                             controller.defaultBlockState().setValue(
-                                    com.sakurarina.sakuramemorial.block.AstralSpireControllerBlock.FACING,
+                                    AstralSpireControllerBlock.FACING,
                                     Direction.NORTH),
                             ROLE_CONTROLLER);
                 } else if (Math.abs(dx) <= 1 && Math.abs(dy) <= 1) {
@@ -2354,7 +2356,7 @@ public final class AstralSpireBlueprint {
             allFunctionalWall.add(wp);
             Block block = level.getBlockState(wp).getBlock();
 
-            if (block instanceof com.sakurarina.sakuramemorial.block.AstralSpireEnergyCellBlock cellBlock) {
+            if (block instanceof AstralSpireEnergyCellBlock cellBlock) {
                 AstralSpireCellTier tier = cellBlock.getTier();
                 if (tier.isAe()) {
                     aeCells.add(wp);

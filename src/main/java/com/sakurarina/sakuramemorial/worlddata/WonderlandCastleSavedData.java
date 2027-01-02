@@ -40,6 +40,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper;
+import com.sakurarina.sakuramemorial.sound.ModSounds;
+import com.sakurarina.sakuramemorial.worldgen.ModLootTables;
+import com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor;
+import net.minecraft.world.Container;
+import net.minecraft.world.Containers;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType;
 
 /**
  * Persistent server-side registry of all Queen of Hearts' Castles and their prohibition/combat states.
@@ -368,7 +378,7 @@ public class WonderlandCastleSavedData extends SavedData {
             return;
         }
 
-        // Confirmed! Consume seal, repair castle structure, lock combatants & summon Queen
+        // Consume seal, repair castle structure, lock combatants, and summon Queen
         castle.repairConfirmExpiry.remove(player.getUUID());
         sealStack.shrink(1);
 
@@ -389,7 +399,7 @@ public class WonderlandCastleSavedData extends SavedData {
                 new BlockPos(56, 5, 112),
                 new BlockPos(80, 5, 112)
         };
-        // Replenish resident Card Soldiers across the Grand Royal Citadel up to 8 total (no duplicate stacking!)
+        // Replenish resident Card Soldiers across the Grand Royal Citadel up to 8 total
         int existingGuards = level.getEntitiesOfClass(
                 CardSoldierEntity.class,
                 net.minecraft.world.phys.AABB.of(castle.castleBox),
@@ -402,7 +412,7 @@ public class WonderlandCastleSavedData extends SavedData {
                 cs.setSuit(s % 4);
                 cs.moveTo(wp.getX() + 0.5, wp.getY(), wp.getZ() + 0.5, 0.0F, 0.0F);
                 cs.setPersistenceRequired();
-                com.sakurarina.sakuramemorial.entity.ai.WonderlandHomeHelper.bindHome(cs, wp, 14);
+                WonderlandHomeHelper.bindHome(cs, wp, 14);
                 level.addFreshEntity(cs);
             }
         }
@@ -420,7 +430,7 @@ public class WonderlandCastleSavedData extends SavedData {
         sd.setDirty();
 
         level.playSound(null, qPos,
-                com.sakurarina.sakuramemorial.sound.ModSounds.QUEEN_SUMMON.get(), SoundSource.HOSTILE, 1.05F, 1.0F);
+                ModSounds.QUEEN_SUMMON.get(), SoundSource.HOSTILE, 1.05F, 1.0F);
         level.sendParticles(ParticleTypes.CHERRY_LEAVES,
                 qPos.getX() + 0.5, qPos.getY() + 1.5, qPos.getZ() + 0.5, 48, 2.0, 2.0, 2.0, 0.08);
         player.sendSystemMessage(
@@ -448,8 +458,8 @@ public class WonderlandCastleSavedData extends SavedData {
 
         // Preserve any unlooted Queen victory chest contents before castle repair wipes blocks
         BlockPos rewardChestPos = castle.localToWorld(new BlockPos(68, 6, 120));
-        if (level.getBlockEntity(rewardChestPos) instanceof net.minecraft.world.Container rewardCont) {
-            net.minecraft.world.Containers.dropContents(level, rewardChestPos, rewardCont);
+        if (level.getBlockEntity(rewardChestPos) instanceof Container rewardCont) {
+            Containers.dropContents(level, rewardChestPos, rewardCont);
             rewardCont.clearContent();
         }
 
@@ -457,25 +467,25 @@ public class WonderlandCastleSavedData extends SavedData {
         // - Keep blocks whose current BlockState already matches the template (no redundant re-placement)
         // - Only clear non-air/fluid blocks in positions expected to be air
         // - Only place missing or altered blocks from the template
-        // Use UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE (18) so carpets/torches don't pop off as drops!
-        int silentFlags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS
-                | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+        // Use UPDATE_CLIENTS | UPDATE_KNOWN_SHAPE (18) to prevent carpets and torches from detaching
+        int silentFlags = Block.UPDATE_CLIENTS
+                | Block.UPDATE_KNOWN_SHAPE;
 
         StructurePlaceSettings settings = new StructurePlaceSettings()
                 .setRotation(castle.rotation)
                 .setMirror(Mirror.NONE)
                 .setIgnoreEntities(true)
-                .addProcessor(new com.sakurarina.sakuramemorial.worldgen.processor.AliceWonderlandStructureProcessor(
-                        com.sakurarina.sakuramemorial.worldgen.ModLootTables.QUEEN_CROQUET_PALACE_CHEST));
-        settings.addProcessor(new net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessor() {
+                .addProcessor(new AliceWonderlandStructureProcessor(
+                        ModLootTables.QUEEN_CROQUET_PALACE_CHEST));
+        settings.addProcessor(new StructureProcessor() {
             @Override
-            protected net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType<?> getType() {
-                return net.minecraft.world.level.levelgen.structure.templatesystem.StructureProcessorType.NOP;
+            protected StructureProcessorType<?> getType() {
+                return StructureProcessorType.NOP;
             }
 
             @Override
             public List<StructureTemplate.StructureBlockInfo> finalizeProcessing(
-                    net.minecraft.world.level.ServerLevelAccessor serverLevel,
+                    ServerLevelAccessor serverLevel,
                     BlockPos offset,
                     BlockPos pos,
                     List<StructureTemplate.StructureBlockInfo> originalBlockInfos,

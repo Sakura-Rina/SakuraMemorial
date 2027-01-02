@@ -39,7 +39,7 @@ import java.util.List;
 
 /**
  * Formed-state 3D {@code neoforge:obj} BlockEntityRenderer for <b>Astral Convergence Spire</b>
- * (星界聚能塔, {@code 47 × 80 × 47} — Concept 2 Dyson-Cage + Concept 1 Solar-Eclipse Crown &amp; Sakura-Cyan Fusion).
+ * (星界聚能塔, {@code 47 × 80 × 47}).
  * <p>
  * Batches ALL cutout draws on {@link Sheets#cutoutBlockSheet()} before ALL translucent draws on
  * {@link Sheets#translucentCullBlockSheet()} to eliminate synchronous mid-frame buffer flushes.
@@ -302,7 +302,7 @@ public final class AstralSpireCoreRenderer implements BlockEntityRenderer<Astral
         // ==================== Pass 2: ALL Translucent OBJ Draws Together (strict inside-out order) ====================
         VertexConsumer glassVc = buf.getBuffer(translucentType);
         if (showVfx) {
-            // 1. Two-segment Plasma Beam on fixed translucent sheet (ZERO lightning/depth occlusion, terminates inside Black Hole!)
+            // 1. Two-segment Plasma Beam on translucent sheet terminating inside the central sphere
             if (online) {
                 BakedModel beamModel = mm.getModel(MODEL_PLASMA_BEAM);
                 if (beamModel != missing) {

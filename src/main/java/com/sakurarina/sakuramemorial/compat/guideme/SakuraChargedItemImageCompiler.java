@@ -13,6 +13,12 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.Set;
+import com.sakurarina.sakuramemorial.compat.curios.CuriosBridge;
+import com.sakurarina.sakuramemorial.item.AuroraBowItem;
+import com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem;
+import com.sakurarina.sakuramemorial.item.ModItems;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 
 /**
  * Custom GuideME block tag {@code <ChargedItemImage id="..." scale="..." />} that renders
@@ -32,11 +38,11 @@ public final class SakuraChargedItemImageCompiler extends BlockTagCompiler {
         Item item;
         if (optional) {
             String rawId = el.getAttributeString("id", "");
-            var loc = net.minecraft.resources.ResourceLocation.tryParse(rawId);
-            if (loc == null || !net.minecraft.core.registries.BuiltInRegistries.ITEM.containsKey(loc)) {
+            var loc = ResourceLocation.tryParse(rawId);
+            if (loc == null || !BuiltInRegistries.ITEM.containsKey(loc)) {
                 return;
             }
-            item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(loc);
+            item = BuiltInRegistries.ITEM.get(loc);
         } else {
             item = MdxAttrs.getRequiredItem(compiler, parent, el, "id");
         }
@@ -62,18 +68,18 @@ public final class SakuraChargedItemImageCompiler extends BlockTagCompiler {
         if (copy.getItem() instanceof CryoSaberItem) {
             copy.set(ModDataComponents.STORED_ENERGY.get(), CryoSaberItem.MAX_POWER);
             copy.set(ModDataComponents.STORED_FLUID.get(), CryoSaberItem.MAX_FLUID);
-        } else if (copy.getItem() instanceof com.sakurarina.sakuramemorial.item.AuroraBowItem) {
+        } else if (copy.getItem() instanceof AuroraBowItem) {
             copy.set(ModDataComponents.STORED_ENERGY.get(),
-                    com.sakurarina.sakuramemorial.item.AuroraBowItem.MAX_POWER);
+                    AuroraBowItem.MAX_POWER);
         } else if (copy.getItem() instanceof CosmiliteOmniToolItem) {
             copy.set(ModDataComponents.STORED_ENERGY.get(), CosmiliteOmniToolItem.MAX_POWER);
-        } else if (copy.getItem() instanceof com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem) {
+        } else if (copy.getItem() instanceof MemorialRiuriArmorItem) {
             copy.set(ModDataComponents.STORED_ENERGY.get(),
-                    com.sakurarina.sakuramemorial.item.MemorialRiuriArmorItem.MAX_POWER);
-        } else if (com.sakurarina.sakuramemorial.item.ModItems.CRYO_SOUL != null
-                && copy.is(com.sakurarina.sakuramemorial.item.ModItems.CRYO_SOUL.get())) {
+                    MemorialRiuriArmorItem.MAX_POWER);
+        } else if (ModItems.CRYO_SOUL != null
+                && copy.is(ModItems.CRYO_SOUL.get())) {
             copy.set(ModDataComponents.STORED_ENERGY.get(),
-                    com.sakurarina.sakuramemorial.compat.curios.CuriosBridge.CRYO_SOUL_MAX_POWER);
+                    CuriosBridge.CRYO_SOUL_MAX_POWER);
         }
         return copy;
     }

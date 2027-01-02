@@ -22,6 +22,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * Central registry for the dual-module architecture ({@code sakuramemorial:blank} + {@code sakuramemorial:filled}).
@@ -390,7 +393,7 @@ public final class ModuleRecipeGroups {
             DYNAMIC_RECIPE_GROUPS.put(t, ConcurrentHashMap.newKeySet());
         }
 
-        // ==================== 4.2 繁櫻匯鑄儀 (Polymerizer) ====================
+        // ==================== 繁櫻匯鑄儀 (Polymerizer) ====================
         reg(AE_PROCESSOR, null, SakuraMachineType.SAKURA_POLYMERIZER, SakuraMachineMode.POLYMERIZE);
         reg(CIRCUIT_ETCHER, "ae2cs", SakuraMachineType.SAKURA_POLYMERIZER, SakuraMachineMode.POLYMERIZE);
         reg(CRYSTAL_AGGREGATOR, "ae2cs", SakuraMachineType.SAKURA_POLYMERIZER, SakuraMachineMode.POLYMERIZE);
@@ -416,7 +419,7 @@ public final class ModuleRecipeGroups {
         reg(PB_BLOCK_CONVERSION, "productivebees", SakuraMachineType.SAKURA_POLYMERIZER, SakuraMachineMode.POLYMERIZE);
         reg(AD_ASTRA_ALLOYING, "ad_astra", SakuraMachineType.SAKURA_POLYMERIZER, SakuraMachineMode.POLYMERIZE);
 
-        // ==================== 4.3 繁櫻迴流儀 (Refluentor) ====================
+        // ==================== 繁櫻迴流儀 (Refluentor) ====================
         reg(DYEING, null, SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.DYEING);
         reg(ENLIGHTENING, null, SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.ENLIGHTENING);
         reg(AE_CHARGER, null, SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.AE_CHARGER);
@@ -440,7 +443,7 @@ public final class ModuleRecipeGroups {
         reg(MALUM_UNCHAINED_TRANSMUTATION, "malum", SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.ENLIGHTENING);
         reg(EVILCRAFT_ENVIRONMENTAL_ACCUMULATOR, "evilcraft", SakuraMachineType.SAKURA_REFLUENTOR, SakuraMachineMode.ENLIGHTENING);
 
-        // ==================== 4.4 繁櫻鍛冶儀 (Calciner) ====================
+        // ==================== 繁櫻鍛冶儀 (Calciner) ====================
         reg(CAMPFIRE, null, SakuraMachineType.SAKURA_CALCINER, SakuraMachineMode.CAMPFIRE);
         reg(FURNACE, null, SakuraMachineType.SAKURA_CALCINER, SakuraMachineMode.SMELTING);
         reg(BLAST_FURNACE, null, SakuraMachineType.SAKURA_CALCINER, SakuraMachineMode.BLASTING);
@@ -451,7 +454,7 @@ public final class ModuleRecipeGroups {
         reg(IE_BLAST_FURNACE, "immersiveengineering", SakuraMachineType.SAKURA_CALCINER, SakuraMachineMode.SMELTING);
         reg(FA_CLIBANO_COMBUSTION, "forbidden_arcanus", SakuraMachineType.SAKURA_CALCINER, SakuraMachineMode.SMELTING);
 
-        // ==================== 4.5 繁櫻培育儀 (Germinator) ====================
+        // ==================== 繁櫻培育儀 (Germinator) ====================
         reg(PLANTING, null, SakuraMachineType.SAKURA_GERMINATOR, SakuraMachineMode.PLANT_GROWTH);
         reg(IE_CLOCHE, "immersiveengineering", SakuraMachineType.SAKURA_GERMINATOR, SakuraMachineMode.PLANT_GROWTH);
         reg(CRYSTAL, null, SakuraMachineType.SAKURA_GERMINATOR, SakuraMachineMode.CRYSTAL_GROWTH);
@@ -461,7 +464,7 @@ public final class ModuleRecipeGroups {
         reg(LARGE_CRYSTAL_BUD, null, SakuraMachineType.SAKURA_GERMINATOR, SakuraMachineMode.CRYSTAL_GROWTH);
         reg(CRYSTAL_CLUSTER, null, SakuraMachineType.SAKURA_GERMINATOR, SakuraMachineMode.CRYSTAL_GROWTH);
 
-        // ==================== 4.6 繁櫻解絡儀 (Disintegrator) ====================
+        // ==================== 繁櫻解絡儀 (Disintegrator) ====================
         reg(DECOMPOSITION, null, SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.DECOMPOSE);
         reg(AE_CRUSHING, null, SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING);
         reg(CRYSTAL_INFUSER, "ae2cs", SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING);
@@ -493,7 +496,7 @@ public final class ModuleRecipeGroups {
         reg(APOTHEOSIS_SALVAGING, "apotheosis", SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING);
         reg(PB_GENE_EXTRACTION, "productivebees", SakuraMachineType.SAKURA_DISINTEGRATOR, SakuraMachineMode.CRUSHING);
 
-        // ==================== 4.7 繁櫻嬗變儀 (Phasor) ====================
+        // ==================== 繁櫻嬗變儀 (Phasor) ====================
         reg(MELTING, null, SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.SOLID_TO_FLUID);
         reg(SOLIDIFICATION, null, SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.FLUID_TO_SOLID);
         reg(VAPORIZATION, "mekanism", SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.VAPORIZATION);
@@ -551,7 +554,7 @@ public final class ModuleRecipeGroups {
         reg(AD_ASTRA_REFINING, "ad_astra", SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.FLUID_TO_SOLID);
         reg(AD_ASTRA_OXYGEN_LOADING, "ad_astra", SakuraMachineType.SAKURA_PHASOR, SakuraMachineMode.FLUID_TO_SOLID);
 
-        // ==================== 4.8 繁櫻模造儀 (Synthesizer) ====================
+        // ==================== 繁櫻模造儀 (Synthesizer) ====================
         // 13 Mold-like Modules (cut from filled(solidification) via stonecutter; forbidden from decomposition)
         regMulti(NUGGET_MOLD, null, Map.of(
                 SakuraMachineType.SAKURA_SYNTHESIZER, SakuraMachineMode.INSCRIBE,
@@ -585,14 +588,14 @@ public final class ModuleRecipeGroups {
         reg(PNC_ASSEMBLY_LASER, "pneumaticcraft", SakuraMachineType.SAKURA_SYNTHESIZER, SakuraMachineMode.INSCRIBE);
         reg(AD_ASTRA_COMPRESSING, "ad_astra", SakuraMachineType.SAKURA_SYNTHESIZER, SakuraMachineMode.INSCRIBE);
 
-        // ==================== 4.9 繁櫻坍縮儀 (Collapsor) ====================
+        // ==================== 繁櫻坍縮儀 (Collapsor) ====================
         reg(MATTER_BALL, null, SakuraMachineType.SAKURA_COLLAPSOR, SakuraMachineMode.CONDENSE);
         reg(SINGULARITY, null, SakuraMachineType.SAKURA_COLLAPSOR, SakuraMachineMode.CONDENSE);
         reg(SINGULARITY_BLOCK, "data_energistics", SakuraMachineType.SAKURA_COLLAPSOR, SakuraMachineMode.CONDENSE);
         reg(AVARITIA_COMPRESSOR, "avaritia", SakuraMachineType.SAKURA_COLLAPSOR, SakuraMachineMode.CONDENSE);
         reg(EC_COMPRESSOR, "extendedcrafting", SakuraMachineType.SAKURA_COLLAPSOR, SakuraMachineMode.CONDENSE);
 
-        // ==================== 4.10 繁櫻織夢儀 (Dreamweaver) ====================
+        // ==================== 繁櫻織夢儀 (Dreamweaver) ====================
         reg(CRYSTAL_ASSEMBLER, "extendedae", SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING);
         reg(CRYSTAL_ASSEMBLER_PLUS, "extendedae_plus", SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING);
         reg(ADVANCED_AE_REACTION, "advanced_ae", SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING);
@@ -645,7 +648,7 @@ public final class ModuleRecipeGroups {
         reg(NC_FUSION_REACTOR, "nuclearcraft", SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING);
         reg(NC_HEAT_EXCHANGER, "nuclearcraft", SakuraMachineType.SAKURA_DREAMWEAVER, SakuraMachineMode.DREAMWEAVING);
 
-        // ==================== 4.11 繁櫻構築儀 (Sakura Fabricator) ====================
+        // ==================== 繁櫻構築儀 (Sakura Fabricator) ====================
         reg(DRACONIC_FUSION_BASIC, "draconicevolution", SakuraMachineType.SAKURA_FABRICATOR, SakuraMachineMode.FUSION_CRAFTING);
         reg(DRACONIC_FUSION_WYVERN, "draconicevolution", SakuraMachineType.SAKURA_FABRICATOR, SakuraMachineMode.FUSION_CRAFTING);
         reg(DRACONIC_FUSION_DRACONIC, "draconicevolution", SakuraMachineType.SAKURA_FABRICATOR, SakuraMachineMode.FUSION_CRAFTING);
@@ -765,10 +768,10 @@ public final class ModuleRecipeGroups {
         if (BUILTIN_GROUPS.containsKey(group) || ModItems.BLANK_MODULE.getId().equals(group)) {
             return;
         }
-        if (net.minecraft.core.registries.BuiltInRegistries.ITEM.get(group) != net.minecraft.world.item.Items.AIR) {
+        if (BuiltInRegistries.ITEM.get(group) != Items.AIR) {
             return;
         }
-        if (net.minecraft.core.registries.BuiltInRegistries.FLUID.get(group) != net.minecraft.world.level.material.Fluids.EMPTY) {
+        if (BuiltInRegistries.FLUID.get(group) != Fluids.EMPTY) {
             return;
         }
         DYNAMIC_RECIPE_GROUPS.get(machine).add(group);

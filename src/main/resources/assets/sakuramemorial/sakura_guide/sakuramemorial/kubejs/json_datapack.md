@@ -19,7 +19,7 @@ Don't want to use KubeJS? You can also add recipes with **datapack** JSON files.
 > `         └─ raw_iron_double.json   ← Recipe file`  
 
 
-> ⚠️ In Minecraft 1.21, the folder is named **`recipe`** (singular), not `recipes`.
+> ⚠ In Minecraft 1.21, the folder is named **`recipe`** (singular), not `recipes`.
 
 ## Supported `type` Values
 - **Machine-specific (recommended)**：`type`：`sakuramemorial:<machine_id>`, e.g., `sakuramemorial:sakura_calciner`, `sakuramemorial:sakura_dreamweaver` ｜ Needs `machine` field?：No

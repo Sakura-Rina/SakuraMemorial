@@ -28,20 +28,18 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 /**
  * Reusable 4-direction rotatable multiblock blueprint and runtime validator for the endgame
  * <b>Somnium Planisphere</b> (織夢星盤):
  * <ul>
- *   <li>Exact dimensions: <b>45 wide (X: -22..+22) × 27 high (Y: 0..26) × 45 deep (Z: -22..+22)</b></li>
- *   <li>Controller centered at {@code (0, 4, 0)} with solid plinth underneath (no hidden quantum ring).</li>
- *   <li>Adjacent core slots {@code (-1, 4, 0)} and {@code (+1, 4, 0)} accept
- *       <b>Parallel Unit / Thread Unit / Blank Unit</b>; front corners hold
- *       <b>Link Unit</b> {@code (+1, 4, -1)} [required] and <b>Anchor Unit</b> {@code (-1, 4, -1)} [optional].</li>
- *   <li>Inner celestial ring ({@code ty = 8..13}) strictly accepts <b>Storage Units or Blank Units</b>.</li>
- *   <li>All {@code sakura_pearl_*} blocks replaced with the {@code sakura_crystal_*} series.</li>
- *   <li>Storage rule: T6/T7 strictly mutually exclusive; T1–T5 stacked total must be strictly less than
- *       1× next-tier single-unit capacity of the highest present tier (no per-tier cap).</li>
+ *   <li>Exact dimensions: <b>47 wide (X: -23..+23) × 44 high (Y: 0..43) × 47 deep (Z: -23..+23)</b></li>
+ *   <li>Controller mounted on the central floating star-skiff at {@code (0, 5, 0)} above the Star-Pool.</li>
+ *   <li>8 interchangeable core functional slots on the 2F oculus ring deck plus 64 storage slots
+ *       (16 inner lotus-calyx pedestals and 48 outer parapet niches).</li>
+ *   <li>Storage rule: T6/T7 mutually exclusive; T1–T5 stacked total must be strictly less than
+ *       1× next-tier single-unit capacity of the highest present tier.</li>
  * </ul>
  */
 public final class SomniumPlanisphereBlueprint {
@@ -51,7 +49,7 @@ public final class SomniumPlanisphereBlueprint {
      * Delicate curved equatorial rings &amp; meridian arcs that can be selectively hidden and replaced
      * by high-precision textured 3D astronomical machinery when the machine's Custom 3D toggle is ON.
      * The sanctuary base, 4 cardinal pylons, controller, and all functional/storage units remain
-     * 100% solid and visible!
+     * solid and visible.
      */
     public static final String ROLE_PRECISION_SHELL = "precision_shell";
     public static final String ROLE_CONTROLLER = "controller";
@@ -69,7 +67,7 @@ public final class SomniumPlanisphereBlueprint {
     public static final int CONTROLLER_TY = 5;
     public static final int CONTROLLER_CZ = 0;
 
-    /** Legacy pre-rework Controller origins preserved for Dreamwand one-click dismantle compatibility. */
+    /** Legacy Controller origins retained for Dreamwand dismantle compatibility. */
     private static final int OLD_V5_CONTROLLER_TY = 5;
     private static final int OLD_V5_CONTROLLER_CZ = -19;
     private static final int OLD_V4_CONTROLLER_TY = 1;
@@ -77,7 +75,7 @@ public final class SomniumPlanisphereBlueprint {
     private static final int LEGACY_CONTROLLER_TY = 4;
     private static final int LEGACY_CONTROLLER_CZ = 0;
 
-    /** Expected fixed slot counts for verification (Scale S: 16 inner + 48 outer = 64, 1:3 ratio). */
+    /** Expected fixed slot counts for verification (16 inner + 48 outer = 64). */
     public static final int EXPECTED_CORE_SLOTS = 8;
     public static final int EXPECTED_INNER_STORAGE_SLOTS = 16;
     public static final int EXPECTED_OUTER_NICHE_SLOTS = 48;
@@ -114,7 +112,7 @@ public final class SomniumPlanisphereBlueprint {
         return ty == 5 && Math.hypot(cx, cz) < 12.0;
     }
 
-    /** Local offset from Controller (0, 0, 0) to the floating clockwork gear wheel &amp; 3A star spire center (cx=0, ty=26, cz=0). */
+    /** Local offset from Controller (0, 0, 0) to the floating clockwork gear wheel and star spire center (cx=0, ty=26, cz=0). */
     public static final BlockPos CORE_CENTER_LOCAL =
             new BlockPos(0, 26 - CONTROLLER_TY, -CONTROLLER_CZ); // (0, +21, +19)
 
@@ -199,7 +197,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Preserved v3 central-skiff 47×44×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×44×47 central-skiff layout (variant 3) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV5CenterV3Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV5CenterV3Blueprint;
@@ -216,7 +214,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Preserved v2 central-skiff 47×44×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×44×47 central-skiff layout (variant 2) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV5CenterV2Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV5CenterV2Blueprint;
@@ -233,7 +231,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Preserved v1 North-bastion 47×44×47 blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 47×44×47 North-bastion layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV5NorthBlueprint() {
         MultiblockBlueprint bp = cachedLegacyV5NorthBlueprint;
@@ -250,7 +248,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Preserved pre-rework 43×35×43 (v4) blueprint used strictly by Dreamwand one-click dismantle.
+     * Legacy 43×35×43 layout blueprint retained for Dreamwand dismantle compatibility.
      */
     public static MultiblockBlueprint getLegacyV4Blueprint() {
         MultiblockBlueprint bp = cachedLegacyV4Blueprint;
@@ -274,8 +272,8 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Preserved pre-rework 45×27×45 blueprint used strictly by Dreamwand one-click dismantle
-     * so existing saves can cleanly dismantle old Somnium Planisphere structures without manual mining.
+     * Legacy 45×27×45 layout blueprint retained for Dreamwand dismantle compatibility
+     * on older world saves.
      */
     public static MultiblockBlueprint getLegacyBlueprint() {
         MultiblockBlueprint bp = cachedLegacyBlueprint;
@@ -443,9 +441,9 @@ public final class SomniumPlanisphereBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // Collect all 48 outer twin-slot niche coordinates across 4 quadrants
@@ -459,7 +457,7 @@ public final class SomniumPlanisphereBlueprint {
         }
 
         // =====================================================================
-        // 1. SOLID 47×47 GROUND FOUNDATION (ty = 0, ZERO exposed astral_tiles on ANY perimeter edge!)
+        // 1. SOLID 47×47 GROUND FOUNDATION (ty = 0, sealed perimeter edges)
         // =====================================================================
         for (int cx = -HALF; cx <= HALF; cx++) {
             for (int cz = -HALF; cz <= HALF; cz++) {
@@ -475,7 +473,7 @@ public final class SomniumPlanisphereBlueprint {
         }
 
         // =====================================================================
-        // 2. SUNKEN C-STYLE NEBULA-PURPLE 8-POINTED STAR-COMPASS FLOOR & (0,0) STAR-POOL (ty = 1, 0 glass!)
+        // 2. SUNKEN NEBULA-PURPLE 8-POINTED STAR-COMPASS FLOOR & (0,0) STAR-POOL (ty = 1)
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
@@ -508,7 +506,7 @@ public final class SomniumPlanisphereBlueprint {
 
         // =====================================================================
         // 3. OUTER CURVED GALLERY WALKWAY (ty = 1..3, 17.6 < r < 21.45) & LOW PARAPET (ty = 1..5, r >= 21.45)
-        //    ZERO protruding non-niche filler blocks inside r < 21.45 so all 48 twin niches stay 100% clear!
+        //    Keep r < 21.45 free of protruding filler blocks so all 48 twin niches remain unobstructed
         // =====================================================================
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
@@ -566,7 +564,7 @@ public final class SomniumPlanisphereBlueprint {
             }
         }
 
-        // 4 Clean Unobstructed Diagonal Corner Staircases descending ty = 3 -> 1 (0 head-bonk overhead!)
+        // 4 Diagonal Corner Staircases descending ty = 3 -> 1 with clear overhead headroom
         for (int sx : new int[]{-1, 1}) {
             for (int sz : new int[]{-1, 1}) {
                 Direction faceX = sx > 0 ? Direction.EAST : Direction.WEST;
@@ -618,7 +616,7 @@ public final class SomniumPlanisphereBlueprint {
             Direction inwardFacing = dir.getOpposite();
             boolean bridgeAlongZ = (dz != 0);
 
-            // Ground-flush 5-step grand entrance staircase (dist = 23 -> 19, rising ty = 0 -> 4, ZERO jump!)
+            // Ground-flush 5-step grand entrance staircase (dist = 23 -> 19, rising ty = 0 -> 4)
             for (int step = 0; step < 5; step++) {
                 int dist = 23 - step;
                 int topY = step;
@@ -641,7 +639,7 @@ public final class SomniumPlanisphereBlueprint {
                 }
             }
 
-            // Solid 4-way symmetric Bridgehead Bastion Deck (dist = 18, |w| <= 3, fully solid underside ty = 1..3!)
+            // 4-way symmetric Bridgehead Bastion Deck (dist = 18, |w| <= 3, solid underside ty = 1..3)
             for (int w = -3; w <= 3; w++) {
                 int x = dx * 18 + px * w;
                 int z = dz * 18 + pz * w;
@@ -656,7 +654,7 @@ public final class SomniumPlanisphereBlueprint {
                 }
             }
 
-            // Arched Cross Star-Bridge (dist = 9..17, |w| <= 2; continuous connected ASTRAL_WALL railings!)
+            // Arched Cross Star-Bridge (dist = 9..17, |w| <= 2, connected ASTRAL_WALL railings)
             BlockState bridgeWall = connectedWall(astralWallBlk, bridgeAlongZ, bridgeAlongZ, !bridgeAlongZ, !bridgeAlongZ);
             for (int dist = 9; dist <= 17; dist++) {
                 for (int w = -2; w <= 2; w++) {
@@ -666,7 +664,7 @@ public final class SomniumPlanisphereBlueprint {
                             : (Math.abs(w) == 1 ? astralBlock : crystalBlock);
                     putBlock.accept(new int[]{x, 4, z}, deckBlk);
 
-                    // Continuous connected astral_wall railings including slim end-posts at dist = 10 & 17!
+                    // Connected astral_wall railings with end-posts at dist = 10 & 17
                     if (Math.abs(w) == 2 && dist >= 10) {
                         if (dist == 10) {
                             boolean cn = dir == Direction.NORTH;
@@ -685,7 +683,7 @@ public final class SomniumPlanisphereBlueprint {
                         }
                     }
 
-                    // 2-leg bridge piers strictly at |w| == 2 (dist = 9..10); leave w = -1..+1 ty = 2..3 OPEN AIR (1:1 with 3D vault!)
+                    // 2-leg bridge piers at |w| == 2 (dist = 9..10), leaving w = -1..+1 ty = 2..3 open to match the 3D vault
                     if (dist == 9 || dist == 10) {
                         if (Math.abs(w) == 2) {
                             for (int ty = 1; ty <= 3; ty++) {
@@ -721,7 +719,7 @@ public final class SomniumPlanisphereBlueprint {
                 }
             }
         }
-        // 8 slender colonnade piers supporting the Hollow Oculus Ring Deck (leaving (0,0) star-pool open!)
+        // 8 colonnade piers supporting the Hollow Oculus Ring Deck around the open (0,0) star-pool
         int[][] colonnadePiers = {
                 {3, 6}, {6, 3}, {-3, 6}, {-6, 3},
                 {3, -6}, {6, -3}, {-3, -6}, {-6, -3}
@@ -750,7 +748,7 @@ public final class SomniumPlanisphereBlueprint {
 
         // =====================================================================
         // 5b. CENTRAL FLOATING STAR-SKIFF & CONTROLLER (0, 5, 0)
-        //     Hovering directly above (0, 1, 0) Star-Pool; reachable from cardinal inner rim (4.10 < 4.50)!
+        //     Hovering above the (0, 1, 0) Star-Pool within reach of the cardinal inner rim (4.10 < 4.50)
         // =====================================================================
         b.setState(0, 0, 0,
                 controller.defaultBlockState().setValue(SomniumPlanisphereControllerBlock.FACING, Direction.NORTH),
@@ -765,9 +763,9 @@ public final class SomniumPlanisphereBlueprint {
         // =====================================================================
         // 6. SUSPENDED SKY CENTERPIECE (ty = 14..43, SINGLE 6-CONNECTED COMPONENT ANCHORED TO (0, 25, 0))
         //    Horizontal Golden Clockwork Planisphere Gear Wheel (R = 15 + teeth 16.2)
-        //    + Vertical 3A Sakura-Diamond Spire & Twin Helical Golden Ribbons
+        //    + Vertical Sakura-Diamond Spire & Twin Helical Golden Ribbons
         // =====================================================================
-        // 6a. Vertical 3A Sakura-Diamond Spire (ty = 14..43)
+        // 6a. Vertical Sakura-Diamond Spire (ty = 14..43)
         for (int ty = 14; ty <= 43; ty++) {
             double rad;
             if (ty <= 25) {
@@ -829,7 +827,7 @@ public final class SomniumPlanisphereBlueprint {
             for (int cz = -17; cz <= 17; cz++) {
                 int ax = Math.abs(cx);
                 int az = Math.abs(cz);
-                if (ax + az <= 2) continue; // Keep Section 6a's central spine (0,25,0) + 12 sakura_riuri diamond crystal glass blocks untouched!
+                if (ax + az <= 2) continue; // Preserve Section 6a's central spine (0,25,0) and 12 sakura_riuri crystal blocks
                 double r = Math.hypot(cx, cz);
                 boolean inHub = (r >= 3.0 && r <= 4.3);
                 boolean inMidRing = (r >= 8.2 && r <= 9.5);
@@ -898,7 +896,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Exact v3 central-skiff 47×44×47 blueprint preserved strictly for Dreamwand one-click dismantle compatibility.
+     * Legacy 47×44×47 central-skiff layout (variant 3) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV5CenterV3Blueprint() {
         Block casing = ModBlocks.SOMNIUM_PLANISPHERE_CASING.get();
@@ -951,9 +949,9 @@ public final class SomniumPlanisphereBlueprint {
                 () -> Component.translatable("gui.sakuramemorial.planisphere.expected.unit_slot"));
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere_legacy_v5_center_v3");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         Set<Long> outerNicheSet = new LinkedHashSet<>();
@@ -1140,7 +1138,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Exact v2 central-skiff 47×44×47 blueprint preserved strictly for Dreamwand one-click dismantle compatibility.
+     * Legacy 47×44×47 central-skiff layout (variant 2) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV5CenterV2Blueprint() {
         Block casing = ModBlocks.SOMNIUM_PLANISPHERE_CASING.get();
@@ -1191,8 +1189,8 @@ public final class SomniumPlanisphereBlueprint {
                 () -> Component.translatable("gui.sakuramemorial.planisphere.expected.unit_slot"));
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere_legacy_v5_center_v2");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) -> b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) -> b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
+        BiConsumer<int[], Block> putBlock = (c, blk) -> b.setBlock(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, blk, ROLE_STRUCTURE);
+        BiConsumer<int[], BlockState> putState = (c, st) -> b.setState(c[0], c[1] - CONTROLLER_TY, c[2] - CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         Set<Long> outerNicheSet = new LinkedHashSet<>();
         for (int sx : new int[]{-1, 1}) {
@@ -1375,7 +1373,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Exact v1 North-bastion 47×44×47 blueprint preserved strictly for Dreamwand one-click dismantle compatibility.
+     * Legacy 47×44×47 North-bastion layout (variant 1) retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV5NorthBlueprint() {
         Block casing = ModBlocks.SOMNIUM_PLANISPHERE_CASING.get();
@@ -1429,9 +1427,9 @@ public final class SomniumPlanisphereBlueprint {
                 () -> Component.translatable("gui.sakuramemorial.planisphere.expected.unit_slot"));
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere_legacy_v5_north");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - OLD_V5_CONTROLLER_TY, c[2] - OLD_V5_CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - OLD_V5_CONTROLLER_TY, c[2] - OLD_V5_CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         Set<Long> outerNicheSet = new LinkedHashSet<>();
@@ -1695,7 +1693,7 @@ public final class SomniumPlanisphereBlueprint {
     }
 
     /**
-     * Exact legacy v4 43×35×43 blueprint preserved strictly for Dreamwand one-click dismantle compatibility.
+     * Legacy 43×35×43 layout blueprint retained for Dreamwand dismantle compatibility.
      */
     private static MultiblockBlueprint buildLegacyV4Blueprint() {
         Block casing = ModBlocks.SOMNIUM_PLANISPHERE_CASING.get();
@@ -1750,7 +1748,7 @@ public final class SomniumPlanisphereBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere_legacy_v4");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - OLD_V4_CONTROLLER_TY, c[2] - OLD_V4_CONTROLLER_CZ, blk, ROLE_STRUCTURE);
 
         // =====================================================================
@@ -1759,7 +1757,7 @@ public final class SomniumPlanisphereBlueprint {
         // =====================================================================
 
         // 1. THREE-TIER OCTAGONAL STEPPED BASE (ty = 0..4, total height 5 blocks)
-        //    Calm ivory top terraces (~30%), deep purple risers, gold ONLY on clean step rims!
+        //    Ivory top terraces, deep purple risers, and gold step rims
         for (int cx = -21; cx <= 21; cx++) {
             for (int cz = -21; cz <= 21; cz++) {
                 if (inOctagon(cx, cz, 21, 30)) {
@@ -1789,7 +1787,7 @@ public final class SomniumPlanisphereBlueprint {
 
         // 2. MUSCULAR FOCUSING ALTAR (ty = 5..9, top surface at ty = 10)
         //    Deep cosmic-purple waist (ty = 5..8), warm ivory upper crown rim (ty = 9),
-        //    108 symmetrical Storage Unit slots integrated into ty = 6..8 outer octagon faces!
+        //    108 symmetrical Storage Unit slots on ty = 6..8 outer octagon faces
         int[][] altarProfile = {
                 {5, 7, 10},
                 {6, 6, 9},
@@ -1820,7 +1818,7 @@ public final class SomniumPlanisphereBlueprint {
 
         // 3. FOUR CONTINUOUS GROUND-TO-SKY TAPERED CRESCENT ARCH ARMS (ty = 0..30)
         //    Generated from canonical +X/+Z diagonal arm and mirrored 4× by exact 90° rotations.
-        //    Main body = Deep Purple (casing); recessed >=1x1 outer groove floor = Gold (enlightenedAstral)!
+        //    Main body = Deep Purple (casing); recessed outer groove floor = Gold (enlightenedAstral)
         Set<BlockPos> arm0Blocks = new LinkedHashSet<>();
         Set<BlockPos> grooveCarve = new LinkedHashSet<>();
         Set<BlockPos> grooveFloor = new LinkedHashSet<>();
@@ -1884,7 +1882,7 @@ public final class SomniumPlanisphereBlueprint {
         arm0Blocks.add(new BlockPos(4, 29, 5));
         arm0Blocks.add(new BlockPos(5, 29, 5));
 
-        // 4. FOUR CRISP VERTICAL DIAMOND OCTAHEDRON CRYSTALS (ty = 30..34, 21 blocks each — ONLY Sakura Pink!)
+        // 4. FOUR VERTICAL DIAMOND OCTAHEDRON CRYSTALS (ty = 30..34, 21 blocks each)
         List<BlockPos> crystal0Blocks = new ArrayList<>(21);
         for (int dy = -2; dy <= 2; dy++) {
             for (int dx = -1; dx <= 1; dx++) {
@@ -1923,7 +1921,7 @@ public final class SomniumPlanisphereBlueprint {
         }
 
         // 5. FRONT NORTH CONSOLE BAY (cz = -21, ty = 0..1):
-        //    Controller at (0, 1, -21) facing NORTH (directly clickable from ground outside!)
+        //    Controller at (0, 1, -21) facing NORTH (accessible from outside ground level)
         //    8 symmetrical Core Functional Unit slots flanking Controller (Parallel / Thread / Link / Anchor)
         b.setState(0, 0, 0,
                 controller.defaultBlockState().setValue(SomniumPlanisphereControllerBlock.FACING, Direction.NORTH),
@@ -2014,9 +2012,9 @@ public final class SomniumPlanisphereBlueprint {
         );
 
         MultiblockBlueprint.Builder b = MultiblockBlueprint.builder("somnium_planisphere_legacy");
-        java.util.function.BiConsumer<int[], Block> putBlock = (c, blk) ->
+        BiConsumer<int[], Block> putBlock = (c, blk) ->
                 b.setBlock(c[0], c[1] - LEGACY_CONTROLLER_TY, c[2] - LEGACY_CONTROLLER_CZ, blk, ROLE_STRUCTURE);
-        java.util.function.BiConsumer<int[], BlockState> putState = (c, st) ->
+        BiConsumer<int[], BlockState> putState = (c, st) ->
                 b.setState(c[0], c[1] - LEGACY_CONTROLLER_TY, c[2] - LEGACY_CONTROLLER_CZ, st, ROLE_STRUCTURE);
 
         // =====================================================================
@@ -2092,7 +2090,7 @@ public final class SomniumPlanisphereBlueprint {
             }
         }
 
-        // ty = 4: Central Core Sanctuary Platform (3×3 Casing Rim framing Controller, Parallel, Thread, and Astral Trapdoor!)
+        // ty = 4: Central Core Sanctuary Platform (3×3 Casing Rim framing Controller, Parallel, Thread, and Astral Trapdoor)
         for (int cx = -8; cx <= 8; cx++) {
             for (int cz = -8; cz <= 8; cz++) {
                 if (!inOctagon(cx, cz, 8, 11)) continue;
@@ -2137,7 +2135,7 @@ public final class SomniumPlanisphereBlueprint {
         }
 
         // =====================================================================
-        // LAYER 2: MAIN FLOATING CONCENTRIC PLANISPHERE RINGS (ty = 7..16, full 45×45 span!)
+        // LAYER 2: MAIN FLOATING CONCENTRIC PLANISPHERE RINGS (ty = 7..16, 45×45 span)
         // =====================================================================
 
         // 2a. Inner Ring Floor Collar (ty = 7, r ∈ [7.2, 10.0])
@@ -2154,7 +2152,7 @@ public final class SomniumPlanisphereBlueprint {
 
         // 2b. INNER STORAGE RING (ty = 8..13, r ∈ [7.4, 9.75])
         //     ONLY the single innermost layer facing central air accepts STORAGE/BLANK units;
-        //     outer backing blocks are casing so the ring is strictly 1-block thick for units!
+        //     outer backing blocks are casing so the unit ring is 1 block thick
         for (int ty = 8; ty <= 13; ty++) {
             for (int cx = -10; cx <= 10; cx++) {
                 for (int cz = -10; cz <= 10; cz++) {
@@ -2257,7 +2255,7 @@ public final class SomniumPlanisphereBlueprint {
             }
         }
 
-        // 2e. OUTER SWEEPING HORIZONTAL PLANISPHERE RING (ty = 11..14, r ∈ [19.4, 21.8], full 45×45 span!)
+        // 2e. OUTER SWEEPING HORIZONTAL PLANISPHERE RING (ty = 11..14, r ∈ [19.4, 21.8], 45×45 span)
         for (int cx = -22; cx <= 22; cx++) {
             for (int cz = -22; cz <= 22; cz++) {
                 double r = Math.hypot(cx, cz);
@@ -2300,13 +2298,13 @@ public final class SomniumPlanisphereBlueprint {
             putBlock.accept(new int[]{dx * 21, 14, dz * 21}, enlightenedAstral);
             putBlock.accept(new int[]{dx * 20, 14, dz * 20}, casing);
             putBlock.accept(new int[]{dx * 20, 15, dz * 20}, crystalBlock);
-            // Floating inward pointer tip (air underneath!) -> TOP slab aligns cleanly with pointer fin!
+            // Floating inward pointer tip (air underneath) -> TOP slab aligns with pointer fin
             putState.accept(new int[]{dx * 19, 15, dz * 19}, astralSlabTop);
             putBlock.accept(new int[]{dx * 22, 12, dz * 22}, enlightenedAstral);
         }
 
         // =====================================================================
-        // LAYER 3: OPEN-SKY CELESTIAL ARMILLARY ARCS & FINIALS (ty = 15..26 -> EXACT HEIGHT 27!)
+        // LAYER 3: OPEN-SKY CELESTIAL ARMILLARY ARCS & FINIALS (ty = 15..26, height 27)
         // =====================================================================
         int[][] arcProfile = {
                 {15, 15, 0},
@@ -2334,7 +2332,7 @@ public final class SomniumPlanisphereBlueprint {
                     default -> putBlock.accept(new int[]{x, ty, z}, memorialRiuri);
                 }
             }
-            // Floating upper arc filigree tip (air underneath!) -> TOP slab curves cleanly with apex!
+            // Floating upper arc filigree tip (air underneath) -> TOP slab aligns with apex
             putState.accept(new int[]{d[0] * 5, 26, d[1] * 5}, astralSlabTop);
         }
 

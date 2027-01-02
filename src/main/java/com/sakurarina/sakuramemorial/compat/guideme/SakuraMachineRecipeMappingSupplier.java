@@ -3,6 +3,7 @@ package com.sakurarina.sakuramemorial.compat.guideme;
 import com.sakurarina.sakuramemorial.recipe.ModRecipes;
 import com.sakurarina.sakuramemorial.recipe.SakuraMachineRecipe;
 import guideme.compiler.tags.RecipeTypeMappingSupplier;
+import guideme.document.DefaultStyles;
 import guideme.document.block.LytBlock;
 import guideme.document.block.LytParagraph;
 import guideme.document.block.LytSlotGrid;
@@ -19,6 +20,8 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import com.sakurarina.sakuramemorial.block.ModBlocks;
+import com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe;
 
 /**
  * Registers {@code sakuramemorial:machine_processing} recipes with GuideME's
@@ -33,11 +36,11 @@ public final class SakuraMachineRecipeMappingSupplier implements RecipeTypeMappi
         mappings.add(ModRecipes.PERMAFROST_PANTHEON_TYPE.get(), SakuraMachineRecipeMappingSupplier::buildPantheonRecipeBox);
     }
 
-    private static LytBlock buildPantheonRecipeBox(RecipeHolder<com.sakurarina.sakuramemorial.recipe.PermafrostPantheonRecipe> holder) {
+    private static LytBlock buildPantheonRecipeBox(RecipeHolder<PermafrostPantheonRecipe> holder) {
         var recipe = holder.value();
         LytStandardRecipeBox.Builder builder = LytStandardRecipeBox.builder()
-                .icon(com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get())
-                .title(com.sakurarina.sakuramemorial.block.ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get().getName().getString());
+                .icon(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get())
+                .title(ModBlocks.PERMAFROST_PANTHEON_CONTROLLER.get().getName().getString());
 
         List<ItemStack> displayInputs = new ArrayList<>();
         for (SizedIngredient sized : recipe.itemInputs()) {
@@ -78,6 +81,7 @@ public final class SakuraMachineRecipeMappingSupplier implements RecipeTypeMappi
             }
             if (!extraNotes.isEmpty()) {
                 LytParagraph note = new LytParagraph();
+                note.setStyle(DefaultStyles.CRAFTING_RECIPE_TYPE);
                 note.appendText(String.join(" + ", extraNotes));
                 builder.addBottom(note);
             }
@@ -133,6 +137,7 @@ public final class SakuraMachineRecipeMappingSupplier implements RecipeTypeMappi
 
         if (!fluidNotes.isEmpty()) {
             LytParagraph note = new LytParagraph();
+            note.setStyle(DefaultStyles.CRAFTING_RECIPE_TYPE);
             note.appendText(String.join(" + ", fluidNotes));
             builder.addBottom(note);
         }
@@ -149,6 +154,7 @@ public final class SakuraMachineRecipeMappingSupplier implements RecipeTypeMappi
                 builder.outputFromResultOf(holder);
             }
             LytParagraph outNote = new LytParagraph();
+            outNote.setStyle(DefaultStyles.CRAFTING_RECIPE_TYPE);
             outNote.appendText("→ " + NumberFormat.getIntegerInstance(Locale.ROOT).format(outFluid.getAmount())
                     + " mB " + outFluid.getHoverName().getString());
             builder.addBottom(outNote);
